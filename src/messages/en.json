@@ -1,0 +1,18 @@
+{
+    "Hero": {
+        "title": "YOUR WEBSITE — <br/><gradient>NOT A CARD</gradient>",
+        "description": "<highlight>It is your main sales tool.</highlight>"
+    },
+    "Services": {
+        "title": "Our Services"
+    },
+    "Portfolio": {
+        "title": "Portfolio"
+    },
+    "Manifesto": {
+        "title": "Manifesto"
+    },
+    "Footer": {
+        "contact": "Contact Us"
+    }
+}

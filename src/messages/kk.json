@@ -1,0 +1,18 @@
+{
+    "Hero": {
+        "title": "СІЗДІҢ САЙТ — <br/><gradient>ВИЗИТКА ЕМЕС</gradient>",
+        "description": "<highlight>Бұл сіздің басты сату құралыңыз.</highlight>"
+    },
+    "Services": {
+        "title": "Біздің қызметтер"
+    },
+    "Portfolio": {
+        "title": "Портфолио"
+    },
+    "Manifesto": {
+        "title": "Манифест"
+    },
+    "Footer": {
+        "contact": "Бізбен байланысу"
+    }
+}

@@ -1,0 +1,18 @@
+{
+    "Hero": {
+        "title": "ВАШ САЙТ — <br/><gradient>НЕ ВИЗИТКА</gradient>",
+        "description": "<highlight>Это ваш главный инструмент продаж.</highlight>"
+    },
+    "Services": {
+        "title": "Наши Услуги"
+    },
+    "Portfolio": {
+        "title": "Портфолио"
+    },
+    "Manifesto": {
+        "title": "Манифест"
+    },
+    "Footer": {
+        "contact": "Связаться с нами"
+    }
+}
