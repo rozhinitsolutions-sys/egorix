@@ -1,0 +1,28 @@
+import type { MetadataRoute } from "next";
+import { routing } from "@/i18n/routing";
+import { newsConfig } from "@/lib/news/config";
+import { getStore } from "@/lib/news/store";
+import { CATEGORY_IDS } from "@/lib/news/types";
+import { absoluteUrl, articlePath } from "@/lib/news/urls";
+
+export const dynamic = "force-dynamic";
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const pages: MetadataRoute.Sitemap = routing.locales.flatMap((locale) => [
+    { url: absoluteUrl(`/${locale}`), changeFrequency: "monthly" as const, priority: 0.5 },
+    { url: absoluteUrl(`/${locale}/news`), changeFrequency: "always" as const, priority: 1 },
+    ...CATEGORY_IDS.map((c) => ({ url: absoluteUrl(`/${locale}/news/category/${c}`), changeFrequency: "hourly" as const, priority: 0.7 })),
+  ]);
+  const articles = (
+    await Promise.all(newsConfig.contentLocales.map((locale) => getStore().listArticles({ locale, limit: 5000 })))
+  ).flat();
+  return [
+    ...pages,
+    ...articles.map((a) => ({
+      url: absoluteUrl(articlePath(a.locale, a.slug)),
+      lastModified: a.updatedAt,
+      changeFrequency: "daily" as const,
+      priority: 0.8,
+    })),
+  ];
+}

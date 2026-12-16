@@ -1,0 +1,125 @@
+import { CATEGORY_IDS, type CategoryId } from "./types";
+
+function env(name: string): string | undefined {
+  const v = process.env[name];
+  return v === undefined || v.trim() === "" ? undefined : v.trim();
+}
+
+function bool(name: string, fallback: boolean): boolean {
+  const v = env(name)?.toLowerCase();
+  if (v === undefined) return fallback;
+  return ["1", "true", "yes", "on"].includes(v);
+}
+
+function int(name: string, fallback: number): number {
+  const v = Number.parseInt(env(name) ?? "", 10);
+  return Number.isFinite(v) && v > 0 ? v : fallback;
+}
+
+function list(name: string, fallback: string[]): string[] {
+  const v = env(name);
+  if (!v) return fallback;
+  return v
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+export type Localized = Record<string, string>;
+
+export type City = { id: string; name: Localized; lat: number; lon: number };
+
+const aiSetting = (env("NEWS_AI") ?? "auto").toLowerCase();
+const hasAnthropicCredentials = Boolean(env("ANTHROPIC_API_KEY") || env("ANTHROPIC_AUTH_TOKEN"));
+
+/**
+ * Every setting of the news section in one place. All values come from
+ * environment variables (see .env.example) so the same build runs locally,
+ * on Vercel and on a VPS.
+ */
+export const newsConfig = {
+  siteUrl: (env("NEXT_PUBLIC_SITE_URL") ?? "http://localhost:3000").replace(/\/$/, ""),
+  siteName: env("NEXT_PUBLIC_NEWS_SITE_NAME") ?? "Egorix News",
+  /** Languages articles are written in. The first one is the main language. */
+  contentLocales: list("NEWS_LOCALES", ["ru"]),
+  timeZone: env("NEWS_TIMEZONE") ?? "Asia/Almaty",
+
+  ingest: {
+    sourcesFile: env("NEWS_SOURCES_FILE"),
+    maxArticlesPerRun: int("NEWS_MAX_ARTICLES_PER_RUN", 8),
+    maxItemAgeHours: int("NEWS_MAX_ITEM_AGE_HOURS", 24),
+    /** How far back to look for an already published version of the same story. */
+    dedupWindowHours: int("NEWS_DEDUP_WINDOW_HOURS", 36),
+    autoPublish: bool("NEWS_AUTO_PUBLISH", true),
+    useSourceImages: bool("NEWS_USE_SOURCE_IMAGES", false),
+    fetchFullText: bool("NEWS_FETCH_FULL_TEXT", true),
+    concurrency: int("NEWS_CONCURRENCY", 3),
+    userAgent:
+      env("NEWS_USER_AGENT") ??
+      `Mozilla/5.0 (compatible; NewsAggregatorBot/1.0; +${(env("NEXT_PUBLIC_SITE_URL") ?? "http://localhost:3000").replace(/\/$/, "")})`,
+  },
+
+  ai: {
+    enabled: aiSetting === "on" || aiSetting === "true" || (aiSetting === "auto" && hasAnthropicCredentials),
+    model: env("NEWS_AI_MODEL") ?? "claude-opus-5-5",
+    effort: (env("NEWS_AI_EFFORT") ?? "medium") as "low" | "medium" | "high" | "xhigh" | "max",
+  },
+
+  storage: {
+    supabaseUrl: env("SUPABASE_URL") ?? env("NEXT_PUBLIC_SUPABASE_URL"),
+    supabaseServiceKey: env("SUPABASE_SERVICE_ROLE_KEY"),
+    dataDir: env("NEWS_DATA_DIR") ?? ".data",
+  },
+
+  secrets: {
+    cron: env("CRON_SECRET"),
+    adminPassword: env("ADMIN_PASSWORD"),
+    /** Signs the admin cookie and salts IP hashes. Falls back to ADMIN_PASSWORD. */
+    signing: env("NEWS_SECRET") ?? env("ADMIN_PASSWORD") ?? "dev-only-secret",
+  },
+
+  comments: {
+    premoderation: bool("COMMENTS_PREMODERATION", false),
+    aiModeration: bool("COMMENTS_AI_MODERATION", false),
+    maxPerIpPer10Min: int("COMMENTS_MAX_PER_10_MIN", 3),
+  },
+
+  telegram: {
+    botToken: env("TELEGRAM_BOT_TOKEN"),
+    chatId: env("TELEGRAM_CHAT_ID"),
+  },
+
+  widgets: {
+    /** nbk = National Bank of Kazakhstan (KZT), cbr = Bank of Russia (RUB), erapi = open.er-api.com */
+    currencyProvider: (env("CURRENCY_PROVIDER") ?? "nbk") as "nbk" | "cbr" | "erapi",
+    currencyBase: env("CURRENCY_BASE") ?? "KZT",
+    currencies: list("CURRENCY_LIST", ["USD", "EUR", "RUB", "CNY"]),
+    crypto: list("CRYPTO_LIST", ["bitcoin", "ethereum"]),
+    cities: [
+      { id: "almaty", name: { ru: "Алматы", en: "Almaty", kk: "Алматы" }, lat: 43.2389, lon: 76.8897 },
+      { id: "astana", name: { ru: "Астана", en: "Astana", kk: "Астана" }, lat: 51.1694, lon: 71.4491 },
+      { id: "shymkent", name: { ru: "Шымкент", en: "Shymkent", kk: "Шымкент" }, lat: 42.3417, lon: 69.5901 },
+    ] satisfies City[],
+  },
+} as const;
+
+export const CATEGORY_META: Record<CategoryId, { color: string; emoji: string }> = {
+  kazakhstan: { color: "from-sky-500/40 to-cyan-400/10", emoji: "🇰🇿" },
+  world: { color: "from-indigo-500/40 to-violet-400/10", emoji: "🌍" },
+  politics: { color: "from-rose-500/40 to-pink-400/10", emoji: "🏛️" },
+  economy: { color: "from-emerald-500/40 to-teal-400/10", emoji: "📈" },
+  society: { color: "from-amber-500/40 to-orange-400/10", emoji: "👥" },
+  incidents: { color: "from-red-600/40 to-orange-500/10", emoji: "🚨" },
+  tech: { color: "from-cyan-500/40 to-blue-500/10", emoji: "💡" },
+  sport: { color: "from-lime-500/40 to-green-400/10", emoji: "⚽" },
+  culture: { color: "from-fuchsia-500/40 to-purple-400/10", emoji: "🎭" },
+};
+
+export function isCategory(value: string): value is CategoryId {
+  return (CATEGORY_IDS as readonly string[]).includes(value);
+}
+
+/** The language articles are shown in for a given interface language. */
+export function contentLocaleFor(uiLocale: string): string {
+  return newsConfig.contentLocales.includes(uiLocale) ? uiLocale : newsConfig.contentLocales[0];
+}

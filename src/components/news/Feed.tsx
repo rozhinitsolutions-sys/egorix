@@ -1,0 +1,86 @@
+import { getTranslations } from "next-intl/server";
+import { Link } from "@/i18n/routing";
+import { contentLocaleFor } from "@/lib/news/config";
+import { getStore } from "@/lib/news/store";
+import type { Article, CategoryId } from "@/lib/news/types";
+import ArticleCard from "./ArticleCard";
+import Sidebar from "./Sidebar";
+
+const PAGE_SIZE = 18;
+
+/** Picks the top story: the most important of the freshest articles. */
+function pickHero(articles: Article[]): Article | undefined {
+  const fresh = articles.slice(0, 12);
+  return [...fresh].sort((a, b) => b.importance - a.importance || b.publishedAt.localeCompare(a.publishedAt))[0];
+}
+
+export default async function Feed({ locale, category, page }: { locale: string; category?: CategoryId; page: number }) {
+  const t = await getTranslations({ locale, namespace: "News" });
+  const contentLocale = contentLocaleFor(locale);
+  const store = getStore();
+  const rows = await store.listArticles({ locale: contentLocale, category, limit: PAGE_SIZE + 1, offset: (page - 1) * PAGE_SIZE });
+  const hasMore = rows.length > PAGE_SIZE;
+  const articles = rows.slice(0, PAGE_SIZE);
+  const hero = page === 1 ? pickHero(articles) : undefined;
+  const rest = articles.filter((a) => a.id !== hero?.id);
+  const counts = await store.commentCounts(articles.map((a) => a.id));
+  const base = category ? `/news/category/${category}` : "/news";
+
+  return (
+    <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <main className="min-w-0 space-y-10">
+        {contentLocale !== locale && (
+          <p className="rounded-xl border border-amber-400/20 bg-amber-400/5 px-4 py-2 text-sm text-amber-200/90">
+            {t("contentLanguageNote")}
+          </p>
+        )}
+        {category && <h1 className="text-3xl font-black tracking-tight text-white md:text-4xl">{t(`categories.${category}`)}</h1>}
+
+        {articles.length === 0 && (
+          <div className="rounded-2xl border border-dashed border-white/15 p-10 text-center">
+            <p className="text-xl font-semibold text-white">{t("empty")}</p>
+            <p className="mx-auto mt-2 max-w-md text-sm text-neutral-400">{t("emptyHint")}</p>
+          </div>
+        )}
+
+        {hero && (
+          <section aria-label={t("mainStory")}>
+            <ArticleCard article={hero} locale={locale} comments={counts[hero.id]} variant="hero" />
+          </section>
+        )}
+
+        {rest.length > 0 && (
+          <section>
+            <h2 className="mb-5 text-xs font-semibold uppercase tracking-[0.18em] text-neutral-400">{t("latest")}</h2>
+            <div className="grid gap-6 sm:grid-cols-2">
+              {rest.map((a) => (
+                <ArticleCard key={a.id} article={a} locale={locale} comments={counts[a.id]} />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {(page > 1 || hasMore) && (
+          <nav className="flex items-center justify-between border-t border-white/10 pt-6 text-sm">
+            {page > 1 ? (
+              <Link href={page === 2 ? base : `${base}?page=${page - 1}`} className="text-cyan-400 hover:text-cyan-300">
+                {t("newer")}
+              </Link>
+            ) : (
+              <span />
+            )}
+            <span className="text-neutral-500">{t("page", { page })}</span>
+            {hasMore ? (
+              <Link href={`${base}?page=${page + 1}`} className="text-cyan-400 hover:text-cyan-300">
+                {t("older")}
+              </Link>
+            ) : (
+              <span />
+            )}
+          </nav>
+        )}
+      </main>
+      <Sidebar locale={locale} contentLocale={contentLocale} />
+    </div>
+  );
+}

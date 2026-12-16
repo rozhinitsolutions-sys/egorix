@@ -8,7 +8,7 @@ import { routing } from '@/i18n/routing';
 
 const inter = Inter({
   variable: "--font-inter",
-  subsets: ["latin"],
+  subsets: ["latin", "cyrillic"],
 });
 
 const outfit = Outfit({

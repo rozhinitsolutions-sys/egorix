@@ -14,5 +14,94 @@
     },
     "Footer": {
         "contact": "Contact Us"
+    },
+    "News": {
+        "tagline": "Top news from Kazakhstan and the world — automated, from trusted sources",
+        "home": "Home",
+        "categories": {
+            "kazakhstan": "Kazakhstan",
+            "world": "World",
+            "politics": "Politics",
+            "economy": "Economy",
+            "society": "Society",
+            "incidents": "Incidents",
+            "tech": "Technology",
+            "sport": "Sport",
+            "culture": "Culture"
+        },
+        "mainStory": "Top story",
+        "latest": "Latest news",
+        "mostDiscussed": "Most discussed",
+        "more": "More news",
+        "newer": "← Newer",
+        "older": "Older →",
+        "page": "Page {page}",
+        "empty": "No news yet",
+        "emptyHint": "Collection runs on a schedule. For the first run, use npm run ingest or press “Collect now” on the admin page.",
+        "contentLanguageNote": "News is not published in English yet — showing articles in Russian.",
+        "sources": "Sources",
+        "aiNote": "This text was prepared by an AI editor from the media reports listed above; facts are as reported by those sources. Spotted a mistake? Tell us in the comments.",
+        "digestNote": "This is a short summary. The full text is on the source's website.",
+        "readAtSource": "Read at the source",
+        "photo": "Photo",
+        "related": "Related",
+        "share": "Share",
+        "copyLink": "Copy link",
+        "copied": "Link copied",
+        "back": "← All news",
+        "commentsCount": "{count, plural, =0 {No comments} one {# comment} other {# comments}}",
+        "comments": {
+            "title": "Comments",
+            "empty": "No comments yet. Be the first!",
+            "name": "Name",
+            "namePlaceholder": "Your name",
+            "body": "Comment",
+            "bodyPlaceholder": "What do you think?",
+            "submit": "Post",
+            "sending": "Sending…",
+            "published": "Comment published",
+            "pending": "Thank you! Your comment will appear after moderation.",
+            "error": "Could not send. Please try again.",
+            "tooFast": "Too fast — that looks like a bot. Wait a couple of seconds.",
+            "rateLimited": "Too many comments in a row. Try again in 10 minutes.",
+            "invalid": "Check the name (2–40 characters) and the text (2–2000 characters).",
+            "reply": "Reply",
+            "replyingTo": "Replying to {name}",
+            "cancel": "Cancel",
+            "rules": "Be polite. Insults, ads and links are not published. Comments reflect their authors' views."
+        },
+        "widgets": {
+            "weather": "Weather",
+            "feelsLike": "feels like {temp}",
+            "wind": "wind {speed} m/s",
+            "airQuality": "Air",
+            "aqi": {
+                "good": "good",
+                "moderate": "moderate",
+                "sensitive": "unhealthy for sensitive groups",
+                "unhealthy": "unhealthy",
+                "veryUnhealthy": "very unhealthy",
+                "hazardous": "hazardous"
+            },
+            "conditions": {
+                "clear": "clear",
+                "partly": "partly cloudy",
+                "cloudy": "overcast",
+                "fog": "fog",
+                "drizzle": "drizzle",
+                "rain": "rain",
+                "snow": "snow",
+                "storm": "thunderstorm"
+            },
+            "currency": "Exchange rates",
+            "currencySource": "Source: {source}, {date}",
+            "crypto": "Crypto",
+            "noData": "No data"
+        },
+        "footer": {
+            "about": "A news aggregator: it collects media reports, merges the same story from different outlets and retells it in its own words with links to the originals.",
+            "rss": "RSS",
+            "rights": "Rights to the original materials belong to their authors."
+        }
     }
 }

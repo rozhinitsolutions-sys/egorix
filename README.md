@@ -1,36 +1,45 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Egorix: студия и новостной раздел
 
-## Getting Started
+Next.js 16 (App Router) + next-intl (ru, kk, en) + Tailwind CSS 4.
 
-First, run the development server:
+- `/{locale}` — лендинг Egorix Studio.
+- `/{locale}/news` — новостной агрегатор с ИИ-редакцией: сам собирает RSS, склеивает одну новость из разных СМИ, пишет по ней свой текст через Claude, публикует, постит в Telegram. Есть комментарии с модерацией, виджеты погоды, качества воздуха, курсов валют и криптовалют, админка.
+
+**План запуска, юридические моменты, расходы, SEO и монетизация: [docs/NEWS_PLAN.md](docs/NEWS_PLAN.md).**
+
+## Быстрый старт
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local   # всё необязательно: без ключей работает локальный JSON и режим анонсов
+npm run dev                  # http://localhost:3000/ru/news
+npm run ingest               # один сбор новостей (или «Собрать сейчас» в админке /ru/news/admin)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Чтобы ИИ-редактор переписывал новости, укажите `ANTHROPIC_API_KEY` в `.env.local` (ключ в Claude Console: platform.claude.com).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Команды
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Команда | Что делает |
+|---|---|
+| `npm run dev` / `build` / `start` | разработка, сборка, продакшен |
+| `npm run ingest` | один сбор новостей из консоли (`-- --max 3` ограничивает число статей) |
+| `npm test` | тесты: утилиты, модерация, конвейер на локальных лентах и поддельном API Claude |
+| `npm run typecheck` / `lint` | проверка типов и линтер |
 
-## Learn More
+## Где что лежит
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+src/lib/news/            логика новостей
+  config.ts              все настройки из переменных окружения
+  sources.ts             список RSS-источников по умолчанию
+  ingest/                сбор: rss → cluster → extract → rewrite (Claude) → pipeline, telegram
+  store/                 хранилище: Supabase или локальный JSON
+  widgets/               погода (Open-Meteo), валюты (Нацбанк РК / ЦБ РФ / er-api), крипто (CoinGecko)
+  moderation.ts          фильтры комментариев (+ ИИ-модерация по желанию)
+src/app/[locale]/news/   страницы: лента, рубрики, статья, админка
+src/app/api/             /api/cron/ingest (запуск сбора), /api/comments
+src/app/                 sitemap.xml, news-sitemap.xml, rss.xml, robots.txt
+supabase/schema.sql      таблицы для продакшена
+.github/workflows/       сбор по расписанию через GitHub Actions
+```

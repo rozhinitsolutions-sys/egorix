@@ -1,0 +1,29 @@
+import type { Metadata } from "next";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import NewsFooter from "@/components/news/NewsFooter";
+import NewsHeader from "@/components/news/NewsHeader";
+import { newsConfig } from "@/lib/news/config";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "News" });
+  return {
+    metadataBase: new URL(newsConfig.siteUrl),
+    title: { default: `${newsConfig.siteName} — ${t("latest")}`, template: `%s — ${newsConfig.siteName}` },
+    description: t("tagline"),
+    alternates: { types: { "application/rss+xml": `${newsConfig.siteUrl}/rss.xml` } },
+    openGraph: { siteName: newsConfig.siteName, type: "website", locale },
+  };
+}
+
+export default async function NewsLayout({ children, params }: { children: React.ReactNode; params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  return (
+    <div className="min-h-screen bg-[#050505]">
+      <NewsHeader locale={locale} />
+      <div className="mx-auto max-w-7xl px-4 pt-8">{children}</div>
+      <NewsFooter locale={locale} />
+    </div>
+  );
+}

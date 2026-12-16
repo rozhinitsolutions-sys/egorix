@@ -1,0 +1,30 @@
+# Collects news on a schedule by calling the site's cron endpoint.
+# Setup: Settings -> Secrets and variables -> Actions ->
+#   secret CRON_SECRET (same value as on the hosting) and
+#   variable SITE_URL (for example https://example.kz).
+# The schedule does nothing until SITE_URL is set.
+name: News ingest
+
+on:
+  schedule:
+    - cron: "*/30 * * * *" # every 30 minutes (UTC)
+  workflow_dispatch: {}
+
+concurrency:
+  group: news-ingest
+  cancel-in-progress: false
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: ${{ vars.SITE_URL != '' }}
+    steps:
+      - name: Call /api/cron/ingest
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          curl --fail-with-body --silent --show-error --max-time 330 \
+            -H "Authorization: Bearer ${CRON_SECRET}" \
+            "${SITE_URL%/}/api/cron/ingest"
