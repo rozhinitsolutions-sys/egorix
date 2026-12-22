@@ -5,6 +5,7 @@ import { routing } from './i18n/routing';
 export default createMiddleware(routing);
 
 export const config = {
-    // Match only internationalized pathnames
-    matcher: ['/', '/(ru|en|kk)/:path*']
+    // Internationalized pathnames, plus the news section without a language:
+    // /news is the x-default address in hreflang and redirects to /{locale}/news.
+    matcher: ['/', '/(ru|en|kk)/:path*', '/news/:path*']
 };
