@@ -22,6 +22,7 @@ const item = (over: Partial<RawItem>): RawItem => ({
   publishedAt: new Date(Date.now() - 3_600_000).toISOString(),
   defaultCategory: "kazakhstan",
   weight: 2,
+  outlet: `s${n}`,
   official: false,
   foreignLink: false,
   ...over,

@@ -66,6 +66,7 @@ export function parseFeed(xml: string, source: FeedSource): RawItem[] {
     sourceName: source.name,
     defaultCategory: source.defaultCategory,
     weight: source.weight ?? 1,
+    outlet: source.outlet ?? source.id,
     official: source.official ?? false,
     foreignLink: false,
   };

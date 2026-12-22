@@ -22,8 +22,8 @@ export function clusterItems(items: RawItem[]): Story[] {
     const tokens = titleTokens(item.title);
     const story = stories.find((s) => isSameStory(s.tokens, tokens));
     if (story) {
-      // One item per source is enough.
-      if (!story.items.some((i) => i.sourceId === item.sourceId)) {
+      // One item per newsroom is enough.
+      if (!story.items.some((i) => i.outlet === item.outlet)) {
         story.items.push(item);
         story.score += item.weight;
       }

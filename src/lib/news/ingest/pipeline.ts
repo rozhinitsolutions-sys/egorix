@@ -71,6 +71,7 @@ function withHeldSources(story: Story, held: Article): Story {
       imageUrl: null,
       publishedAt: held.publishedAt,
       defaultCategory: held.category,
+      outlet: s.name,
       weight: held.verification?.holds.includes("low_trust") ? 1 : 2,
       official: false,
       foreignLink: false,

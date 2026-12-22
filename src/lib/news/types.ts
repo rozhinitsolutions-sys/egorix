@@ -107,6 +107,10 @@ export type FeedSource = {
   weight?: number;
   /** A state body or company reporting on itself: a primary source. */
   official?: boolean;
+  /** Language of the feed, "ru" by default. Others are read only when the AI can translate. */
+  language?: string;
+  /** Shared by feeds of one newsroom, which cannot confirm each other. The id by default. */
+  outlet?: string;
   /** Other domains of the same outlet that its items may link to. */
   domains?: string[];
   enabled?: boolean;
@@ -125,6 +129,8 @@ export type RawItem = {
   publishedAt: string;
   defaultCategory: CategoryId;
   weight: number;
+  /** The newsroom behind the feed. */
+  outlet: string;
   official: boolean;
   /** The item leads to a site that is not the outlet's own. */
   foreignLink: boolean;
