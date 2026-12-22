@@ -30,3 +30,11 @@ test("canonicalUrl drops tracking parameters and fragments", () => {
 test("stripHtml keeps paragraphs and decodes entities", () => {
   assert.equal(stripHtml("<p>Привет&nbsp;&laquo;мир&raquo;</p><p>Второй<br>абзац</p><script>x()</script>"), "Привет «мир»\n\nВторой\nабзац");
 });
+
+test("canonicalUrl keeps parameters that only start like tracking ones", () => {
+  assert.equal(canonicalUrl("https://a.example/news?refid=12&ref=rss&from=tg"), "https://a.example/news?refid=12");
+});
+
+test("an impossible character code does not break the text", () => {
+  assert.equal(stripHtml("Цена &#9999999999; тенге &#8381;"), "Цена &#9999999999; тенге ₽");
+});

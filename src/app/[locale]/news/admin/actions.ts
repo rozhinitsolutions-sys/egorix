@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { ADMIN_COOKIE, createSessionToken, isAdmin, passwordMatches } from "@/lib/news/auth";
 import { runIngest } from "@/lib/news/ingest/pipeline";
+import { publishArticle } from "@/lib/news/publish";
 import { getStore } from "@/lib/news/store";
 import type { ArticleStatus, CommentStatus } from "@/lib/news/types";
 
@@ -44,7 +45,8 @@ export async function collectNow() {
 
 export async function setArticleStatus(id: string, status: ArticleStatus) {
   await requireAdmin();
-  await getStore().updateArticle(id, { status });
+  if (status === "published") await publishArticle(id);
+  else await getStore().updateArticle(id, { status });
   refresh();
 }
 

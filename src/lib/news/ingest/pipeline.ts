@@ -1,16 +1,15 @@
 import { randomUUID } from "node:crypto";
 import { newsConfig } from "../config";
 import { mapLimit } from "../http";
+import { announce } from "../publish";
 import { loadSources } from "../sources";
 import { getStore } from "../store";
 import { shortId, slugify, truncate } from "../text";
 import type { Article, ArticleSource, IngestRun, RawItem } from "../types";
-import { absoluteUrl, articlePath } from "../urls";
 import { clusterItems, findExistingArticle, type Story } from "./cluster";
 import { fetchArticleText } from "./extract";
-import { digestStory, rewriteStory, type RewriteResult } from "./rewrite";
+import { digestStory, rewriteStory, type Draft, type RewriteResult } from "./rewrite";
 import { fetchFeed } from "./rss";
-import { postToTelegram } from "./telegram";
 
 const MAX_SOURCES_PER_STORY = 4;
 const MAX_TEXT_PER_SOURCE = 5000;
@@ -47,18 +46,25 @@ async function createArticles(story: Story, run: IngestRun, log: Log): Promise<A
 
   // Without AI only the main language can be served (nothing to translate with).
   const locales = useAi ? newsConfig.contentLocales : newsConfig.contentLocales.slice(0, 1);
-  const created: Article[] = [];
-  const publishedAt = new Date().toISOString();
 
+  // Write every language before saving any: if one fails, nothing is stored and
+  // the next run retries the whole story instead of leaving it half translated.
+  const drafts: { locale: string; draft: Draft }[] = [];
   for (const locale of locales) {
     const result: RewriteResult = useAi ? await rewriteStory(story, texts, locale) : { kind: "draft", draft: digestStory(story) };
     if (result.kind === "skip") {
       run.skipped++;
       log(`  skip: ${story.items[0].title} (${result.reason})`);
-      return created;
+      return [];
     }
-    const { draft } = result;
-    const needsReview = draft.sensitive || !newsConfig.ingest.autoPublish;
+    drafts.push({ locale, draft: result.draft });
+  }
+
+  // One language version flagged as sensitive holds all of them for the editor.
+  const needsReview = drafts.some((d) => d.draft.sensitive) || !newsConfig.ingest.autoPublish;
+  const publishedAt = new Date().toISOString();
+  const created: Article[] = [];
+  for (const { locale, draft } of drafts) {
     const article = await store.insertArticle({
       slug: `${slugify(draft.title)}-${shortId()}`,
       locale,
@@ -172,11 +178,8 @@ export async function runIngest(options: { maxArticles?: number; log?: Log } = {
         const articles = await createArticles(story, run, log);
         await store.markSeen(story.items.map((i) => ({ url: i.url, title: i.title, sourceId: i.sourceId })));
         run.created += articles.length;
-        const main = articles.find((a) => a.status === "published" && a.locale === newsConfig.contentLocales[0]);
-        if (main) {
-          await postToTelegram(main, absoluteUrl(articlePath(main.locale, main.slug))).catch((err) =>
-            run.errors.push(`telegram: ${err instanceof Error ? err.message : String(err)}`),
-          );
+        for (const article of articles) {
+          await announce(article).catch((err) => run.errors.push(`telegram: ${err instanceof Error ? err.message : String(err)}`));
         }
       } catch (err) {
         // Left unseen on purpose: the next run tries the story again.

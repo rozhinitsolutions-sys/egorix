@@ -21,7 +21,8 @@ export function decodeEntities(input: string): string {
   return input.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (match, code: string) => {
     if (code[0] === "#") {
       const n = code[1].toLowerCase() === "x" ? Number.parseInt(code.slice(2), 16) : Number.parseInt(code.slice(1), 10);
-      return Number.isFinite(n) ? String.fromCodePoint(n) : match;
+      // Out-of-range codes make fromCodePoint throw, which would lose the whole feed.
+      return n <= 0x10ffff ? String.fromCodePoint(n) : match;
     }
     return ENTITIES[code.toLowerCase()] ?? match;
   });
@@ -131,7 +132,7 @@ export function canonicalUrl(url: string): string {
     const u = new URL(url.trim());
     u.hash = "";
     for (const key of [...u.searchParams.keys()]) {
-      if (/^(utm_|yclid|gclid|fbclid|from|ref)/i.test(key)) u.searchParams.delete(key);
+      if (/^(utm_.*|yclid|gclid|fbclid|from|ref)$/i.test(key)) u.searchParams.delete(key);
     }
     return u.toString().replace(/\/$/, "");
   } catch {

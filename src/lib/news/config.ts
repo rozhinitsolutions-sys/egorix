@@ -25,6 +25,14 @@ function list(name: string, fallback: string[]): string[] {
     .filter(Boolean);
 }
 
+const EFFORTS = ["low", "medium", "high", "xhigh", "max"] as const;
+
+/** A typo here would make the API reject every request, so fall back to the default. */
+function effort(name: string, fallback: (typeof EFFORTS)[number]) {
+  const v = env(name)?.toLowerCase();
+  return EFFORTS.find((e) => e === v) ?? fallback;
+}
+
 export type Localized = Record<string, string>;
 
 export type City = { id: string; name: Localized; lat: number; lon: number };
@@ -62,7 +70,7 @@ export const newsConfig = {
   ai: {
     enabled: aiSetting === "on" || aiSetting === "true" || (aiSetting === "auto" && hasAnthropicCredentials),
     model: env("NEWS_AI_MODEL") ?? "claude-opus-5-5",
-    effort: (env("NEWS_AI_EFFORT") ?? "medium") as "low" | "medium" | "high" | "xhigh" | "max",
+    effort: effort("NEWS_AI_EFFORT", "medium"),
   },
 
   storage: {
