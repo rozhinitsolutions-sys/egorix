@@ -38,7 +38,11 @@ export type Localized = Record<string, string>;
 export type City = { id: string; name: Localized; lat: number; lon: number };
 
 const aiSetting = (env("NEWS_AI") ?? "auto").toLowerCase();
-const hasAnthropicCredentials = Boolean(env("ANTHROPIC_API_KEY") || env("ANTHROPIC_AUTH_TOKEN"));
+const openRouterKey = env("OPENROUTER_API_KEY");
+/** OpenRouter is the default service; a Claude API key alone selects the Claude API. */
+const aiProvider: "openrouter" | "anthropic" = openRouterKey ? "openrouter" : "anthropic";
+const aiModel = env("NEWS_AI_MODEL") ?? (aiProvider === "openrouter" ? "anthropic/claude-haiku-5.5" : "claude-opus-5-5");
+const hasAiCredentials = Boolean(openRouterKey) || Boolean(env("ANTHROPIC_API_KEY") || env("ANTHROPIC_AUTH_TOKEN"));
 
 /**
  * Every setting of the news section in one place. All values come from
@@ -77,8 +81,15 @@ export const newsConfig = {
   },
 
   ai: {
-    enabled: aiSetting === "on" || aiSetting === "true" || (aiSetting === "auto" && hasAnthropicCredentials),
-    model: env("NEWS_AI_MODEL") ?? "claude-opus-5-5",
+    enabled: aiSetting === "on" || aiSetting === "true" || (aiSetting === "auto" && hasAiCredentials),
+    provider: aiProvider,
+    openRouterKey,
+    openRouterUrl: (env("OPENROUTER_BASE_URL") ?? "https://openrouter.ai/api/v1").replace(/\/$/, ""),
+    model: aiModel,
+    /** The fact checker may be another model: it makes other mistakes than the writer. */
+    checkModel: env("NEWS_AI_CHECK_MODEL") ?? aiModel,
+    /** Not every model on OpenRouter accepts an effort, so it is sent only when set. */
+    effortSet: env("NEWS_AI_EFFORT") !== undefined,
     effort: effort("NEWS_AI_EFFORT", "medium"),
   },
 

@@ -72,6 +72,7 @@ Object.assign(process.env, {
   NEWS_AI: "on",
   NEWS_AI_EFFORT: "hihg",
   NEWS_LOCALES: "ru,kk",
+  OPENROUTER_API_KEY: "",
   ANTHROPIC_API_KEY: "test-key",
   ANTHROPIC_AUTH_TOKEN: "",
   ANTHROPIC_BASE_URL: srv.url,

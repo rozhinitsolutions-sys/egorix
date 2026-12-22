@@ -75,6 +75,7 @@ const sourcesFile = path.join(dir, "sources.json");
 await writeFile(sourcesFile, JSON.stringify([{ id: "t", name: "Test Feed", url: `${srv.url}/feed.xml`, defaultCategory: "kazakhstan", weight: 2 }]));
 Object.assign(process.env, {
   NEWS_AI: "on",
+  OPENROUTER_API_KEY: "",
   ANTHROPIC_API_KEY: "test-key",
   ANTHROPIC_AUTH_TOKEN: "",
   ANTHROPIC_BASE_URL: srv.url,

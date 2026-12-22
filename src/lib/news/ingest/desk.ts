@@ -1,6 +1,5 @@
-import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
-import { baseRequest, getClaude, wasRefused } from "../ai";
+import { askAi } from "../ai";
 import { truncate } from "../text";
 import { CATEGORY_IDS, type Article, type CategoryId } from "../types";
 import type { Story } from "./cluster";
@@ -87,17 +86,14 @@ async function askEditor(stories: Story[], recent: Article[], now: number): Prom
     .join("\n");
   const published = [...new Set(recent.map((a) => a.title))].slice(0, 60).map((t) => `- ${t}`).join("\n");
 
-  const message = await getClaude().beta.messages.parse({
-    ...baseRequest(),
+  const answer = await askAi({
     system: SYSTEM,
-    messages: [{ role: "user", content: `Already published:\n${published || "nothing yet"}\n\nCandidates:\n${candidates}` }],
-    output_config: { ...baseRequest().output_config, format: betaZodOutputFormat(DeskSchema) },
+    prompt: `Already published:\n${published || "nothing yet"}\n\nCandidates:\n${candidates}`,
+    schema: DeskSchema,
   });
-  if (wasRefused(message) || message.stop_reason === "max_tokens" || !message.parsed_output) {
-    throw new Error(`no usable answer (${message.stop_reason})`);
-  }
+  if (answer.kind === "refused") throw new Error("the model declined the material");
 
-  const verdicts = new Map(message.parsed_output.stories.map((v) => [v.id, v]));
+  const verdicts = new Map(answer.data.stories.map((v) => [v.id, v]));
   const ranked: { story: Story; score: number }[] = [];
   const rejected: Rejection[] = [];
   const mergedAway = new Set<number>();

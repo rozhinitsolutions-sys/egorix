@@ -1,6 +1,5 @@
-import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
-import { baseRequest, getClaude, LANGUAGE_NAMES, wasRefused } from "../ai";
+import { askAi, LANGUAGE_NAMES } from "../ai";
 import { newsConfig } from "../config";
 import { collapseWhitespace, truncate } from "../text";
 import { CATEGORY_IDS, type CategoryId } from "../types";
@@ -115,17 +114,13 @@ function clean(draft: z.infer<typeof ArticleDraft>): Draft | null {
 
 /** Asks Claude to write one article in `locale` from all reports of a story. */
 export async function rewriteStory(story: Story, texts: string[], locale: string, revision?: Revision): Promise<RewriteResult> {
-  const message = await getClaude().beta.messages.parse({
-    ...baseRequest(),
+  const answer = await askAi({
     system: systemPrompt(),
-    messages: [{ role: "user", content: userPrompt(story, texts, locale, revision) }],
-    output_config: { ...baseRequest().output_config, format: betaZodOutputFormat(ArticleDraft) },
+    prompt: userPrompt(story, texts, locale, revision),
+    schema: ArticleDraft,
   });
-
-  if (wasRefused(message)) return { kind: "skip", reason: "model declined the material" };
-  if (message.stop_reason === "max_tokens") throw new Error("response cut off at max_tokens");
-  const parsed = message.parsed_output;
-  if (!parsed) throw new Error("no structured output in the response");
+  if (answer.kind === "refused") return { kind: "skip", reason: "model declined the material" };
+  const parsed = answer.data;
   if (parsed.skip) return { kind: "skip", reason: parsed.skip_reason || "not news" };
   const draft = clean(parsed);
   return draft ? { kind: "draft", draft } : { kind: "skip", reason: "empty article" };

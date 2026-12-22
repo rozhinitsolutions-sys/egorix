@@ -16,7 +16,7 @@ npm run dev                  # http://localhost:3000/ru/news
 npm run ingest               # один сбор новостей (или «Собрать сейчас» в админке /ru/news/admin)
 ```
 
-Чтобы ИИ-редактор переписывал новости, укажите `ANTHROPIC_API_KEY` в `.env.local` (ключ в Claude Console: platform.claude.com).
+Чтобы ИИ-редактор переписывал новости, укажите `OPENROUTER_API_KEY` в `.env.local` (ключ: openrouter.ai/settings/keys).
 
 ## Команды
 

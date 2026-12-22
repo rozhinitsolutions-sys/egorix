@@ -1,6 +1,6 @@
-import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
-import { baseRequest, getClaude, wasRefused } from "../ai";
+import { askAi } from "../ai";
+import { newsConfig } from "../config";
 import type { Story } from "./cluster";
 import { fraudSigns } from "./fraud";
 import { reportsBlock, type Draft } from "./rewrite";
@@ -58,19 +58,11 @@ export async function factCheck(story: Story, texts: string[], draft: Draft): Pr
   const signs = fraudSigns(reports).soft;
   if (signs.length) hints.push(`A keyword filter found possible signs of fraud or advertising: ${signs.join(", ")}.`);
 
-  const message = await getClaude().beta.messages.parse({
-    ...baseRequest(),
+  const answer = await askAi({
     system: SYSTEM,
-    messages: [
-      {
-        role: "user",
-        content: `Check this article.\n\n<article>\n${article}\n</article>\n\n${reports}${hints.length ? `\n\nAutomatic hints, which may be false alarms:\n${hints.join("\n")}` : ""}`,
-      },
-    ],
-    output_config: { ...baseRequest().output_config, format: betaZodOutputFormat(FactCheckSchema) },
+    prompt: `Check this article.\n\n<article>\n${article}\n</article>\n\n${reports}${hints.length ? `\n\nAutomatic hints, which may be false alarms:\n${hints.join("\n")}` : ""}`,
+    schema: FactCheckSchema,
+    model: newsConfig.ai.checkModel,
   });
-  if (wasRefused(message)) return "failed";
-  if (message.stop_reason === "max_tokens") throw new Error("fact check cut off at max_tokens");
-  if (!message.parsed_output) throw new Error("no structured output from the fact check");
-  return message.parsed_output;
+  return answer.kind === "refused" ? "failed" : answer.data;
 }
