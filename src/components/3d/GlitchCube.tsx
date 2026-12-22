@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
-import { Mesh, Vector3 } from "three";
+import { Mesh } from "three";
 import { Float, MeshTransmissionMaterial } from "@react-three/drei";
 
 export default function GlitchCube() {
