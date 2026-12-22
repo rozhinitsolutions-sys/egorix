@@ -20,6 +20,36 @@ export type ArticleSource = {
   title: string;
 };
 
+/**
+ * confirmed: two or more independent outlets; official: the body itself reports
+ * it; single: one outlet only.
+ */
+export type VerificationLevel = "confirmed" | "official" | "single";
+
+/** Why a story was kept back for the editor. */
+export type HoldReason =
+  | "fraud"
+  | "foreign_link"
+  | "facts"
+  | "mixed_events"
+  | "single_source"
+  | "low_trust"
+  | "check_failed"
+  | "sensitive"
+  | "manual";
+
+export type Verification = {
+  level: VerificationLevel;
+  /** Outlets that confirm the story on their own; reprints count once. */
+  independentSources: number;
+  checkedBy: "ai" | "rules";
+  holds: HoldReason[];
+  /** Details for the editor, never shown to readers. */
+  notes: string[];
+  /** Points on which the sources disagree. */
+  conflicts: string[];
+};
+
 export type Article = {
   id: string;
   slug: string;
@@ -40,6 +70,8 @@ export type Article = {
   importance: number;
   /** Normalised title tokens, used to detect the same story arriving again. */
   storyKey: string;
+  /** null for articles written before verification existed. */
+  verification: Verification | null;
   publishedAt: string;
   createdAt: string;
   updatedAt: string;
@@ -73,6 +105,10 @@ export type FeedSource = {
   defaultCategory: CategoryId;
   /** Lower weight = less trusted; clusters are ranked by the sum of weights. */
   weight?: number;
+  /** A state body or company reporting on itself: a primary source. */
+  official?: boolean;
+  /** Other domains of the same outlet that its items may link to. */
+  domains?: string[];
   enabled?: boolean;
 };
 
@@ -89,6 +125,9 @@ export type RawItem = {
   publishedAt: string;
   defaultCategory: CategoryId;
   weight: number;
+  official: boolean;
+  /** The item leads to a site that is not the outlet's own. */
+  foreignLink: boolean;
 };
 
 export type SourceRunResult = {
@@ -111,6 +150,10 @@ export type IngestRun = {
   created: number;
   merged: number;
   skipped: number;
+  /** Stories left for later runs until another outlet confirms them. */
+  waiting: number;
+  /** What the editor-in-chief step turned down, and why. */
+  rejected: { title: string; reason: string }[];
   drafts: number;
   errors: string[];
 };

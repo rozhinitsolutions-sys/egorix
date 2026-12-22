@@ -18,6 +18,7 @@ type ArticleRow = {
   ai_generated: boolean;
   importance: number;
   story_key: string;
+  verification: Article["verification"];
   published_at: string;
   created_at: string;
   updated_at: string;
@@ -51,6 +52,7 @@ const fromArticleRow = (r: ArticleRow): Article => ({
   aiGenerated: r.ai_generated,
   importance: r.importance,
   storyKey: r.story_key,
+  verification: r.verification ?? null,
   publishedAt: r.published_at,
   createdAt: r.created_at,
   updatedAt: r.updated_at,
@@ -72,6 +74,7 @@ const toArticleRow = (a: Partial<Article>): Partial<ArticleRow> => {
   if (a.aiGenerated !== undefined) row.ai_generated = a.aiGenerated;
   if (a.importance !== undefined) row.importance = a.importance;
   if (a.storyKey !== undefined) row.story_key = a.storyKey;
+  if (a.verification !== undefined) row.verification = a.verification;
   if (a.publishedAt !== undefined) row.published_at = a.publishedAt;
   return row;
 };

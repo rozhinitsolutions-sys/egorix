@@ -3,7 +3,7 @@ import { mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
-import { hoursAgo, rss, startServer } from "./helpers";
+import { checkAnswer, deskAnswer, hoursAgo, roleOf, rss, startServer } from "./helpers";
 
 // Two article languages, a fake Claude API and a fake Telegram API.
 let kazakhFails = true;
@@ -18,11 +18,12 @@ const srv = await startServer((req, res, body) => {
     );
     return;
   }
-  const parsed = JSON.parse(body) as { model: string; messages: unknown };
+  const parsed = JSON.parse(body) as { model: string; messages: unknown; system?: unknown };
   const prompt = JSON.stringify(parsed.messages);
   const kazakh = prompt.includes("article in Kazakh");
   const crash = prompt.includes("Происшествие");
   res.setHeader("content-type", "application/json");
+  const role = roleOf(parsed);
   if (kazakh && !crash && kazakhFails) {
     res.statusCode = 400;
     res.end(JSON.stringify({ type: "error", error: { type: "invalid_request_error", message: "boom" } }));
@@ -46,7 +47,7 @@ const srv = await startServer((req, res, body) => {
       type: "message",
       role: "assistant",
       model: parsed.model,
-      content: [{ type: "text", text: JSON.stringify(draft) }],
+      content: [{ type: "text", text: JSON.stringify(role === "desk" ? deskAnswer(prompt) : role === "check" ? checkAnswer() : draft) }],
       stop_reason: "end_turn",
       stop_sequence: null,
       usage: { input_tokens: 1, output_tokens: 1 },
@@ -66,7 +67,7 @@ globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
 
 const dir = await mkdtemp(path.join(tmpdir(), "news-locales-test-"));
 const sourcesFile = path.join(dir, "sources.json");
-await writeFile(sourcesFile, JSON.stringify([{ id: "t", name: "Test Feed", url: `${srv.url}/feed.xml`, defaultCategory: "kazakhstan" }]));
+await writeFile(sourcesFile, JSON.stringify([{ id: "t", name: "Test Feed", url: `${srv.url}/feed.xml`, defaultCategory: "kazakhstan", weight: 2 }]));
 Object.assign(process.env, {
   NEWS_AI: "on",
   NEWS_AI_EFFORT: "hihg",

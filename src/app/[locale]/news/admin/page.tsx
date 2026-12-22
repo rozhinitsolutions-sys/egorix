@@ -4,6 +4,7 @@ import { Link } from "@/i18n/routing";
 import { adminConfigured, isAdmin } from "@/lib/news/auth";
 import { newsConfig } from "@/lib/news/config";
 import { formatDateTime } from "@/lib/news/format";
+import { holdLabel } from "@/lib/news/ingest/verify";
 import { getStore } from "@/lib/news/store";
 import type { Article } from "@/lib/news/types";
 import { collectNow, deleteArticle, deleteComment, login, logout, setArticleStatus, setCommentStatus } from "./actions";
@@ -36,7 +37,23 @@ function ArticleRow({ a, locale }: { a: Article; locale: string }) {
         <div className="text-xs text-neutral-500">
           {formatDateTime(a.publishedAt, locale)} · {a.category} · {a.locale} · важность {a.importance} · {a.aiGenerated ? "ИИ" : "анонс"} ·{" "}
           {a.sources.map((s) => s.name).join(", ")}
+          {a.verification && <> · независимых источников: {a.verification.independentSources}</>}
         </div>
+        {a.status === "draft" && a.verification && (
+          <div className="mt-1 text-xs text-amber-300">
+            {a.verification.holds.length > 0 && <>Задержано: {a.verification.holds.map(holdLabel).join("; ")}</>}
+            {(a.verification.notes.length > 0 || a.verification.conflicts.length > 0) && (
+              <ul className="mt-1 list-disc space-y-0.5 pl-4 text-neutral-400">
+                {a.verification.notes.map((n, i) => (
+                  <li key={`n${i}`}>{n}</li>
+                ))}
+                {a.verification.conflicts.map((c, i) => (
+                  <li key={`c${i}`}>Расхождение: {c}</li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
       </div>
       <div className="flex gap-2">
         {a.status !== "published" && (
@@ -164,7 +181,7 @@ export default async function AdminPage({ params }: { params: Promise<{ locale: 
 
       <section className={card}>
         <h2 className="mb-1 text-lg font-bold text-white">Ждут проверки редактором</h2>
-        <p className="mb-3 text-xs text-neutral-500">Чувствительные темы и всё подряд, если автопубликация выключена.</p>
+        <p className="mb-3 text-xs text-neutral-500">Сюда попадает всё, что не прошло проверку: признаки мошенничества, неподтверждённые факты, серьёзные сообщения из одного источника, чувствительные темы.</p>
         {drafts.length === 0 && <p className="text-sm text-neutral-500">Пусто.</p>}
         <ul className="divide-y divide-white/5">
           {drafts.map((a) => (
@@ -187,6 +204,7 @@ export default async function AdminPage({ params }: { params: Promise<{ locale: 
                   <th className="font-medium">Создано</th>
                   <th className="font-medium">Объединено</th>
                   <th className="font-medium">Пропущено</th>
+                  <th className="font-medium">Ждут 2-й источник</th>
                   <th className="font-medium">Ошибок</th>
                 </tr>
               </thead>
@@ -199,6 +217,7 @@ export default async function AdminPage({ params }: { params: Promise<{ locale: 
                     <td>{r.created}</td>
                     <td>{r.merged}</td>
                     <td>{r.skipped}</td>
+                    <td>{r.waiting ?? 0}</td>
                     <td className={r.errors.length ? "text-rose-400" : ""}>{r.errors.length}</td>
                   </tr>
                 ))}
@@ -212,6 +231,18 @@ export default async function AdminPage({ params }: { params: Promise<{ locale: 
                 </li>
               ))}
             </ul>
+            {(lastRun.rejected?.length ?? 0) > 0 && (
+              <details className="mt-4 text-sm text-neutral-300">
+                <summary className="cursor-pointer">Что отсеял главный редактор ({lastRun.rejected.length})</summary>
+                <ul className="mt-2 list-disc space-y-1 pl-5">
+                  {lastRun.rejected.map((r, i) => (
+                    <li key={i}>
+                      {r.title} <span className="text-neutral-500">— {r.reason}</span>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
             {lastRun.errors.length > 0 && (
               <details className="mt-4 text-sm text-rose-300">
                 <summary className="cursor-pointer">Ошибки последнего сбора</summary>

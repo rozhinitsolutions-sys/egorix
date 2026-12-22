@@ -52,7 +52,7 @@ await writeFile(
   JSON.stringify([
     { id: "a", name: "Source A", url: `${srv.url}/a.xml`, defaultCategory: "kazakhstan", weight: 3 },
     { id: "b", name: "Source B", url: `${srv.url}/b.xml`, defaultCategory: "politics", weight: 2 },
-    { id: "c", name: "Source C", url: `${srv.url}/c.xml`, defaultCategory: "economy", weight: 1 },
+    { id: "c", name: "Source C", url: `${srv.url}/c.xml`, defaultCategory: "economy", weight: 2 },
     { id: "broken", name: "Broken", url: `${srv.url}/broken.xml`, defaultCategory: "world" },
   ]),
 );

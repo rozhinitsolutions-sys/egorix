@@ -41,6 +41,11 @@
         "contentLanguageNote": "News is not published in English yet — showing articles in Russian.",
         "sources": "Sources",
         "aiNote": "This text was prepared by an AI editor from the media reports listed above; facts are as reported by those sources. Spotted a mistake? Tell us in the comments.",
+        "verification": {
+            "confirmed": "Confirmed by independent sources: {count}",
+            "official": "According to an official source",
+            "single": "So far only one source has reported this"
+        },
         "digestNote": "This is a short summary. The full text is on the source's website.",
         "readAtSource": "Read at the source",
         "photo": "Photo",

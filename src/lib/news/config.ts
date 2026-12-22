@@ -61,10 +61,19 @@ export const newsConfig = {
     autoPublish: bool("NEWS_AUTO_PUBLISH", true),
     useSourceImages: bool("NEWS_USE_SOURCE_IMAGES", false),
     fetchFullText: bool("NEWS_FETCH_FULL_TEXT", true),
+    /** No new story is started after this many seconds: the host stops the run at 300. */
+    runBudgetSeconds: int("NEWS_RUN_BUDGET_SECONDS", 150),
     concurrency: int("NEWS_CONCURRENCY", 3),
     userAgent:
       env("NEWS_USER_AGENT") ??
       `Mozilla/5.0 (compatible; NewsAggregatorBot/1.0; +${(env("NEXT_PUBLIC_SITE_URL") ?? "http://localhost:3000").replace(/\/$/, "")})`,
+  },
+
+  verify: {
+    /** true = nothing goes out by itself on the word of a single outlet. */
+    requireTwoSources: bool("NEWS_REQUIRE_TWO_SOURCES", false),
+    /** How long a doubtful single-source story waits for a second outlet. */
+    waitHours: int("NEWS_WAIT_HOURS", 6),
   },
 
   ai: {

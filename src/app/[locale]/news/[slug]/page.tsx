@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { ExternalLink, MessageCircle } from "lucide-react";
+import { ExternalLink, Info, MessageCircle, ShieldCheck } from "lucide-react";
 import ArticleCard from "@/components/news/ArticleCard";
 import CommentSection from "@/components/news/CommentSection";
 import Cover from "@/components/news/Cover";
@@ -68,6 +68,10 @@ export default async function ArticlePage({ params }: { params: Params }) {
   ]);
   const url = absoluteUrl(articlePath(article.locale, article.slug));
   const category = t(`categories.${article.category}`);
+
+  // Another outlet may have joined the list after a single-source article went out.
+  const level = article.verification?.level;
+  const verified = level === "single" && article.sources.length > 1 ? null : level;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -161,6 +165,16 @@ export default async function ArticlePage({ params }: { params: Params }) {
 
         <section className="mt-10 rounded-2xl border border-white/10 bg-white/[0.03] p-5">
           <h2 className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-neutral-400">{t("sources")}</h2>
+          {verified && (
+            <p className="mb-3 flex items-start gap-2 text-sm text-neutral-300">
+              {verified === "single" ? (
+                <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" aria-hidden />
+              ) : (
+                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" aria-hidden />
+              )}
+              {t(`verification.${verified}`, { count: article.verification?.independentSources ?? 1 })}
+            </p>
+          )}
           <ul className="space-y-2">
             {article.sources.map((s) => (
               <li key={s.url} className="text-sm">

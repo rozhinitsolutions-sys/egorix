@@ -1,5 +1,5 @@
 import { isSameStory, titleTokens } from "../text";
-import type { Article, RawItem } from "../types";
+import type { Article, CategoryId, RawItem } from "../types";
 
 export type Story = {
   items: RawItem[];
@@ -7,6 +7,8 @@ export type Story = {
   /** Sum of source weights: a story many trusted sources carry ranks first. */
   score: number;
   newest: string;
+  /** Set by the editor-in-chief step. */
+  category?: CategoryId;
 };
 
 /**

@@ -57,3 +57,16 @@ ${entries
   .join("\n")}
 </feed>`;
 }
+
+const CHECK_OK = { problems: [], same_event: true, independent_sources: 1, conflicts: [], high_risk: false, fraud_risk: "none", fraud_reason: "" };
+/** The editor-in-chief's answer: every candidate runs. */
+export function deskAnswer(prompt: string, over: Record<number, object> = {}) {
+  const ids = [...prompt.matchAll(/<candidate id=\\?"(\d+)/g)].map((m) => Number(m[1]));
+  return { stories: ids.map((id) => ({ id, score: 70, category: "society", same_event_as: null, reason: "важно", ...over[id] })) };
+}
+export const checkAnswer = (over: object = {}) => ({ ...CHECK_OK, ...over });
+/** Which of the three editors a request is meant for. */
+export function roleOf(body: { system?: unknown }): "desk" | "check" | "write" {
+  const system = String(body.system);
+  return system.includes("editor-in-chief") ? "desk" : system.includes("fact checker of") ? "check" : "write";
+}

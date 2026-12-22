@@ -3,7 +3,7 @@ import { mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
-import { hoursAgo, rss, startServer } from "./helpers";
+import { checkAnswer, deskAnswer, hoursAgo, roleOf, rss, startServer } from "./helpers";
 
 // A fake Claude API: records each request and answers with a structured draft.
 const requests: { headers: Record<string, unknown>; body: Record<string, unknown> }[] = [];
@@ -14,7 +14,7 @@ const srv = await startServer((req, res, body) => {
     res.end(
       rss([
         { title: "В Алматы запустили новый маршрут электробусов", link: `${srvUrl()}/page/bus`, description: "Коротко.", pubDate: hoursAgo(1) },
-        { title: "Скидки недели в торговом центре", link: `${srvUrl()}/page/ad`, description: "Реклама.", pubDate: hoursAgo(1) },
+        { title: "Торговый центр «Скидки» открылся в Астане", link: `${srvUrl()}/page/ad`, description: "Реклама.", pubDate: hoursAgo(1) },
         { title: "Происшествие на трассе Алматы — Капшагай", link: `${srvUrl()}/page/crash`, description: "Подробности уточняются.", pubDate: hoursAgo(1) },
       ]),
     );
@@ -45,6 +45,9 @@ const srv = await startServer((req, res, body) => {
     };
     if (prompt.includes("Скидки")) draft = { ...draft, skip: true, skip_reason: "реклама" };
     if (prompt.includes("Происшествие")) draft = { ...draft, title: "ДТП на трассе", category: "incidents", sensitive: true };
+    const role = roleOf(parsed);
+    if (role === "desk") draft = deskAnswer(prompt);
+    if (role === "check") draft = checkAnswer();
     res.setHeader("content-type", "application/json");
     res.end(
       JSON.stringify({
@@ -69,7 +72,7 @@ function srvUrl() {
 
 const dir = await mkdtemp(path.join(tmpdir(), "news-ai-test-"));
 const sourcesFile = path.join(dir, "sources.json");
-await writeFile(sourcesFile, JSON.stringify([{ id: "t", name: "Test Feed", url: `${srv.url}/feed.xml`, defaultCategory: "kazakhstan" }]));
+await writeFile(sourcesFile, JSON.stringify([{ id: "t", name: "Test Feed", url: `${srv.url}/feed.xml`, defaultCategory: "kazakhstan", weight: 2 }]));
 Object.assign(process.env, {
   NEWS_AI: "on",
   ANTHROPIC_API_KEY: "test-key",
@@ -111,8 +114,10 @@ test("AI run writes articles, skips ads and holds sensitive stories for review",
 });
 
 test("requests use the configured model, effort, structured output and server-side fallback", () => {
-  assert.equal(requests.length, 3);
-  const { headers, body } = requests[0];
+  // One selection, three articles, and a check of each one that was written.
+  const roles = requests.map((r) => roleOf(r.body));
+  assert.deepEqual(["desk", "write", "check"].map((r) => roles.filter((x) => x === r).length), [1, 3, 2]);
+  const { headers, body } = requests.find((r) => roleOf(r.body) === "write" && JSON.stringify(r.body).includes("электробус"))!;
   assert.equal(body.model, "claude-opus-5-5");
   assert.equal(body.fallbacks, "default");
   assert.match(String(headers["anthropic-beta"]), /server-side-fallback-2026-07-01/);

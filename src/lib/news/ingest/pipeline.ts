@@ -5,11 +5,14 @@ import { announce } from "../publish";
 import { loadSources } from "../sources";
 import { getStore } from "../store";
 import { shortId, slugify, truncate } from "../text";
-import type { Article, ArticleSource, IngestRun, RawItem } from "../types";
+import type { Article, ArticleSource, IngestRun, RawItem, Verification } from "../types";
 import { clusterItems, findExistingArticle, type Story } from "./cluster";
 import { fetchArticleText } from "./extract";
-import { digestStory, rewriteStory, type Draft, type RewriteResult } from "./rewrite";
+import { digestStory, rewriteStory, type Draft } from "./rewrite";
+import { factCheck, type FactCheck } from "./factcheck";
+import { balance, selectStories } from "./desk";
 import { fetchFeed } from "./rss";
+import { awaitsConfirmation, decide, shouldWait } from "./verify";
 
 const MAX_SOURCES_PER_STORY = 4;
 const MAX_TEXT_PER_SOURCE = 5000;
@@ -34,12 +37,53 @@ async function materialFor(item: RawItem): Promise<{ text: string; image: string
   return { text: item.summary, image: item.imageUrl };
 }
 
+/** Writes the article, has it checked, and gives the writer one chance to correct it. */
+async function writeChecked(
+  story: Story,
+  texts: string[],
+  locale: string,
+): Promise<{ kind: "skip"; reason: string } | { kind: "draft"; draft: Draft; check: FactCheck | "failed" }> {
+  const first = await rewriteStory(story, texts, locale);
+  if (first.kind === "skip") return first;
+  const check = await factCheck(story, texts, first.draft);
+  if (check === "failed" || check.problems.length === 0) return { ...first, check };
+  const second = await rewriteStory(story, texts, locale, { draft: first.draft, problems: check.problems });
+  if (second.kind === "skip") return { ...first, check };
+  return { ...second, check: await factCheck(story, texts, second.draft) };
+}
+
+/**
+ * Rebuilds a story from held drafts so it can be written again together with the
+ * outlet that has now confirmed it.
+ */
+function withHeldSources(story: Story, held: Article): Story {
+  const names = new Set(story.items.map((i) => i.sourceName));
+  const earlier: RawItem[] = held.sources
+    .filter((s) => !names.has(s.name))
+    .map((s) => ({
+      sourceId: s.name,
+      sourceName: s.name,
+      url: s.url,
+      title: s.title,
+      // A digest lead is the outlet's own excerpt; an AI lead is ours and proves nothing.
+      summary: held.aiGenerated ? "" : held.lead,
+      content: "",
+      imageUrl: null,
+      publishedAt: held.publishedAt,
+      defaultCategory: held.category,
+      weight: held.verification?.holds.includes("low_trust") ? 1 : 2,
+      official: false,
+      foreignLink: false,
+    }));
+  return { ...story, items: [...story.items, ...earlier] };
+}
+
 async function createArticles(story: Story, run: IngestRun, log: Log): Promise<Article[]> {
   const store = getStore();
   story.items = story.items.slice(0, MAX_SOURCES_PER_STORY);
   const useAi = newsConfig.ai.enabled;
   const material = useAi ? await Promise.all(story.items.map(materialFor)) : [];
-  const texts = material.map((m) => m.text);
+  const texts = useAi ? material.map((m) => m.text) : story.items.map((i) => i.content || i.summary || i.title);
   const image = newsConfig.ingest.useSourceImages
     ? (story.items.map((it, i) => ({ url: material[i]?.image ?? it.imageUrl, credit: it.sourceName })).find((x) => x.url) ?? null)
     : null;
@@ -49,22 +93,23 @@ async function createArticles(story: Story, run: IngestRun, log: Log): Promise<A
 
   // Write every language before saving any: if one fails, nothing is stored and
   // the next run retries the whole story instead of leaving it half translated.
-  const drafts: { locale: string; draft: Draft }[] = [];
+  const drafts: { locale: string; draft: Draft; verification: Verification }[] = [];
   for (const locale of locales) {
-    const result: RewriteResult = useAi ? await rewriteStory(story, texts, locale) : { kind: "draft", draft: digestStory(story) };
+    const result = useAi ? await writeChecked(story, texts, locale) : { kind: "draft" as const, draft: digestStory(story), check: null };
     if (result.kind === "skip") {
       run.skipped++;
       log(`  skip: ${story.items[0].title} (${result.reason})`);
       return [];
     }
-    drafts.push({ locale, draft: result.draft });
+    const { draft, check } = result;
+    drafts.push({ locale, draft, verification: decide({ items: story.items, texts, check, sensitive: draft.sensitive }) });
   }
 
-  // One language version flagged as sensitive holds all of them for the editor.
-  const needsReview = drafts.some((d) => d.draft.sensitive) || !newsConfig.ingest.autoPublish;
+  // A doubt about one language version holds all of them for the editor.
+  const needsReview = drafts.some((d) => d.verification.holds.length > 0);
   const publishedAt = new Date().toISOString();
   const created: Article[] = [];
-  for (const { locale, draft } of drafts) {
+  for (const { locale, draft, verification } of drafts) {
     const article = await store.insertArticle({
       slug: `${slugify(draft.title)}-${shortId()}`,
       locale,
@@ -80,11 +125,12 @@ async function createArticles(story: Story, run: IngestRun, log: Log): Promise<A
       aiGenerated: draft.aiGenerated,
       importance: draft.importance,
       storyKey: story.tokens.join(" "),
+      verification,
       publishedAt,
     });
     created.push(article);
     if (needsReview) run.drafts++;
-    log(`  ${needsReview ? "draft" : "published"} [${locale}] ${article.title}`);
+    log(`  ${needsReview ? "draft" : "published"} [${locale}] ${article.title} (${verification.level}${verification.holds.length ? `; ${verification.holds.join(", ")}` : ""})`);
   }
   return created;
 }
@@ -113,6 +159,8 @@ export async function runIngest(options: { maxArticles?: number; log?: Log } = {
     created: 0,
     merged: 0,
     skipped: 0,
+    waiting: 0,
+    rejected: [],
     drafts: 0,
     errors: [],
   };
@@ -136,6 +184,7 @@ export async function runIngest(options: { maxArticles?: number; log?: Log } = {
     if (run.sources.length > 0 && run.sources.every((s) => !s.ok)) run.errors.push("no feed could be read");
 
     const now = Date.now();
+    const stopStarting = now + newsConfig.ingest.runBudgetSeconds * 1000;
     const oldest = new Date(now - newsConfig.ingest.maxItemAgeHours * 3_600_000).toISOString();
     const future = new Date(now + 3_600_000).toISOString();
     const byUrl = new Map<string, RawItem>();
@@ -152,12 +201,20 @@ export async function runIngest(options: { maxArticles?: number; log?: Log } = {
     log(`${run.fetchedItems} items, ${fresh.length} new, ${stories.length} stories`);
 
     const recent = await store.recentArticles(new Date(now - newsConfig.ingest.dedupWindowHours * 3_600_000).toISOString());
-    const toCreate: Story[] = [];
+    const confirmedNow: { story: Story; replaces: Article[] }[] = [];
+    const candidates: Story[] = [];
     for (const story of stories) {
       const existing = findExistingArticle(story, recent);
       if (existing) {
         // The same event again: add the new outlets to every language version.
         const siblings = recent.filter((a) => a.storyKey === existing.storyKey);
+        const outlets = new Set(existing.sources.map((s) => s.name));
+        const confirmed = story.items.some((i) => !outlets.has(i.sourceName));
+        if (confirmed && siblings.every((a) => a.status === "draft" && awaitsConfirmation(a.verification))) {
+          // It was held for want of a second outlet, and here it is: write it anew.
+          confirmedNow.push({ story: withHeldSources(story, existing), replaces: siblings });
+          continue;
+        }
         for (const article of siblings) {
           const known = new Set(article.sources.map((s) => s.url));
           const extra = sourcesOf(story.items).filter((s) => !known.has(s.url));
@@ -168,16 +225,39 @@ export async function runIngest(options: { maxArticles?: number; log?: Log } = {
         }
         await store.markSeen(story.items.map((i) => ({ url: i.url, title: i.title, sourceId: i.sourceId })));
         run.merged++;
-      } else if (toCreate.length < maxArticles) {
-        toCreate.push(story);
+      } else {
+        candidates.push(story);
       }
     }
 
-    await mapLimit(toCreate, newsConfig.ingest.concurrency, async (story) => {
+    // The choice comes before the wait: the editor may recognise two headlines as
+    // one event, and then the story is confirmed already.
+    const desk = await selectStories(candidates, recent, {
+      useAi: newsConfig.ai.enabled,
+      now,
+      onError: (message) => run.errors.push(message),
+    });
+    for (const { story, reason } of desk.rejected) {
+      run.skipped++;
+      if (run.rejected.length < 40) run.rejected.push({ title: story.items[0].title, reason });
+      await store.markSeen(story.items.map((i) => ({ url: i.url, title: i.title, sourceId: i.sourceId })));
+    }
+    const ready = desk.picked.filter((story) => !shouldWait(story, now));
+    run.waiting = desk.picked.length - ready.length;
+    // Stories over the limit stay unseen and compete again in the next run.
+    const toCreate = [
+      ...confirmedNow.slice(0, maxArticles),
+      ...balance(ready.map((story) => ({ story, replaces: [] as Article[] })), Math.max(0, maxArticles - confirmedNow.length)),
+    ];
+
+    await mapLimit(toCreate, newsConfig.ingest.concurrency, async ({ story, replaces }) => {
+      // Checked stories take longer; the rest stay unseen for the next run.
+      if (Date.now() > stopStarting) return;
       try {
         const articles = await createArticles(story, run, log);
         await store.markSeen(story.items.map((i) => ({ url: i.url, title: i.title, sourceId: i.sourceId })));
         run.created += articles.length;
+        if (articles.length) for (const old of replaces) await store.deleteArticle(old.id);
         for (const article of articles) {
           await announce(article).catch((err) => run.errors.push(`telegram: ${err instanceof Error ? err.message : String(err)}`));
         }
@@ -197,6 +277,6 @@ export async function runIngest(options: { maxArticles?: number; log?: Log } = {
     await store.saveRun(run).catch((err) => log(`could not save the run log: ${err}`));
   }
 
-  log(`Done: ${run.created} created, ${run.merged} merged, ${run.skipped} skipped, ${run.drafts} to review, ${run.errors.length} errors`);
+  log(`Done: ${run.created} created, ${run.merged} merged, ${run.skipped} skipped, ${run.waiting} waiting for a second source, ${run.drafts} to review, ${run.errors.length} errors`);
   return run;
 }

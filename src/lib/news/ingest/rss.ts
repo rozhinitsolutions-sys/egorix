@@ -1,6 +1,7 @@
 import { XMLParser } from "fast-xml-parser";
 import { fetchText } from "../http";
 import { canonicalUrl, collapseWhitespace, decodeEntities, stripHtml } from "../text";
+import { isForeignLink } from "./fraud";
 import type { FeedSource, RawItem } from "../types";
 
 const parser = new XMLParser({
@@ -65,6 +66,8 @@ export function parseFeed(xml: string, source: FeedSource): RawItem[] {
     sourceName: source.name,
     defaultCategory: source.defaultCategory,
     weight: source.weight ?? 1,
+    official: source.official ?? false,
+    foreignLink: false,
   };
 
   const items: RawItem[] = [];
@@ -99,7 +102,9 @@ export function parseFeed(xml: string, source: FeedSource): RawItem[] {
     });
   }
 
-  return items.filter((i) => i.url.startsWith("http") && i.title.length > 0);
+  return items
+    .filter((i) => i.url.startsWith("http") && i.title.length > 0)
+    .map((i) => ({ ...i, foreignLink: isForeignLink(i.url, source.url, source.domains) }));
 }
 
 export async function fetchFeed(source: FeedSource): Promise<RawItem[]> {

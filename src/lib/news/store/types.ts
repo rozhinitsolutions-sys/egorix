@@ -37,7 +37,7 @@ export interface NewsStore {
   /** Articles of any status created after `sinceIso`, for duplicate detection. */
   recentArticles(sinceIso: string): Promise<Article[]>;
   insertArticle(article: NewArticle): Promise<Article>;
-  updateArticle(id: string, patch: Partial<Pick<Article, "status" | "publishedAt" | "sources" | "title" | "lead" | "body">>): Promise<void>;
+  updateArticle(id: string, patch: Partial<Pick<Article, "status" | "verification" | "publishedAt" | "sources" | "title" | "lead" | "body">>): Promise<void>;
   deleteArticle(id: string): Promise<void>;
 
   /** Returns the subset of `urls` that were already processed. */

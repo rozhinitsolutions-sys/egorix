@@ -20,10 +20,14 @@ create table if not exists news_articles (
   ai_generated  boolean not null default false,
   importance    smallint not null default 3,
   story_key     text not null default '',
+  verification  jsonb,
   published_at  timestamptz not null default now(),
   created_at    timestamptz not null default now(),
   updated_at    timestamptz not null default now()
 );
+
+-- For databases created before stories were verified.
+alter table news_articles add column if not exists verification jsonb;
 
 create index if not exists news_articles_feed_idx on news_articles (locale, status, published_at desc);
 create index if not exists news_articles_category_idx on news_articles (category, published_at desc);
