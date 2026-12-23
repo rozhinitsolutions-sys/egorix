@@ -74,12 +74,12 @@ function CommentForm({
         e.preventDefault();
         void submit(e.currentTarget);
       }}
-      className="space-y-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4"
+      className="space-y-3 rounded-sm border border-stone-200 bg-white p-4"
     >
       {parent && (
-        <div className="flex items-center justify-between text-xs text-neutral-400">
+        <div className="flex items-center justify-between text-xs text-stone-600">
           <span>{t("replyingTo", { name: parent.authorName })}</span>
-          <button type="button" onClick={onCancel} className="hover:text-white">
+          <button type="button" onClick={onCancel} className="hover:text-stone-950">
             {t("cancel")}
           </button>
         </div>
@@ -91,7 +91,7 @@ function CommentForm({
         maxLength={40}
         aria-label={t("name")}
         placeholder={t("namePlaceholder")}
-        className="w-full rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-sm text-white placeholder:text-neutral-500 focus:border-cyan-400/60 focus:outline-none"
+        className="w-full rounded-sm border border-stone-200 bg-white px-3 py-2 text-sm text-stone-950 placeholder:text-stone-500 focus:border-stone-500 focus:outline-none"
       />
       <textarea
         name="body"
@@ -101,22 +101,22 @@ function CommentForm({
         rows={parent ? 2 : 3}
         aria-label={t("body")}
         placeholder={t("bodyPlaceholder")}
-        className="w-full resize-y rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-sm text-white placeholder:text-neutral-500 focus:border-cyan-400/60 focus:outline-none"
+        className="w-full resize-y rounded-sm border border-stone-200 bg-white px-3 py-2 text-sm text-stone-950 placeholder:text-stone-500 focus:border-stone-500 focus:outline-none"
       />
       {/* Honeypot, hidden from people */}
       <input name="website" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-xs text-neutral-500">{t("rules")}</p>
+        <p className="text-xs text-stone-500">{t("rules")}</p>
         <button
           type="submit"
           disabled={state.kind === "sending"}
-          className="rounded-full bg-cyan-400 px-5 py-2 text-sm font-semibold text-black transition hover:bg-cyan-300 disabled:opacity-60"
+          className="rounded-sm bg-stone-900 px-5 py-2 text-sm font-semibold text-white transition hover:bg-stone-700 disabled:opacity-60"
         >
           {state.kind === "sending" ? t("sending") : t("submit")}
         </button>
       </div>
       {(state.kind === "done" || state.kind === "error") && (
-        <p role="status" className={state.kind === "error" ? "text-sm text-rose-400" : "text-sm text-emerald-400"}>
+        <p role="status" className={state.kind === "error" ? "text-sm text-red-700" : "text-sm text-emerald-700"}>
           {state.message}
         </p>
       )}
@@ -149,16 +149,16 @@ export default function CommentSection({
   };
 
   const renderComment = (c: PublicComment, canReply: boolean) => (
-    <div className="rounded-2xl border border-white/5 bg-white/[0.02] p-4">
+    <div className="rounded-sm border border-stone-200 bg-white p-4">
       <div className="mb-1 flex items-baseline gap-3">
-        <span className="font-semibold text-white">{c.authorName}</span>
-        <time dateTime={c.createdAt} className="text-xs text-neutral-500">
+        <span className="font-semibold text-stone-950">{c.authorName}</span>
+        <time dateTime={c.createdAt} className="text-xs text-stone-500">
           {formatTime(c.createdAt, locale, timeZone)}
         </time>
       </div>
-      <p className="whitespace-pre-line text-[15px] leading-relaxed text-neutral-200">{c.body}</p>
+      <p className="whitespace-pre-line text-[15px] leading-relaxed text-stone-800">{c.body}</p>
       {canReply && (
-        <button type="button" onClick={() => setReplyTo(c)} className="mt-2 text-xs font-medium text-cyan-400 hover:text-cyan-300">
+        <button type="button" onClick={() => setReplyTo(c)} className="mt-2 text-xs font-medium text-red-800 hover:text-red-900">
           {t("reply")}
         </button>
       )}
@@ -167,17 +167,17 @@ export default function CommentSection({
 
   return (
     <section id="comments" className="mt-12 scroll-mt-40 space-y-6">
-      <h2 className="text-2xl font-bold text-white">
-        {t("title")} <span className="text-neutral-500">{comments.length > 0 ? comments.length : ""}</span>
+      <h2 className="text-2xl font-bold text-stone-950">
+        {t("title")} <span className="text-stone-500">{comments.length > 0 ? comments.length : ""}</span>
       </h2>
       <CommentForm articleId={articleId} onPosted={add} />
-      {threads.length === 0 && <p className="text-neutral-500">{t("empty")}</p>}
+      {threads.length === 0 && <p className="text-stone-500">{t("empty")}</p>}
       <ul className="space-y-4">
         {threads.map(({ root, replies }) => (
           <li key={root.id} className="space-y-3">
             {renderComment(root, true)}
             {(replies.length > 0 || replyTo?.id === root.id) && (
-              <ul className="ml-6 space-y-3 border-l border-white/10 pl-4">
+              <ul className="ml-6 space-y-3 border-l border-stone-200 pl-4">
                 {replies.map((r) => (
                   <li key={r.id}>{renderComment(r, false)}</li>
                 ))}

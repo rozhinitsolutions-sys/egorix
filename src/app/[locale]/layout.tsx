@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Outfit } from "next/font/google";
+import { Inter, Outfit, Source_Serif_4 } from "next/font/google";
 import "../globals.css";
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getMessages } from 'next-intl/server';
@@ -14,6 +14,12 @@ const inter = Inter({
 const outfit = Outfit({
   variable: "--font-outfit",
   subsets: ["latin"],
+});
+
+const serif = Source_Serif_4({
+  variable: "--font-source-serif",
+  subsets: ["latin", "cyrillic"],
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -46,7 +52,7 @@ export default async function RootLayout({
   return (
     <html lang={locale}>
       <body
-        className={`${inter.variable} ${outfit.variable} antialiased bg-black text-white font-sans selection:bg-cyan-500 selection:text-black overflow-x-hidden`}
+        className={`${inter.variable} ${outfit.variable} ${serif.variable} antialiased bg-black text-white font-sans selection:bg-cyan-500 selection:text-black overflow-x-hidden`}
       >
         <NextIntlClientProvider messages={messages}>
           {children}

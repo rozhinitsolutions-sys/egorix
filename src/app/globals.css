@@ -16,6 +16,7 @@
   --color-accent: var(--accent);
   --font-sans: var(--font-inter);
   --font-display: var(--font-outfit);
+  --font-serif: var(--font-source-serif), Georgia, serif;
 }
 
 body {

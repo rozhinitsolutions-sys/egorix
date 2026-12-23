@@ -16,7 +16,7 @@
         "contact": "Contact Us"
     },
     "News": {
-        "tagline": "Top news from Kazakhstan and the world — automated, from trusted sources",
+        "tagline": "News from Kazakhstan and the world",
         "home": "Home",
         "categories": {
             "kazakhstan": "Kazakhstan",
@@ -37,10 +37,10 @@
         "older": "Older →",
         "page": "Page {page}",
         "empty": "No news yet",
-        "emptyHint": "Collection runs on a schedule. For the first run, use npm run ingest or press “Collect now” on the admin page.",
-        "contentLanguageNote": "News is not published in English yet — showing articles in Russian.",
+        "emptyHint": "The first stories will be here soon. Please check back later.",
+        "contentLanguageNote": "We do not publish in English yet. These stories are in Russian.",
         "sources": "Sources",
-        "aiNote": "This text was prepared by an AI editor from the media reports listed above; facts are as reported by those sources. Spotted a mistake? Tell us in the comments.",
+        "aiNote": "Prepared with the help of AI from reports by the outlets listed. Found a mistake? Tell us in the comments.",
         "verification": {
             "confirmed": "Confirmed by independent sources: {count}",
             "official": "According to an official source",
@@ -49,7 +49,7 @@
         "digestNote": "This is a short summary. The full text is on the source's website.",
         "readAtSource": "Read at the source",
         "photo": "Photo",
-        "aiImage": "AI-generated illustration",
+        "aiImage": "Illustration: AI",
         "related": "Related",
         "share": "Share",
         "copyLink": "Copy link",
@@ -105,15 +105,16 @@
             "noData": "No data"
         },
         "footer": {
-            "about": "A news aggregator: it collects media reports, merges the same story from different outlets and retells it in its own words with links to the originals.",
+            "about": "News from Kazakhstan and the world. Every story names its sources.",
             "rss": "RSS",
-            "rights": "Rights to the original materials belong to their authors."
+            "rights": "Rights to the original materials belong to their authors.",
+            "howWeWork": "How we work"
         },
         "video": {
             "title": "Video",
             "all": "All videos →",
             "play": "Play",
-            "note": "Fresh videos from the official YouTube channels of news outlets and space agencies. The player loads after a click.",
+            "note": "Videos from the official YouTube channels of news outlets and space agencies.",
             "empty": "No videos right now. Please check back later."
         },
         "ads": {
@@ -128,6 +129,15 @@
                 "article": "Below the article",
                 "sidebar": "Right column"
             }
+        },
+        "about": {
+            "title": "How we work",
+            "p1": "We follow outlets in Kazakhstan and around the world, bring together reports about the same event and tell it briefly. Links to the sources stand under every story.",
+            "p2": "We report deaths, arrests, accusations and anything that touches readers' money only after a second independent source or an official body confirms it. Without that, the story waits for an editor.",
+            "p3": "When sources disagree, we say so and name who reported what.",
+            "p4": "Texts and some illustrations are produced by artificial intelligence under rules set by the newsroom. Before publication the facts are checked against the sources separately. Such stories and pictures are marked.",
+            "p5": "Advertising is always labelled and does not influence the news.",
+            "p6": "If you see a mistake, write in the comments under the story. We will check and correct it."
         }
     }
 }

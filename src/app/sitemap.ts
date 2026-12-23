@@ -11,6 +11,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pages: MetadataRoute.Sitemap = routing.locales.flatMap((locale) => [
     { url: absoluteUrl(`/${locale}`), changeFrequency: "monthly" as const, priority: 0.5 },
     { url: absoluteUrl(`/${locale}/news/video`), changeFrequency: "hourly" as const, priority: 0.6 },
+    { url: absoluteUrl(`/${locale}/news/about`), changeFrequency: "monthly" as const, priority: 0.3 },
     { url: absoluteUrl(`/${locale}/news`), changeFrequency: "always" as const, priority: 1 },
     ...CATEGORY_IDS.map((c) => ({ url: absoluteUrl(`/${locale}/news/category/${c}`), changeFrequency: "hourly" as const, priority: 0.7 })),
   ]);

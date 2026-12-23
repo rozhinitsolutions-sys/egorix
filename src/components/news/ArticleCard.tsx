@@ -18,8 +18,8 @@ export default async function ArticleCard({ article, locale, comments = 0, varia
   const href = `/news/${article.slug}`;
   const category = t(`categories.${article.category}`);
   const meta = (
-    <div className="flex items-center gap-3 text-xs text-neutral-500">
-      <span className="font-medium text-cyan-400/90">{category}</span>
+    <div className="flex items-center gap-3 text-xs text-stone-500">
+      <span className="font-medium text-red-800">{category}</span>
       <time dateTime={article.publishedAt}>{timeAgo(article.publishedAt, locale)}</time>
       {comments > 0 && (
         <span className="inline-flex items-center gap-1">
@@ -33,10 +33,10 @@ export default async function ArticleCard({ article, locale, comments = 0, varia
   if (variant === "compact") {
     return (
       <Link href={href} className="group block py-3">
-        <div className="mb-1 text-xs text-neutral-500">
+        <div className="mb-1 text-xs text-stone-500">
           <time dateTime={article.publishedAt}>{timeAgo(article.publishedAt, locale)}</time>
         </div>
-        <h3 className="text-[15px] font-semibold leading-snug text-neutral-100 transition-colors group-hover:text-cyan-300">
+        <h3 className="font-serif text-base font-semibold leading-snug text-stone-900 group-hover:underline">
           {article.title}
         </h3>
       </Link>
@@ -45,33 +45,27 @@ export default async function ArticleCard({ article, locale, comments = 0, varia
 
   if (variant === "hero") {
     return (
-      <Link
-        href={href}
-        className="group grid gap-6 rounded-2xl border border-white/10 bg-white/[0.03] p-4 transition-colors hover:border-cyan-400/40 md:grid-cols-[1.2fr_1fr] md:p-6"
-      >
-        <Cover article={article} categoryLabel={category} size="lg" />
-        <div className="flex flex-col justify-center gap-4">
-          {meta}
-          <h2 className="text-2xl font-bold leading-tight tracking-tight text-white transition-colors group-hover:text-cyan-300 md:text-3xl">
+      <Link href={href} className={cn("group grid gap-6", article.imageUrl && "md:grid-cols-[1.4fr_1fr]")}>
+        <Cover article={article} />
+        <div className="space-y-3">
+          <h2 className="font-serif text-3xl font-bold leading-tight tracking-tight text-stone-950 group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4 md:text-4xl">
             {article.title}
           </h2>
-          <p className="text-base leading-relaxed text-neutral-300">{article.lead}</p>
+          <p className="text-lg leading-relaxed text-stone-700">{article.lead}</p>
+          {meta}
         </div>
       </Link>
     );
   }
 
   return (
-    <Link
-      href={href}
-      className={cn(
-        "group flex flex-col gap-4 rounded-2xl border border-white/10 bg-white/[0.03] p-4 transition-colors hover:border-cyan-400/40",
-      )}
-    >
-      <Cover article={article} categoryLabel={category} size="sm" />
+    <Link href={href} className="group flex flex-col gap-3 border-t border-stone-300 pt-4">
+      <Cover article={article} />
+      <h3 className="font-serif text-xl font-bold leading-snug text-stone-950 group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4">
+        {article.title}
+      </h3>
+      <p className="line-clamp-3 text-[15px] leading-relaxed text-stone-600">{article.lead}</p>
       {meta}
-      <h3 className="text-lg font-semibold leading-snug text-white transition-colors group-hover:text-cyan-300">{article.title}</h3>
-      <p className="line-clamp-3 text-sm leading-relaxed text-neutral-400">{article.lead}</p>
     </Link>
   );
 }

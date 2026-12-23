@@ -5,7 +5,7 @@ import { newsConfig } from "@/lib/news/config";
 import { formatNumber, formatTemp, formatToday } from "@/lib/news/format";
 import { CATEGORY_IDS } from "@/lib/news/types";
 import { getRates } from "@/lib/news/widgets/currency";
-import { CONDITION_ICON, getWeather } from "@/lib/news/widgets/weather";
+import { getWeather } from "@/lib/news/widgets/weather";
 import CategoryNav from "./CategoryNav";
 import NewsLanguageSwitcher from "./NewsLanguageSwitcher";
 
@@ -17,13 +17,13 @@ async function Ticker({ locale }: { locale: string }) {
     <div className="ml-auto flex items-center gap-4 tabular-nums">
       {city && (
         <span>
-          {city.city.name[locale] ?? city.city.name.ru} {CONDITION_ICON[city.condition][city.isDay ? "day" : "night"]}{" "}
-          <b className="text-white">{formatTemp(city.temp)}</b>
+          {city.city.name[locale] ?? city.city.name.ru}{" "}
+          <b className="text-stone-950">{formatTemp(city.temp)}</b>
         </span>
       )}
       {rates?.rates.slice(0, 2).map((r) => (
         <span key={r.code}>
-          {r.code} <b className="text-white">{formatNumber(r.value / r.nominal, locale)}</b>
+          {r.code} <b className="text-stone-950">{formatNumber(r.value / r.nominal, locale)}</b>
           {sign}
         </span>
       ))}
@@ -39,8 +39,8 @@ export default async function NewsHeader({ locale }: { locale: string }) {
     ...(newsConfig.videos.enabled ? [{ href: "/news/video", label: t("video.title") }] : []),
   ];
   return (
-    <header className="sticky top-0 z-40 border-b border-white/10 bg-[#050505]/85 backdrop-blur-xl">
-      <div className="border-b border-white/5 text-xs text-neutral-400">
+    <header className="sticky top-0 z-40 border-b border-stone-900 bg-white">
+      <div className="border-b border-stone-200 text-xs text-stone-600">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-1.5">
           <span className="hidden first-letter:uppercase sm:inline">{formatToday(locale)}</span>
           <Suspense fallback={null}>
@@ -49,13 +49,12 @@ export default async function NewsHeader({ locale }: { locale: string }) {
         </div>
       </div>
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3">
-        <Link href="/news" className="text-xl font-black tracking-tight text-white md:text-2xl">
+        <Link href="/news" className="font-serif text-2xl font-bold tracking-tight text-stone-950 md:text-4xl">
           {newsConfig.siteName}
-          <span className="text-cyan-400">.</span>
         </Link>
         <NewsLanguageSwitcher />
       </div>
-      <div className="mx-auto max-w-7xl px-4 pb-3">
+      <div className="mx-auto max-w-7xl px-4">
         <CategoryNav items={nav} />
       </div>
     </header>

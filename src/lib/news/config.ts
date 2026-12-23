@@ -165,18 +165,6 @@ export const newsConfig = {
   },
 } as const;
 
-export const CATEGORY_META: Record<CategoryId, { color: string; emoji: string }> = {
-  kazakhstan: { color: "from-sky-500/40 to-cyan-400/10", emoji: "🇰🇿" },
-  world: { color: "from-indigo-500/40 to-violet-400/10", emoji: "🌍" },
-  politics: { color: "from-rose-500/40 to-pink-400/10", emoji: "🏛️" },
-  economy: { color: "from-emerald-500/40 to-teal-400/10", emoji: "📈" },
-  society: { color: "from-amber-500/40 to-orange-400/10", emoji: "👥" },
-  incidents: { color: "from-red-600/40 to-orange-500/10", emoji: "🚨" },
-  tech: { color: "from-cyan-500/40 to-blue-500/10", emoji: "💡" },
-  sport: { color: "from-lime-500/40 to-green-400/10", emoji: "⚽" },
-  culture: { color: "from-fuchsia-500/40 to-purple-400/10", emoji: "🎭" },
-};
-
 export function isCategory(value: string): value is CategoryId {
   return (CATEGORY_IDS as readonly string[]).includes(value);
 }

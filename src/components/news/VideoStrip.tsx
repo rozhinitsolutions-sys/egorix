@@ -11,9 +11,9 @@ export default async function VideoStrip({ locale }: { locale: string }) {
   if (picked.length === 0) return null;
   return (
     <section>
-      <div className="mb-5 flex items-center justify-between">
-        <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-400">{t("title")}</h2>
-        <Link href="/news/video" className="text-sm text-cyan-400 hover:text-cyan-300">
+      <div className="mb-5 flex items-center justify-between border-t-2 border-stone-900 pt-3">
+        <h2 className="text-sm font-bold text-stone-950">{t("title")}</h2>
+        <Link href="/news/video" className="text-sm text-red-800 hover:text-red-900">
           {t("all")}
         </Link>
       </div>

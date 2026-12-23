@@ -21,7 +21,7 @@ export default async function NewsLayout({ children, params }: { children: React
   const { locale } = await params;
   setRequestLocale(locale);
   return (
-    <div className="min-h-screen bg-[#050505]">
+    <div className="min-h-screen bg-white text-stone-900 [color-scheme:light] selection:bg-stone-900 selection:text-white">
       <NewsHeader locale={locale} />
       <div className="mx-auto max-w-7xl px-4 pt-6 empty:hidden">
         <BannerPlace slot="top" locale={locale} />

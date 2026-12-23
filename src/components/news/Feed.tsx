@@ -35,16 +35,16 @@ export default async function Feed({ locale, category, page }: { locale: string;
     <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_320px]">
       <main className="min-w-0 space-y-10">
         {contentLocale !== locale && (
-          <p className="rounded-xl border border-amber-400/20 bg-amber-400/5 px-4 py-2 text-sm text-amber-200/90">
+          <p className="rounded-sm border border-amber-300 bg-amber-50 px-4 py-2 text-sm text-amber-800">
             {t("contentLanguageNote")}
           </p>
         )}
-        {category && <h1 className="text-3xl font-black tracking-tight text-white md:text-4xl">{t(`categories.${category}`)}</h1>}
+        {category && <h1 className="text-3xl font-serif font-bold tracking-tight text-stone-950 md:text-4xl">{t(`categories.${category}`)}</h1>}
 
         {articles.length === 0 && (
-          <div className="rounded-2xl border border-dashed border-white/15 p-10 text-center">
-            <p className="text-xl font-semibold text-white">{t("empty")}</p>
-            <p className="mx-auto mt-2 max-w-md text-sm text-neutral-400">{t("emptyHint")}</p>
+          <div className="rounded-sm border border-dashed border-stone-300 p-10 text-center">
+            <p className="text-xl font-semibold text-stone-950">{t("empty")}</p>
+            <p className="mx-auto mt-2 max-w-md text-sm text-stone-600">{t("emptyHint")}</p>
           </div>
         )}
 
@@ -62,8 +62,8 @@ export default async function Feed({ locale, category, page }: { locale: string;
 
         {rest.length > 0 && (
           <section>
-            <h2 className="mb-5 text-xs font-semibold uppercase tracking-[0.18em] text-neutral-400">{t("latest")}</h2>
-            <div className="grid gap-6 sm:grid-cols-2">
+            <h2 className="mb-5 border-t-2 border-stone-900 pt-3 text-sm font-bold text-stone-950">{t("latest")}</h2>
+            <div className="grid gap-x-8 gap-y-7 sm:grid-cols-2">
               {rest.map((a, i) => (
                 <Fragment key={a.id}>
                   <ArticleCard article={a} locale={locale} comments={counts[a.id]} />
@@ -79,17 +79,17 @@ export default async function Feed({ locale, category, page }: { locale: string;
         )}
 
         {(page > 1 || hasMore) && (
-          <nav className="flex items-center justify-between border-t border-white/10 pt-6 text-sm">
+          <nav className="flex items-center justify-between border-t border-stone-200 pt-6 text-sm">
             {page > 1 ? (
-              <Link href={page === 2 ? base : `${base}?page=${page - 1}`} className="text-cyan-400 hover:text-cyan-300">
+              <Link href={page === 2 ? base : `${base}?page=${page - 1}`} className="text-red-800 hover:text-red-900">
                 {t("newer")}
               </Link>
             ) : (
               <span />
             )}
-            <span className="text-neutral-500">{t("page", { page })}</span>
+            <span className="text-stone-500">{t("page", { page })}</span>
             {hasMore ? (
-              <Link href={`${base}?page=${page + 1}`} className="text-cyan-400 hover:text-cyan-300">
+              <Link href={`${base}?page=${page + 1}`} className="text-red-800 hover:text-red-900">
                 {t("older")}
               </Link>
             ) : (

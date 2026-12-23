@@ -19,7 +19,7 @@ const SCENE_SYSTEM = `You are the art director of a news site. Suggest one cover
 - suitable: false when any illustration would be in bad taste: deaths, violence, disasters with victims, serious illness, crimes against people. Then leave scene empty.`;
 
 const STYLE =
-  "Modern editorial illustration for a news magazine, bold simple shapes, rich colours, soft light, subtle grain, wide 16:9 composition with the subject in the centre. Clearly an illustration, not a photograph. No text, letters, numbers, logos, watermarks or recognisable people.";
+  "Restrained illustration for a serious printed newspaper: hand-made look of ink and gouache on paper, two or three muted colours, flat shapes, plenty of empty space, one subject, wide 16:9 composition. No glow, neon, gradients, glossy 3D, lens flare or science-fiction look. Clearly an illustration, not a photograph. No text, letters, numbers, logos, watermarks or recognisable people.";
 
 type ImageResponse = { data?: { b64_json?: string }[]; error?: { message?: string } };
 

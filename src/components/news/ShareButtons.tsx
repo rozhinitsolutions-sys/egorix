@@ -8,10 +8,10 @@ export default function ShareButtons({ url, title }: { url: string; title: strin
   const [copied, setCopied] = useState(false);
   const encoded = encodeURIComponent(url);
   const text = encodeURIComponent(title);
-  const btn = "rounded-full border border-white/10 px-3.5 py-1.5 text-sm text-neutral-300 transition hover:border-cyan-400/50 hover:text-white";
+  const btn = "rounded-sm border border-stone-200 px-3.5 py-1.5 text-sm text-stone-700 transition hover:border-stone-500 hover:text-stone-950";
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <span className="mr-1 text-sm text-neutral-500">{t("share")}:</span>
+      <span className="mr-1 text-sm text-stone-500">{t("share")}:</span>
       <a className={btn} href={`https://t.me/share/url?url=${encoded}&text=${text}`} target="_blank" rel="noopener noreferrer">
         Telegram
       </a>

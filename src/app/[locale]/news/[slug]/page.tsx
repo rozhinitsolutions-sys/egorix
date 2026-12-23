@@ -89,6 +89,8 @@ export default async function ArticlePage({ params }: { params: Params }) {
     image: article.imageUrl ? [article.imageUrl] : undefined,
     author: { "@type": "Organization", name: newsConfig.siteName, url: newsConfig.siteUrl },
     publisher: { "@type": "Organization", name: newsConfig.siteName, url: newsConfig.siteUrl },
+    // The machine-readable mark for text written with AI.
+    digitalSourceType: article.aiGenerated ? "https://schema.org/TrainedAlgorithmicMediaDigitalSource" : undefined,
     isBasedOn: article.sources.map((s) => s.url),
   };
 
@@ -98,26 +100,26 @@ export default async function ArticlePage({ params }: { params: Params }) {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
 
         {article.status !== "published" && (
-          <p className="mb-6 rounded-xl border border-amber-400/30 bg-amber-400/10 px-4 py-2 text-sm text-amber-200">
+          <p className="mb-6 rounded-sm border border-amber-300 bg-amber-50 px-4 py-2 text-sm text-amber-800">
             Предпросмотр: статус «{article.status}». Читатели эту страницу не видят.
           </p>
         )}
 
-        <nav className="mb-5 flex items-center gap-2 text-sm text-neutral-500">
-          <Link href="/news" className="hover:text-white">
+        <nav className="mb-5 flex items-center gap-2 text-sm text-stone-500">
+          <Link href="/news" className="hover:text-stone-950">
             {t("home")}
           </Link>
           <span aria-hidden>/</span>
-          <Link href={`/news/category/${article.category}`} className="text-cyan-400 hover:text-cyan-300">
+          <Link href={`/news/category/${article.category}`} className="text-red-800 hover:text-red-900">
             {category}
           </Link>
         </nav>
 
-        <h1 className="text-3xl font-black leading-tight tracking-tight text-white md:text-[2.6rem] md:leading-[1.15]">{article.title}</h1>
+        <h1 className="font-serif text-3xl font-bold leading-tight tracking-tight text-stone-950 md:text-[2.6rem] md:leading-[1.15]">{article.title}</h1>
 
-        <div className="mt-4 flex flex-wrap items-center gap-4 text-sm text-neutral-500">
+        <div className="mt-4 flex flex-wrap items-center gap-4 text-sm text-stone-500">
           <time dateTime={article.publishedAt}>{formatDateTime(article.publishedAt, locale)}</time>
-          <a href="#comments" className="inline-flex items-center gap-1.5 hover:text-white">
+          <a href="#comments" className="inline-flex items-center gap-1.5 hover:text-stone-950">
             <MessageCircle className="h-4 w-4" aria-hidden />
             {t("commentsCount", { count: comments.length })}
           </a>
@@ -125,16 +127,16 @@ export default async function ArticlePage({ params }: { params: Params }) {
 
         {article.imageUrl && (
           <figure className="mt-8">
-            <Cover article={article} categoryLabel={category} size="lg" />
+            <Cover article={article} />
             {article.imageCredit && (
-              <figcaption className="mt-2 text-xs text-neutral-500">
+              <figcaption className="mt-2 text-xs text-stone-500">
                 {article.imageCredit === AI_IMAGE_CREDIT ? t("aiImage") : `${t("photo")}: ${article.imageCredit}`}
               </figcaption>
             )}
           </figure>
         )}
 
-        <p className="mt-8 text-xl font-medium leading-relaxed text-neutral-100">{article.lead}</p>
+        <p className="mt-6 font-serif text-xl leading-relaxed text-stone-900">{article.lead}</p>
 
         {article.video && (
           <div className="mt-8">
@@ -143,10 +145,10 @@ export default async function ArticlePage({ params }: { params: Params }) {
         )}
 
         {article.body.length > 0 && (
-          <div className="mt-6 space-y-5 text-[17px] leading-8 text-neutral-300">
+          <div className="mt-6 space-y-5 font-serif text-lg leading-8 text-stone-900">
             {article.body.map((p, i) =>
               p.startsWith("## ") ? (
-                <h2 key={i} className="pt-4 text-2xl font-bold text-white">
+                <h2 key={i} className="pt-4 text-2xl font-bold text-stone-950">
                   {p.slice(3)}
                 </h2>
               ) : (
@@ -163,13 +165,13 @@ export default async function ArticlePage({ params }: { params: Params }) {
         )}
 
         {!article.aiGenerated && article.sources[0] && (
-          <div className="mt-8 rounded-2xl border border-white/10 bg-white/[0.03] p-5">
-            <p className="text-sm text-neutral-400">{t("digestNote")}</p>
+          <div className="mt-8 rounded-sm border border-stone-200 bg-white p-5">
+            <p className="text-sm text-stone-600">{t("digestNote")}</p>
             <a
               href={article.sources[0].url}
               target="_blank"
               rel="noopener"
-              className="mt-3 inline-flex items-center gap-2 rounded-full bg-cyan-400 px-5 py-2 text-sm font-semibold text-black hover:bg-cyan-300"
+              className="mt-3 inline-flex items-center gap-2 rounded-sm bg-stone-900 px-5 py-2 text-sm font-semibold text-white hover:bg-stone-700"
             >
               {t("readAtSource")}: {article.sources[0].name}
               <ExternalLink className="h-4 w-4" aria-hidden />
@@ -177,14 +179,14 @@ export default async function ArticlePage({ params }: { params: Params }) {
           </div>
         )}
 
-        <section className="mt-10 rounded-2xl border border-white/10 bg-white/[0.03] p-5">
-          <h2 className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-neutral-400">{t("sources")}</h2>
+        <section className="mt-10 border-t-2 border-stone-900 pt-3">
+          <h2 className="mb-3 text-sm font-bold text-stone-950">{t("sources")}</h2>
           {verified && (
-            <p className="mb-3 flex items-start gap-2 text-sm text-neutral-300">
+            <p className="mb-3 flex items-start gap-2 text-sm text-stone-700">
               {verified === "single" ? (
-                <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" aria-hidden />
+                <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-800" aria-hidden />
               ) : (
-                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" aria-hidden />
+                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" aria-hidden />
               )}
               {t(`verification.${verified}`, { count: article.verification?.independentSources ?? 1 })}
             </p>
@@ -192,8 +194,8 @@ export default async function ArticlePage({ params }: { params: Params }) {
           <ul className="space-y-2">
             {article.sources.map((s) => (
               <li key={s.url} className="text-sm">
-                <a href={s.url} target="_blank" rel="noopener" className="group inline-flex items-start gap-2 text-neutral-200 hover:text-cyan-300">
-                  <ExternalLink className="mt-0.5 h-4 w-4 shrink-0 text-neutral-500 group-hover:text-cyan-300" aria-hidden />
+                <a href={s.url} target="_blank" rel="noopener" className="group inline-flex items-start gap-2 text-stone-800 hover:text-red-900">
+                  <ExternalLink className="mt-0.5 h-4 w-4 shrink-0 text-stone-500 group-hover:text-red-900" aria-hidden />
                   <span>
                     <b className="font-semibold">{s.name}</b>: {s.title}
                   </span>
@@ -201,14 +203,14 @@ export default async function ArticlePage({ params }: { params: Params }) {
               </li>
             ))}
           </ul>
-          {article.aiGenerated && <p className="mt-4 border-t border-white/10 pt-4 text-xs leading-relaxed text-neutral-500">{t("aiNote")}</p>}
+          {article.aiGenerated && <p className="mt-4 border-t border-stone-200 pt-4 text-xs leading-relaxed text-stone-500">{t("aiNote")}</p>}
         </section>
 
         {article.tags.length > 0 && (
           <ul className="mt-6 flex flex-wrap gap-2">
             {article.tags.map((tag) => (
-              <li key={tag} className="rounded-full bg-white/5 px-3 py-1 text-xs text-neutral-400">
-                #{tag}
+              <li key={tag} className="rounded-sm bg-stone-100 px-3 py-1 text-xs text-stone-600">
+                {tag}
               </li>
             ))}
           </ul>
@@ -224,7 +226,7 @@ export default async function ArticlePage({ params }: { params: Params }) {
       <Sidebar locale={locale} contentLocale={article.locale}>
         {related.length > 0 && (
           <WidgetBox title={t("related")}>
-            <div className="-my-3 divide-y divide-white/5">
+            <div className="-my-3 divide-y divide-stone-200">
               {related.map((a) => (
                 <ArticleCard key={a.id} article={a} locale={locale} variant="compact" />
               ))}

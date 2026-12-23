@@ -20,9 +20,9 @@ export default async function VideoPage({ params }: Props) {
   const videos = await getVideos();
   return (
     <main>
-      <h1 className="text-3xl font-black tracking-tight text-white md:text-4xl">{t("title")}</h1>
-      <p className="mt-2 text-sm text-neutral-500">{t("note")}</p>
-      {videos.length === 0 && <p className="mt-10 text-neutral-400">{t("empty")}</p>}
+      <h1 className="text-3xl font-serif font-bold tracking-tight text-stone-950 md:text-4xl">{t("title")}</h1>
+      <p className="mt-2 text-sm text-stone-500">{t("note")}</p>
+      {videos.length === 0 && <p className="mt-10 text-stone-600">{t("empty")}</p>}
       <div className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
         {videos.map((v) => (
           <VideoPlayer key={v.id} video={v} />

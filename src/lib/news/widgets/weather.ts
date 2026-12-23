@@ -80,13 +80,3 @@ export async function getWeather(): Promise<CityWeather[]> {
   return results.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
 }
 
-export const CONDITION_ICON: Record<Condition, { day: string; night: string }> = {
-  clear: { day: "☀️", night: "🌙" },
-  partly: { day: "⛅", night: "☁️" },
-  cloudy: { day: "☁️", night: "☁️" },
-  fog: { day: "🌫️", night: "🌫️" },
-  drizzle: { day: "🌦️", night: "🌧️" },
-  rain: { day: "🌧️", night: "🌧️" },
-  snow: { day: "🌨️", night: "🌨️" },
-  storm: { day: "⛈️", night: "⛈️" },
-};

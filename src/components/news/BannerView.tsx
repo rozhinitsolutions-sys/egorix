@@ -50,11 +50,11 @@ export default function BannerView({ banners, label, width, height }: { banners:
 
   return (
     <aside aria-label={label}>
-      <p className="mb-1 text-[11px] text-neutral-500">
+      <p className="mb-1 text-[11px] text-stone-500">
         {label}
         {banner && ` · ${banner.advertiser}`}
       </p>
-      <div className="overflow-hidden rounded-xl bg-white/[0.03]" style={{ aspectRatio: `${width} / ${height}` }}>
+      <div className="overflow-hidden rounded-sm bg-white" style={{ aspectRatio: `${width} / ${height}` }}>
         {banner && (
           <a ref={ref} href={banner.link} target="_blank" rel="sponsored noopener" onClick={() => count(banner.id, "click")} className="block h-full">
             {/* eslint-disable-next-line @next/next/no-img-element */}
