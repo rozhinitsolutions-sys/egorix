@@ -72,10 +72,10 @@ test("the other model answers when the first refuses or is not offered", async (
   const models = () => sent.map((s) => s.body.model);
   replies = [says("", "content_filter"), says('{"score":5,"same":null}')];
   assert.equal((await ask()).kind, "ok");
-  assert.deepEqual(models(), ["qwen/qwen3.8-flash", "anthropic/claude-haiku-5.5"]);
+  assert.deepEqual(models(), ["qwen/qwen3.8-flash", "deepseek/deepseek-v4-flash-0731"]);
   sent = [];
   const gone = { status: 404, body: { error: { code: 404, message: "No such model" } } };
   replies = [gone, gone, says('{"score":6,"same":null}')];
   assert.equal((await ask()).kind, "ok");
-  assert.equal(models().at(-1), "anthropic/claude-haiku-5.5");
+  assert.equal(models().at(-1), "deepseek/deepseek-v4-flash-0731");
 });

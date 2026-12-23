@@ -103,7 +103,7 @@ export const newsConfig = {
      * other mistakes and has other blind spots. Each also stands in for the
      * other when one refuses a story or is not available.
      */
-    checkModel: env("NEWS_AI_CHECK_MODEL") ?? (aiProvider === "openrouter" ? "anthropic/claude-haiku-5.5" : aiModel),
+    checkModel: env("NEWS_AI_CHECK_MODEL") ?? (aiProvider === "openrouter" ? "deepseek/deepseek-v4-flash-0731" : aiModel),
     /** Not every model on OpenRouter accepts an effort, so it is sent only when set. */
     effortSet: env("NEWS_AI_EFFORT") !== undefined,
     effort: effort("NEWS_AI_EFFORT", "medium"),
