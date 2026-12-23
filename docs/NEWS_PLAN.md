@@ -92,6 +92,24 @@ flowchart LR
 
 Расход на ИИ растёт: на статью приходится минимум два запроса вместо одного (с исправлением четыре) и ещё один общий запрос на отбор за каждый сбор.
 
+## 4б. Ритм выпуска
+
+`NEWS_QUEUE=true` включает план выпуска: сбор раз в 2 часа, статьи выходят по одной через 12–20 минут с 7:00 до 23:00. Важная подтверждённая новость (важность 5) выходит сразу, даже ночью. Две статьи одной рубрики подряд не ставятся, если есть выбор. План виден в админке.
+
+Надёжное расписание — в Supabase (pg_cron и pg_net); GitHub Actions запускает задания с большими пропусками. Секрет хранится в Vault: `select vault.create_secret('CRON_SECRET', 'cron_secret');`
+
+```sql
+-- Время UTC: 1–17 это 6:00–22:00 в Алматы.
+select cron.schedule('news-ingest', '3 1-17/2 * * *', $$
+  select net.http_post(url := 'https://САЙТ/api/cron/ingest', timeout_milliseconds := 300000,
+    headers := jsonb_build_object('Authorization', 'Bearer ' || (select decrypted_secret from vault.decrypted_secrets where name = 'cron_secret')))
+$$);
+select cron.schedule('news-publish', '*/5 * * * *', $$
+  select net.http_post(url := 'https://САЙТ/api/cron/publish', timeout_milliseconds := 60000,
+    headers := jsonb_build_object('Authorization', 'Bearer ' || (select decrypted_secret from vault.decrypted_secrets where name = 'cron_secret')))
+$$);
+```
+
 ## 5. Деньги на ИИ: оценка
 
 ИИ работает через OpenRouter: один ключ, модели разных компаний, оплата с предоплаченного баланса. Модель по умолчанию — `anthropic/claude-haiku-5.5`. По данным обзоров за декабрь 2026 она стоит $0.10 за 1 млн входных токенов и $0.50 за 1 млн выходных; точную цену смотрите на openrouter.ai/models.

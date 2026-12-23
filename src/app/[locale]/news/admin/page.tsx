@@ -105,9 +105,10 @@ export default async function AdminPage({ params }: { params: Promise<{ locale: 
   }
 
   const store = getStore();
-  const [pendingComments, drafts, published, runs, publishedCount] = await Promise.all([
+  const [pendingComments, drafts, queued, published, runs, publishedCount] = await Promise.all([
     store.listCommentsByStatus("pending", 50),
     store.listArticles({ status: "draft", limit: 30 }),
+    store.listArticles({ status: "queued", limit: 50 }),
     store.listArticles({ status: "published", limit: 25 }),
     store.lastRuns(10),
     store.countArticles({ status: "published" }),
@@ -189,6 +190,19 @@ export default async function AdminPage({ params }: { params: Promise<{ locale: 
           ))}
         </ul>
       </section>
+
+      {(newsConfig.queue.enabled || queued.length > 0) && (
+        <section className={card}>
+          <h2 className="mb-1 text-lg font-bold text-white">План выпуска</h2>
+          <p className="mb-3 text-xs text-neutral-500">Проверенные статьи выйдут сами в указанное время. Любую можно опубликовать раньше или удалить.</p>
+          {queued.length === 0 && <p className="text-sm text-neutral-500">Пусто.</p>}
+          <ul className="divide-y divide-white/5">
+            {[...queued].reverse().map((a) => (
+              <ArticleRow key={a.id} a={a} locale={locale} />
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section className={card}>
         <h2 className="mb-3 text-lg font-bold text-white">Сборы</h2>

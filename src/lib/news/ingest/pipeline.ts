@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { newsConfig } from "../config";
 import { mapLimit } from "../http";
 import { announce } from "../publish";
+import { releaseDue, scheduleStories } from "../schedule";
 import { loadSources } from "../sources";
 import { getStore } from "../store";
 import { shortId, slugify, truncate } from "../text";
@@ -108,7 +109,9 @@ async function createArticles(story: Story, run: IngestRun, log: Log): Promise<A
 
   // A doubt about one language version holds all of them for the editor.
   const needsReview = drafts.some((d) => d.verification.holds.length > 0);
-  const publishedAt = new Date().toISOString();
+  const status = needsReview ? "draft" : newsConfig.queue.enabled ? "queued" : "published";
+  // Queued stories get their real time when the run ends; this one holds if it breaks off.
+  const publishedAt = new Date(Date.now() + (status === "queued" ? 3_600_000 : 0)).toISOString();
   const created: Article[] = [];
   for (const { locale, draft, verification } of drafts) {
     const article = await store.insertArticle({
@@ -122,7 +125,7 @@ async function createArticles(story: Story, run: IngestRun, log: Log): Promise<A
       sources: sourcesOf(story.items),
       imageUrl: image?.url ?? null,
       imageCredit: image?.credit ?? null,
-      status: needsReview ? "draft" : "published",
+      status,
       aiGenerated: draft.aiGenerated,
       importance: draft.importance,
       storyKey: story.tokens.join(" "),
@@ -131,7 +134,7 @@ async function createArticles(story: Story, run: IngestRun, log: Log): Promise<A
     });
     created.push(article);
     if (needsReview) run.drafts++;
-    log(`  ${needsReview ? "draft" : "published"} [${locale}] ${article.title} (${verification.level}${verification.holds.length ? `; ${verification.holds.join(", ")}` : ""})`);
+    log(`  ${status} [${locale}] ${article.title} (${verification.level}${verification.holds.length ? `; ${verification.holds.join(", ")}` : ""})`);
   }
   return created;
 }
@@ -251,6 +254,7 @@ export async function runIngest(options: { maxArticles?: number; log?: Log } = {
       ...balance(ready.map((story) => ({ story, replaces: [] as Article[] })), Math.max(0, maxArticles - confirmedNow.length)),
     ];
 
+    const queued: Article[][] = [];
     await mapLimit(toCreate, newsConfig.ingest.concurrency, async ({ story, replaces }) => {
       // Checked stories take longer; the rest stay unseen for the next run.
       if (Date.now() > stopStarting) return;
@@ -259,6 +263,7 @@ export async function runIngest(options: { maxArticles?: number; log?: Log } = {
         await store.markSeen(story.items.map((i) => ({ url: i.url, title: i.title, sourceId: i.sourceId })));
         run.created += articles.length;
         if (articles.length) for (const old of replaces) await store.deleteArticle(old.id);
+        if (articles[0]?.status === "queued") queued.push(articles);
         for (const article of articles) {
           await announce(article).catch((err) => run.errors.push(`telegram: ${err instanceof Error ? err.message : String(err)}`));
         }
@@ -269,6 +274,8 @@ export async function runIngest(options: { maxArticles?: number; log?: Log } = {
         log(`  error: ${story.items[0].title}: ${message}`);
       }
     });
+    if (queued.length) await scheduleStories(queued);
+    if (newsConfig.queue.enabled) await releaseDue();
   } catch (err) {
     run.errors.push(err instanceof Error ? err.message : String(err));
   } finally {

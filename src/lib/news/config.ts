@@ -73,6 +73,17 @@ export const newsConfig = {
       `Mozilla/5.0 (compatible; NewsAggregatorBot/1.0; +${(env("NEXT_PUBLIC_SITE_URL") ?? "http://localhost:3000").replace(/\/$/, "")})`,
   },
 
+  /** Collected stories are released one by one through the day. Needs /api/cron/publish on a schedule. */
+  queue: {
+    enabled: bool("NEWS_QUEUE", false),
+    /** Stories of one collection are spread over this time; match it to the collection interval. */
+    spreadMinutes: int("NEWS_QUEUE_SPREAD_MINUTES", 110),
+    minGapMinutes: int("NEWS_QUEUE_MIN_GAP_MINUTES", 12),
+    /** Local working hours. Outside them only confirmed breaking news goes out. */
+    fromHour: int("NEWS_QUEUE_FROM_HOUR", 7),
+    toHour: int("NEWS_QUEUE_TO_HOUR", 23),
+  },
+
   verify: {
     /** true = nothing goes out by itself on the word of a single outlet. */
     requireTwoSources: bool("NEWS_REQUIRE_TWO_SOURCES", false),

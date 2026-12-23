@@ -16,7 +16,7 @@ create table if not exists news_articles (
   sources       jsonb not null default '[]'::jsonb,
   image_url     text,
   image_credit  text,
-  status        text not null default 'published' check (status in ('published', 'draft', 'hidden')),
+  status        text not null default 'published' check (status in ('published', 'queued', 'draft', 'hidden')),
   ai_generated  boolean not null default false,
   importance    smallint not null default 3,
   story_key     text not null default '',
@@ -28,6 +28,8 @@ create table if not exists news_articles (
 
 -- For databases created before stories were verified.
 alter table news_articles add column if not exists verification jsonb;
+alter table news_articles drop constraint if exists news_articles_status_check;
+alter table news_articles add constraint news_articles_status_check check (status in ('published', 'queued', 'draft', 'hidden'));
 
 create index if not exists news_articles_feed_idx on news_articles (locale, status, published_at desc);
 create index if not exists news_articles_category_idx on news_articles (category, published_at desc);

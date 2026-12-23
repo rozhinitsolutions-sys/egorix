@@ -1,19 +1,10 @@
-import { timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
-import { newsConfig } from "@/lib/news/config";
+import { cronAuthorized } from "@/lib/news/cron-auth";
 import { runIngest } from "@/lib/news/ingest/pipeline";
 
 export const dynamic = "force-dynamic";
 // AI rewriting of several stories takes a while; raise the platform limit.
 export const maxDuration = 300;
-
-function authorized(req: NextRequest): boolean {
-  const secret = newsConfig.secrets.cron;
-  if (!secret) return false;
-  const given = Buffer.from(req.headers.get("authorization") ?? "");
-  const expected = Buffer.from(`Bearer ${secret}`);
-  return given.length === expected.length && timingSafeEqual(given, expected);
-}
 
 /**
  * Starts one collection run. Called by a scheduler: Vercel Cron (sends
@@ -21,7 +12,7 @@ function authorized(req: NextRequest): boolean {
  * (.github/workflows/news-ingest.yml) or any cron service.
  */
 async function handle(req: NextRequest) {
-  if (!authorized(req)) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  if (!cronAuthorized(req)) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   try {
     const run = await runIngest();
     // 502 when no feed could be read at all, so the scheduler shows a failed run.

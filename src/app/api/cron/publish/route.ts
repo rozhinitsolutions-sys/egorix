@@ -1,0 +1,17 @@
+import { revalidatePath } from "next/cache";
+import { NextResponse, type NextRequest } from "next/server";
+import { cronAuthorized } from "@/lib/news/cron-auth";
+import { releaseDue } from "@/lib/news/schedule";
+
+export const dynamic = "force-dynamic";
+
+/** Releases queued articles whose time has come. Meant to be called every few minutes. */
+async function handle(req: NextRequest) {
+  if (!cronAuthorized(req)) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  const published = await releaseDue();
+  if (published > 0) revalidatePath("/", "layout");
+  return NextResponse.json({ published });
+}
+
+export const GET = handle;
+export const POST = handle;

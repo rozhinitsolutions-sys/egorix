@@ -12,7 +12,7 @@ export const CATEGORY_IDS = [
 
 export type CategoryId = (typeof CATEGORY_IDS)[number];
 
-export type ArticleStatus = "published" | "draft" | "hidden";
+export type ArticleStatus = "published" | "queued" | "draft" | "hidden";
 
 export type ArticleSource = {
   name: string;

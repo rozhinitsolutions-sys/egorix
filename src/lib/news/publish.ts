@@ -11,15 +11,15 @@ export async function announce(article: Article): Promise<void> {
 }
 
 /**
- * Puts an article on the site by the editor's decision. A draft goes out as
- * fresh news: dated now and announced. A hidden article was public before, so
+ * Puts an article on the site by the editor's decision or on schedule. A draft or a
+ * queued article goes out as fresh news: dated now and announced. A hidden article was public before, so
  * it returns with its old date and without a second announcement.
  */
 export async function publishArticle(id: string): Promise<void> {
   const store = getStore();
   const article = await store.getArticleById(id);
   if (!article || article.status === "published") return;
-  if (article.status !== "draft") {
+  if (article.status === "hidden") {
     await store.updateArticle(id, { status: "published" });
     return;
   }
