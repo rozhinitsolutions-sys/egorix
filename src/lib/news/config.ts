@@ -112,7 +112,7 @@ export const newsConfig = {
   /** Cover illustrations, drawn when an article goes out. Need OpenRouter. */
   covers: {
     enabled: aiEnabled && aiProvider === "openrouter" && bool("NEWS_COVERS", true),
-    model: env("NEWS_COVER_MODEL") ?? "bytedance-seed/seedream-5-5",
+    model: env("NEWS_COVER_MODEL") ?? "recraft/recraft-v4.1-flash",
     /** Spending limit: articles beyond it get the standard cover. */
     maxPerDay: int("NEWS_COVERS_PER_DAY", 40),
   },

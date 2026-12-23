@@ -51,7 +51,7 @@ test("an article goes out with a 16:9 JPEG marked as AI; languages share it", as
   assert.equal(out.imageCredit, "ai");
   const meta = await sharp(Buffer.from(out.imageUrl!.split(",")[1], "base64")).metadata();
   assert.deepEqual([meta.format, meta.width, meta.height], ["jpeg", 1280, 720]);
-  assert.equal(images[0].model, "bytedance-seed/seedream-5-5");
+  assert.equal(images[0].model, "recraft/recraft-v4.1-flash");
   assert.match(images[0].prompt, /rocket over the sea[\s\S]*No text/);
   assert.equal((await publish(en)).imageUrl, out.imageUrl);
   assert.equal(images.length, 1);
