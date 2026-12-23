@@ -13,7 +13,7 @@ const srv = await startServer((req, res, body) => {
   res.setHeader("content-type", "application/json");
   res.end(JSON.stringify(reply.body));
 });
-Object.assign(process.env, { OPENROUTER_API_KEY: "or-test", OPENROUTER_BASE_URL: `${srv.url}/api/v1`, NEWS_AI_MODEL: "", NEWS_AI_EFFORT: "", NEWS_AI: "auto" });
+Object.assign(process.env, { OPENROUTER_API_KEY: "or-test", OPENROUTER_BASE_URL: `${srv.url}/api/v1`, NEWS_AI_MODEL: "", NEWS_AI_CHECK_MODEL: "", NEWS_AI_EFFORT: "", NEWS_AI: "auto" });
 const { askAi } = await import("../src/lib/news/ai");
 const { newsConfig } = await import("../src/lib/news/config");
 
@@ -35,7 +35,7 @@ test("an OpenRouter key turns the AI on and requests carry a strict schema", asy
   const [{ auth, url, body }] = sent;
   assert.equal(auth, "Bearer or-test");
   assert.equal(url, "/api/v1/chat/completions");
-  assert.equal(body.model, "anthropic/claude-haiku-5.5");
+  assert.equal(body.model, "qwen/qwen3.8-flash");
   assert.equal(body.provider?.require_parameters, true);
   assert.equal(body.response_format?.json_schema.strict, true);
   assert.equal(body.response_format?.json_schema.schema.additionalProperties, false);
@@ -63,7 +63,19 @@ test("an empty balance is reported in plain words and not retried", async () => 
 });
 
 test("refusals and cut-off answers never pass as a result", async () => {
-  replies = [says("", "content_filter"), says('{"score":5,"same":null}', "length")];
+  replies = [says("", "content_filter"), says("", "content_filter"), says('{"score":5,"same":null}', "length")];
   assert.equal((await ask()).kind, "refused");
   await assert.rejects(ask(), /cut off/);
+});
+
+test("the other model answers when the first refuses or is not offered", async () => {
+  const models = () => sent.map((s) => s.body.model);
+  replies = [says("", "content_filter"), says('{"score":5,"same":null}')];
+  assert.equal((await ask()).kind, "ok");
+  assert.deepEqual(models(), ["qwen/qwen3.8-flash", "anthropic/claude-haiku-5.5"]);
+  sent = [];
+  const gone = { status: 404, body: { error: { code: 404, message: "No such model" } } };
+  replies = [gone, gone, says('{"score":6,"same":null}')];
+  assert.equal((await ask()).kind, "ok");
+  assert.equal(models().at(-1), "anthropic/claude-haiku-5.5");
 });

@@ -99,10 +99,28 @@ function parseJson(text: string): unknown {
   }
 }
 
+/**
+ * Asks the chosen model. When it refuses the material (some models avoid
+ * political topics) or is not offered any more, the other configured model answers.
+ */
 async function askOpenRouter<T extends z.ZodType>(q: Question<T>): Promise<Answer<z.infer<T>>> {
+  const first = q.model ?? newsConfig.ai.model;
+  const second = [newsConfig.ai.model, newsConfig.ai.checkModel].find((m) => m !== first);
+  try {
+    const answer = await askModel(q, first);
+    if (answer.kind === "ok" || !second) return answer;
+  } catch (err) {
+    const unavailable = err instanceof ApiError && [400, 403, 404].includes(err.status);
+    if (!unavailable || !second) throw err;
+    console.error(`${first}: ${err.message}; asking ${second}`);
+  }
+  return askModel(q, second);
+}
+
+async function askModel<T extends z.ZodType>(q: Question<T>, model: string): Promise<Answer<z.infer<T>>> {
   const schema = strictSchema(q.schema);
   const request = (enforced: boolean) => ({
-    model: q.model ?? newsConfig.ai.model,
+    model,
     max_tokens: q.maxTokens ?? 16000,
     messages: [
       { role: "system", content: enforced ? q.system : `${q.system}\n\nAnswer with one JSON object and nothing else. It must match this JSON Schema:\n${JSON.stringify(schema)}` },

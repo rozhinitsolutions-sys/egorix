@@ -79,3 +79,8 @@ alter table news_runs enable row level security;
 --   delete from news_seen_items where seen_at < now() - interval '30 days';
 --   delete from news_runs where started_at < now() - interval '30 days';
 -- $$);
+
+-- Cover illustrations. Anyone may read them; only the server writes (service key).
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('covers', 'covers', true, 2097152, array['image/jpeg'])
+on conflict (id) do nothing;

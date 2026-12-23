@@ -7,7 +7,7 @@ import { formatDateTime } from "@/lib/news/format";
 import { holdLabel } from "@/lib/news/ingest/verify";
 import { getStore } from "@/lib/news/store";
 import type { Article } from "@/lib/news/types";
-import { collectNow, deleteArticle, deleteComment, login, logout, setArticleStatus, setCommentStatus } from "./actions";
+import { collectNow, deleteArticle, deleteComment, drawCover, login, logout, setArticleStatus, setCommentStatus } from "./actions";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
@@ -56,6 +56,11 @@ function ArticleRow({ a, locale }: { a: Article; locale: string }) {
         )}
       </div>
       <div className="flex gap-2">
+        {newsConfig.covers.enabled && (
+          <form action={drawCover.bind(null, a.id, locale)}>
+            <button className={btn}>{a.imageUrl ? "Другая обложка" : "Обложка"}</button>
+          </form>
+        )}
         {a.status !== "published" && (
           <form action={setArticleStatus.bind(null, a.id, "published")}>
             <button className={btn}>Опубликовать</button>
@@ -74,8 +79,17 @@ function ArticleRow({ a, locale }: { a: Article; locale: string }) {
   );
 }
 
-export default async function AdminPage({ params }: { params: Promise<{ locale: string }> }) {
+const NOTICES: Record<string, string> = {
+  "cover-made": "Обложка готова.",
+  "cover-unsuitable": "Для этой темы ИИ не стал рисовать: осталась стандартная обложка.",
+  "cover-failed": "Обложку нарисовать не удалось. Проверьте баланс и ключ OpenRouter, причина записана в журнале Vercel.",
+};
+
+type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ notice?: string }> };
+
+export default async function AdminPage({ params, searchParams }: Props) {
   const { locale } = await params;
+  const notice = NOTICES[String((await searchParams).notice)];
   setRequestLocale(locale);
 
   if (!adminConfigured()) {
@@ -129,6 +143,8 @@ export default async function AdminPage({ params }: { params: Promise<{ locale: 
           </form>
         </div>
       </div>
+
+      {notice && <p className="rounded-xl border border-cyan-400/30 bg-cyan-400/10 px-4 py-3 text-sm text-cyan-100">{notice}</p>}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label="Опубликовано" value={publishedCount} />

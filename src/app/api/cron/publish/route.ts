@@ -4,6 +4,8 @@ import { cronAuthorized } from "@/lib/news/cron-auth";
 import { releaseDue } from "@/lib/news/schedule";
 
 export const dynamic = "force-dynamic";
+// Drawing a cover takes up to a minute or two.
+export const maxDuration = 300;
 
 /** Releases queued articles whose time has come. Meant to be called every few minutes. */
 async function handle(req: NextRequest) {

@@ -1,4 +1,5 @@
 import { newsConfig } from "./config";
+import { coverForRelease } from "./covers";
 import { postToTelegram } from "./ingest/telegram";
 import { getStore } from "./store";
 import type { Article } from "./types";
@@ -23,10 +24,13 @@ export async function publishArticle(id: string): Promise<void> {
     await store.updateArticle(id, { status: "published" });
     return;
   }
+  const cover = await coverForRelease(article);
+  // Drawing takes a while: someone may have published, hidden or deleted the article meanwhile.
+  if ((await store.getArticleById(id))?.status !== article.status) return;
   const publishedAt = new Date().toISOString();
   await store.updateArticle(id, { status: "published", publishedAt });
   // The article is already on the site, so a Telegram failure must not undo it.
-  await announce({ ...article, status: "published", publishedAt }).catch((err) =>
+  await announce({ ...article, imageUrl: cover ?? article.imageUrl, status: "published", publishedAt }).catch((err) =>
     console.error(`telegram: ${err instanceof Error ? err.message : String(err)}`),
   );
 }

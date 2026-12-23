@@ -169,6 +169,13 @@ export class SupabaseStore implements NewsStore {
     return (data as ArticleRow[]).map(fromArticleRow);
   }
 
+  async saveImage(name: string, jpeg: Buffer): Promise<string> {
+    const bucket = this.db.storage.from("covers");
+    const { error } = await bucket.upload(name, jpeg, { contentType: "image/jpeg", cacheControl: "31536000" });
+    if (error) throw new Error(`cover upload: ${error.message}`);
+    return bucket.getPublicUrl(name).data.publicUrl;
+  }
+
   async insertArticle(article: NewArticle): Promise<Article> {
     const data = check(await this.articles().insert(toArticleRow(article)).select("*").single());
     return fromArticleRow(data as ArticleRow);

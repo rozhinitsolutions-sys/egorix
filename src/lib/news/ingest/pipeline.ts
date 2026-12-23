@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { newsConfig } from "../config";
 import { mapLimit } from "../http";
+import { coverForRelease } from "../covers";
 import { announce } from "../publish";
 import { releaseDue, scheduleStories } from "../schedule";
 import { loadSources } from "../sources";
@@ -265,6 +266,7 @@ export async function runIngest(options: { maxArticles?: number; log?: Log } = {
         if (articles.length) for (const old of replaces) await store.deleteArticle(old.id);
         if (articles[0]?.status === "queued") queued.push(articles);
         for (const article of articles) {
+          if (article.status === "published") await coverForRelease(article);
           await announce(article).catch((err) => run.errors.push(`telegram: ${err instanceof Error ? err.message : String(err)}`));
         }
       } catch (err) {

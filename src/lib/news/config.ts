@@ -41,8 +41,9 @@ const aiSetting = (env("NEWS_AI") ?? "auto").toLowerCase();
 const openRouterKey = env("OPENROUTER_API_KEY");
 /** OpenRouter is the default service; a Claude API key alone selects the Claude API. */
 const aiProvider: "openrouter" | "anthropic" = openRouterKey ? "openrouter" : "anthropic";
-const aiModel = env("NEWS_AI_MODEL") ?? (aiProvider === "openrouter" ? "anthropic/claude-haiku-5.5" : "claude-opus-5-5");
+const aiModel = env("NEWS_AI_MODEL") ?? (aiProvider === "openrouter" ? "qwen/qwen3.8-flash" : "claude-opus-5-5");
 const hasAiCredentials = Boolean(openRouterKey) || Boolean(env("ANTHROPIC_API_KEY") || env("ANTHROPIC_AUTH_TOKEN"));
+const aiEnabled = aiSetting === "on" || aiSetting === "true" || (aiSetting === "auto" && hasAiCredentials);
 
 /**
  * Every setting of the news section in one place. All values come from
@@ -92,16 +93,28 @@ export const newsConfig = {
   },
 
   ai: {
-    enabled: aiSetting === "on" || aiSetting === "true" || (aiSetting === "auto" && hasAiCredentials),
+    enabled: aiEnabled,
     provider: aiProvider,
     openRouterKey,
     openRouterUrl: (env("OPENROUTER_BASE_URL") ?? "https://openrouter.ai/api/v1").replace(/\/$/, ""),
     model: aiModel,
-    /** The fact checker may be another model: it makes other mistakes than the writer. */
-    checkModel: env("NEWS_AI_CHECK_MODEL") ?? aiModel,
+    /**
+     * The fact checker comes from another company than the writer: it makes
+     * other mistakes and has other blind spots. Each also stands in for the
+     * other when one refuses a story or is not available.
+     */
+    checkModel: env("NEWS_AI_CHECK_MODEL") ?? (aiProvider === "openrouter" ? "anthropic/claude-haiku-5.5" : aiModel),
     /** Not every model on OpenRouter accepts an effort, so it is sent only when set. */
     effortSet: env("NEWS_AI_EFFORT") !== undefined,
     effort: effort("NEWS_AI_EFFORT", "medium"),
+  },
+
+  /** Cover illustrations, drawn when an article goes out. Need OpenRouter. */
+  covers: {
+    enabled: aiEnabled && aiProvider === "openrouter" && bool("NEWS_COVERS", true),
+    model: env("NEWS_COVER_MODEL") ?? "bytedance-seed/seedream-5-5",
+    /** Spending limit: articles beyond it get the standard cover. */
+    maxPerDay: int("NEWS_COVERS_PER_DAY", 40),
   },
 
   storage: {

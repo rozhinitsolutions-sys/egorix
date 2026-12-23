@@ -193,6 +193,11 @@ export class FileStore implements NewsStore {
       .slice(0, limit);
   }
 
+  /** For local development only: the picture is kept inside the article. */
+  async saveImage(_name: string, jpeg: Buffer): Promise<string> {
+    return `data:image/jpeg;base64,${jpeg.toString("base64")}`;
+  }
+
   saveRun(run: IngestRun): Promise<void> {
     return this.mutate((data) => {
       data.runs.unshift(run);

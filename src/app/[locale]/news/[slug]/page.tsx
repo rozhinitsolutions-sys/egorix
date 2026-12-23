@@ -14,7 +14,7 @@ import { toPublic } from "@/lib/news/comments";
 import { newsConfig } from "@/lib/news/config";
 import { formatDateTime } from "@/lib/news/format";
 import { getStore } from "@/lib/news/store";
-import type { Article } from "@/lib/news/types";
+import { AI_IMAGE_CREDIT, type Article } from "@/lib/news/types";
 import { absoluteUrl, articlePath } from "@/lib/news/urls";
 
 export const revalidate = 60;
@@ -126,7 +126,7 @@ export default async function ArticlePage({ params }: { params: Params }) {
             <Cover article={article} categoryLabel={category} size="lg" />
             {article.imageCredit && (
               <figcaption className="mt-2 text-xs text-neutral-500">
-                {t("photo")}: {article.imageCredit}
+                {article.imageCredit === AI_IMAGE_CREDIT ? t("aiImage") : `${t("photo")}: ${article.imageCredit}`}
               </figcaption>
             )}
           </figure>

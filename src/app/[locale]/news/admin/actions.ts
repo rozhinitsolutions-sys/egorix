@@ -2,8 +2,10 @@
 
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { ADMIN_COOKIE, createSessionToken, isAdmin, passwordMatches } from "@/lib/news/auth";
 import { runIngest } from "@/lib/news/ingest/pipeline";
+import { makeCover } from "@/lib/news/covers";
 import { publishArticle } from "@/lib/news/publish";
 import { getStore } from "@/lib/news/store";
 import type { ArticleStatus, CommentStatus } from "@/lib/news/types";
@@ -48,6 +50,22 @@ export async function setArticleStatus(id: string, status: ArticleStatus) {
   if (status === "published") await publishArticle(id);
   else await getStore().updateArticle(id, { status });
   refresh();
+}
+
+/** Draws a cover, or a new one in place of a poor one. */
+export async function drawCover(id: string, locale: string) {
+  await requireAdmin();
+  const article = await getStore().getArticleById(id);
+  let notice = "cover-failed";
+  if (article) {
+    try {
+      notice = (await makeCover(article)).kind === "made" ? "cover-made" : "cover-unsuitable";
+    } catch (err) {
+      console.error(err instanceof Error ? err.message : String(err));
+    }
+  }
+  refresh();
+  redirect(`/${locale}/news/admin?notice=${notice}`);
 }
 
 export async function deleteArticle(id: string) {
