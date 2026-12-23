@@ -40,15 +40,19 @@ export function independentVoices(texts: string[]): number {
   return voices.length;
 }
 
+/** Outlets of one owner count once, however different their texts are. */
+export function ownersCount(items: Pick<RawItem, "owner">[]): number {
+  return new Set(items.map((i) => i.owner)).size;
+}
+
 /**
  * A risky or weakly sourced report that only one outlet carries is not written
  * yet: it stays in the pool so another outlet can confirm it. After
  * NEWS_WAIT_HOURS it goes to the editor instead.
  */
 export function shouldWait(story: Story, now: number): boolean {
-  if (story.items.length > 1) return false;
+  if (ownersCount(story.items) > 1 || story.items.some((i) => i.official)) return false;
   const [item] = story.items;
-  if (item.official) return false;
   const doubtful = newsConfig.verify.requireTwoSources || item.weight <= LOW_TRUST || isHighRisk(`${item.title} ${item.summary}`);
   return doubtful && now - Date.parse(item.publishedAt) < newsConfig.verify.waitHours * 3_600_000;
 }
@@ -83,7 +87,7 @@ export function decide(input: {
 
   // Both counts are upper limits: the rules see copied text, the checker sees
   // outlets that quote one another in their own words.
-  let independent = independentVoices(texts);
+  let independent = Math.min(independentVoices(texts), ownersCount(items));
   if (ai) independent = Math.max(1, Math.min(independent, ai.independent_sources));
   const official = items.some((i) => i.official);
   const level: VerificationLevel = independent >= 2 ? "confirmed" : official ? "official" : "single";

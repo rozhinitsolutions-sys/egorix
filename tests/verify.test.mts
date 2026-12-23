@@ -23,6 +23,7 @@ const item = (over: Partial<RawItem>): RawItem => ({
   defaultCategory: "kazakhstan",
   weight: 2,
   outlet: `s${n}`,
+  owner: `s${n}`,
   official: false,
   foreignLink: false,
   ...over,

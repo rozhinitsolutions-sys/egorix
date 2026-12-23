@@ -4,7 +4,9 @@ import { notFound } from "next/navigation";
 import { ExternalLink, Info, MessageCircle, ShieldCheck } from "lucide-react";
 import ArticleCard from "@/components/news/ArticleCard";
 import CommentSection from "@/components/news/CommentSection";
+import BannerPlace from "@/components/news/BannerPlace";
 import Cover from "@/components/news/Cover";
+import VideoPlayer from "@/components/news/VideoPlayer";
 import ShareButtons from "@/components/news/ShareButtons";
 import Sidebar from "@/components/news/Sidebar";
 import { WidgetBox } from "@/components/news/Widgets";
@@ -134,6 +136,12 @@ export default async function ArticlePage({ params }: { params: Params }) {
 
         <p className="mt-8 text-xl font-medium leading-relaxed text-neutral-100">{article.lead}</p>
 
+        {article.video && (
+          <div className="mt-8">
+            <VideoPlayer video={article.video} />
+          </div>
+        )}
+
         {article.body.length > 0 && (
           <div className="mt-6 space-y-5 text-[17px] leading-8 text-neutral-300">
             {article.body.map((p, i) =>
@@ -145,6 +153,12 @@ export default async function ArticlePage({ params }: { params: Params }) {
                 <p key={i}>{p}</p>
               ),
             )}
+          </div>
+        )}
+
+        {article.status === "published" && (
+          <div className="mt-10 empty:hidden">
+            <BannerPlace slot="article" locale={locale} />
           </div>
         )}
 

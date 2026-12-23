@@ -108,6 +108,26 @@
             "about": "A news aggregator: it collects media reports, merges the same story from different outlets and retells it in its own words with links to the originals.",
             "rss": "RSS",
             "rights": "Rights to the original materials belong to their authors."
+        },
+        "video": {
+            "title": "Video",
+            "all": "All videos →",
+            "play": "Play",
+            "note": "Fresh videos from the official YouTube channels of news outlets and space agencies. The player loads after a click.",
+            "empty": "No videos right now. Please check back later."
+        },
+        "ads": {
+            "label": "Advertisement",
+            "title": "Advertise with us",
+            "intro": "Show your brand to news readers. A banner leads straight to your site; we count views and clicks and share them on request.",
+            "rules": "All advertising is labelled with the advertiser's name and has no influence on the news. We do not accept casinos, betting, pyramid schemes or goods that may not be advertised under the law of Kazakhstan.",
+            "contact": "Contact",
+            "slots": {
+                "top": "Top of every page",
+                "feed": "In the news feed",
+                "article": "Below the article",
+                "sidebar": "Right column"
+            }
         }
     }
 }

@@ -1,5 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import type { Article, Comment, CommentStatus, IngestRun, NewArticle, NewComment } from "../types";
+import type { Article, Banner, Comment, CommentStatus, IngestRun, NewArticle, NewBanner, NewComment } from "../types";
 import type { ListArticlesOptions, NewsStore, SeenItem } from "./types";
 
 type ArticleRow = {
@@ -14,6 +14,7 @@ type ArticleRow = {
   sources: Article["sources"];
   image_url: string | null;
   image_credit: string | null;
+  video: Article["video"];
   status: Article["status"];
   ai_generated: boolean;
   importance: number;
@@ -23,6 +24,34 @@ type ArticleRow = {
   created_at: string;
   updated_at: string;
 };
+
+type BannerRow = {
+  id: string;
+  slot: Banner["slot"];
+  advertiser: string;
+  link: string;
+  image_url: string;
+  active: boolean;
+  starts_on: string | null;
+  ends_on: string | null;
+  views: number;
+  clicks: number;
+  created_at: string;
+};
+
+const fromBannerRow = (r: BannerRow): Banner => ({
+  id: r.id,
+  slot: r.slot,
+  advertiser: r.advertiser,
+  link: r.link,
+  imageUrl: r.image_url,
+  active: r.active,
+  startsOn: r.starts_on,
+  endsOn: r.ends_on,
+  views: Number(r.views),
+  clicks: Number(r.clicks),
+  createdAt: r.created_at,
+});
 
 type CommentRow = {
   id: string;
@@ -48,6 +77,7 @@ const fromArticleRow = (r: ArticleRow): Article => ({
   sources: r.sources ?? [],
   imageUrl: r.image_url,
   imageCredit: r.image_credit,
+  video: r.video ?? null,
   status: r.status,
   aiGenerated: r.ai_generated,
   importance: r.importance,
@@ -70,6 +100,7 @@ const toArticleRow = (a: Partial<Article>): Partial<ArticleRow> => {
   if (a.sources !== undefined) row.sources = a.sources;
   if (a.imageUrl !== undefined) row.image_url = a.imageUrl;
   if (a.imageCredit !== undefined) row.image_credit = a.imageCredit;
+  if (a.video !== undefined) row.video = a.video;
   if (a.status !== undefined) row.status = a.status;
   if (a.aiGenerated !== undefined) row.ai_generated = a.aiGenerated;
   if (a.importance !== undefined) row.importance = a.importance;
@@ -167,6 +198,29 @@ export class SupabaseStore implements NewsStore {
       await this.articles().select("*").gte("created_at", sinceIso).order("created_at", { ascending: false }).limit(2000),
     );
     return (data as ArticleRow[]).map(fromArticleRow);
+  }
+
+  async listBanners(): Promise<Banner[]> {
+    const data = check(await this.db.from("news_banners").select("*").order("created_at", { ascending: false }).limit(200));
+    return (data as BannerRow[]).map(fromBannerRow);
+  }
+
+  async addBanner(b: NewBanner): Promise<Banner> {
+    const row = { slot: b.slot, advertiser: b.advertiser, link: b.link, image_url: b.imageUrl, active: b.active, starts_on: b.startsOn, ends_on: b.endsOn };
+    return fromBannerRow(check(await this.db.from("news_banners").insert(row).select("*").single()) as BannerRow);
+  }
+
+  async setBannerActive(id: string, active: boolean): Promise<void> {
+    check(await this.db.from("news_banners").update({ active }).eq("id", id));
+  }
+
+  async deleteBanner(id: string): Promise<void> {
+    check(await this.db.from("news_banners").delete().eq("id", id));
+  }
+
+  async countBanner(id: string, event: "view" | "click"): Promise<void> {
+    const { error } = await this.db.rpc("count_news_banner", { banner_id: id, event });
+    if (error) throw new Error(`Supabase: ${error.message}`);
   }
 
   async saveImage(name: string, jpeg: Buffer): Promise<string> {

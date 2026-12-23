@@ -17,6 +17,9 @@ export const AI_IMAGE_CREDIT = "ai";
 
 export type ArticleStatus = "published" | "queued" | "draft" | "hidden";
 
+/** A YouTube video shown with an article. */
+export type ArticleVideo = { id: string; title: string; channel: string };
+
 export type ArticleSource = {
   name: string;
   url: string;
@@ -66,6 +69,7 @@ export type Article = {
   sources: ArticleSource[];
   imageUrl: string | null;
   imageCredit: string | null;
+  video?: ArticleVideo | null;
   status: ArticleStatus;
   /** true when the text was written by the AI editor, false for a plain digest. */
   aiGenerated: boolean;
@@ -81,6 +85,26 @@ export type Article = {
 };
 
 export type NewArticle = Omit<Article, "id" | "createdAt" | "updatedAt">;
+
+export type BannerSlot = "top" | "feed" | "article" | "sidebar";
+
+export type Banner = {
+  id: string;
+  slot: BannerSlot;
+  /** Shown next to the word "Реклама". */
+  advertiser: string;
+  link: string;
+  imageUrl: string;
+  active: boolean;
+  /** YYYY-MM-DD in the site's time zone, both included. */
+  startsOn: string | null;
+  endsOn: string | null;
+  views: number;
+  clicks: number;
+  createdAt: string;
+};
+
+export type NewBanner = Omit<Banner, "id" | "views" | "clicks" | "createdAt">;
 
 export type CommentStatus = "approved" | "pending" | "rejected";
 
@@ -114,6 +138,10 @@ export type FeedSource = {
   language?: string;
   /** Shared by feeds of one newsroom, which cannot confirm each other. The id by default. */
   outlet?: string;
+  /** Shared by newsrooms under one owner, whose reports count as one voice. The outlet by default. */
+  owner?: string;
+  /** Tried in turn when the main address does not answer. */
+  alternates?: string[];
   /** Other domains of the same outlet that its items may link to. */
   domains?: string[];
   enabled?: boolean;
@@ -134,6 +162,8 @@ export type RawItem = {
   weight: number;
   /** The newsroom behind the feed. */
   outlet: string;
+  /** Who stands behind the newsroom: outlets of one owner count as one voice. */
+  owner: string;
   official: boolean;
   /** The item leads to a site that is not the outlet's own. */
   foreignLink: boolean;

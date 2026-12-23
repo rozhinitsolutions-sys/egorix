@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import BannerPlace from "./BannerPlace";
 import { CryptoWidget, CurrencyWidget, MostDiscussed, WeatherWidget, WidgetSkeleton } from "./Widgets";
 
 /** Right column: each widget streams in on its own, so a slow API never blocks the page. */
@@ -6,6 +7,9 @@ export default function Sidebar({ locale, contentLocale, children }: { locale: s
   return (
     <aside className="space-y-6">
       {children}
+      <Suspense fallback={null}>
+        <BannerPlace slot="sidebar" locale={locale} />
+      </Suspense>
       <Suspense fallback={<WidgetSkeleton rows={3} />}>
         <WeatherWidget locale={locale} />
       </Suspense>

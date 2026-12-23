@@ -7,7 +7,7 @@ import { formatDateTime } from "@/lib/news/format";
 import { holdLabel } from "@/lib/news/ingest/verify";
 import { getStore } from "@/lib/news/store";
 import type { Article } from "@/lib/news/types";
-import { collectNow, deleteArticle, deleteComment, drawCover, login, logout, setArticleStatus, setCommentStatus } from "./actions";
+import { collectNow, deleteArticle, deleteComment, drawCover, login, logout, setArticleStatus, setArticleVideo, setCommentStatus } from "./actions";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
@@ -55,6 +55,18 @@ function ArticleRow({ a, locale }: { a: Article; locale: string }) {
           </div>
         )}
       </div>
+      <details className="text-xs text-neutral-400">
+        <summary className={`${btn} cursor-pointer list-none`}>{a.video ? "Видео ✓" : "Видео"}</summary>
+        <form action={setArticleVideo.bind(null, a.id, locale)} className="mt-2 flex gap-2">
+          <input
+            name="link"
+            defaultValue={a.video ? `https://youtu.be/${a.video.id}` : ""}
+            placeholder="Ссылка YouTube, пусто = убрать"
+            className="w-56 rounded-lg border border-white/10 bg-black/40 px-2 py-1 text-white"
+          />
+          <button className={btn}>ОК</button>
+        </form>
+      </details>
       <div className="flex gap-2">
         {newsConfig.covers.enabled && (
           <form action={drawCover.bind(null, a.id, locale)}>
@@ -80,6 +92,8 @@ function ArticleRow({ a, locale }: { a: Article; locale: string }) {
 }
 
 const NOTICES: Record<string, string> = {
+  "video-invalid": "Это не похоже на ссылку YouTube.",
+  "video-saved": "Видео сохранено.",
   "cover-made": "Обложка готова.",
   "cover-unsuitable": "Для этой темы ИИ не стал рисовать: осталась стандартная обложка.",
   "cover-failed": "Обложку нарисовать не удалось. Проверьте баланс и ключ OpenRouter, причина записана в журнале Vercel.",
@@ -134,7 +148,10 @@ export default async function AdminPage({ params, searchParams }: Props) {
     <div className="space-y-8 pb-10">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-3xl font-black text-white">Редакция</h1>
-        <div className="flex gap-3">
+        <div className="flex items-center gap-3">
+          <Link href="/news/admin/banners" className={btn}>
+            Баннеры
+          </Link>
           <form action={collectNow}>
             <button className={btnPrimary}>Собрать сейчас</button>
           </form>

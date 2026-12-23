@@ -3,6 +3,7 @@ import { z } from "zod";
 import { toPublic } from "@/lib/news/comments";
 import { newsConfig } from "@/lib/news/config";
 import { aiCheckComment, checkComment, hashIp } from "@/lib/news/moderation";
+import { sameOrigin } from "@/lib/news/request";
 import { getStore } from "@/lib/news/store";
 
 export const dynamic = "force-dynamic";
@@ -22,16 +23,6 @@ const Body = z.object({
 
 function clientIp(req: NextRequest): string {
   return req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || "unknown";
-}
-
-function sameOrigin(req: NextRequest): boolean {
-  const origin = req.headers.get("origin");
-  if (!origin) return true;
-  try {
-    return new URL(origin).host === (req.headers.get("x-forwarded-host") ?? req.headers.get("host"));
-  } catch {
-    return false;
-  }
 }
 
 export async function GET(req: NextRequest) {

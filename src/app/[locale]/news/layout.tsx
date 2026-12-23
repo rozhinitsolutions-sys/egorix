@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import BannerPlace from "@/components/news/BannerPlace";
 import NewsFooter from "@/components/news/NewsFooter";
 import NewsHeader from "@/components/news/NewsHeader";
 import { newsConfig } from "@/lib/news/config";
@@ -22,6 +23,9 @@ export default async function NewsLayout({ children, params }: { children: React
   return (
     <div className="min-h-screen bg-[#050505]">
       <NewsHeader locale={locale} />
+      <div className="mx-auto max-w-7xl px-4 pt-6 empty:hidden">
+        <BannerPlace slot="top" locale={locale} />
+      </div>
       <div className="mx-auto max-w-7xl px-4 pt-8">{children}</div>
       <NewsFooter locale={locale} />
     </div>

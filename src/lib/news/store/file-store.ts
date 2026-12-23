@@ -1,17 +1,18 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
-import type { Article, Comment, CommentStatus, IngestRun, NewArticle, NewComment } from "../types";
+import type { Article, Banner, Comment, CommentStatus, IngestRun, NewArticle, NewBanner, NewComment } from "../types";
 import type { ListArticlesOptions, NewsStore, SeenItem } from "./types";
 
 type Data = {
   articles: Article[];
   comments: Comment[];
+  banners: Banner[];
   seen: Record<string, { title: string; sourceId: string; at: string }>;
   runs: IngestRun[];
 };
 
-const EMPTY: Data = { articles: [], comments: [], seen: {}, runs: [] };
+const EMPTY: Data = { articles: [], comments: [], banners: [], seen: {}, runs: [] };
 const MAX_SEEN = 20_000;
 const MAX_RUNS = 50;
 
@@ -191,6 +192,36 @@ export class FileStore implements NewsStore {
       .map(([articleId, count]) => ({ articleId, count }))
       .sort((a, b) => b.count - a.count)
       .slice(0, limit);
+  }
+
+  async listBanners(): Promise<Banner[]> {
+    return (await this.read()).banners.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  }
+
+  addBanner(banner: NewBanner): Promise<Banner> {
+    return this.mutate((data) => {
+      const full: Banner = { ...banner, id: randomUUID(), views: 0, clicks: 0, createdAt: new Date().toISOString() };
+      data.banners.push(full);
+      return full;
+    });
+  }
+
+  setBannerActive(id: string, active: boolean): Promise<void> {
+    return this.mutate((data) => {
+      for (const b of data.banners) if (b.id === id) b.active = active;
+    });
+  }
+
+  deleteBanner(id: string): Promise<void> {
+    return this.mutate((data) => {
+      data.banners = data.banners.filter((b) => b.id !== id);
+    });
+  }
+
+  countBanner(id: string, event: "view" | "click"): Promise<void> {
+    return this.mutate((data) => {
+      for (const b of data.banners) if (b.id === id) b[event === "view" ? "views" : "clicks"]++;
+    });
   }
 
   /** For local development only: the picture is kept inside the article. */

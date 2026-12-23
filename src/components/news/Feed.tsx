@@ -3,10 +3,15 @@ import { Link } from "@/i18n/routing";
 import { contentLocaleFor } from "@/lib/news/config";
 import { getStore } from "@/lib/news/store";
 import type { Article, CategoryId } from "@/lib/news/types";
+import { Fragment, Suspense } from "react";
 import ArticleCard from "./ArticleCard";
+import BannerPlace from "./BannerPlace";
 import Sidebar from "./Sidebar";
+import VideoStrip from "./VideoStrip";
 
 const PAGE_SIZE = 18;
+/** The advertising place in the list comes after this many cards. */
+const CARDS_BEFORE_BANNER = 6;
 
 /** Picks the top story: the most important of the freshest articles. */
 function pickHero(articles: Article[]): Article | undefined {
@@ -49,12 +54,25 @@ export default async function Feed({ locale, category, page }: { locale: string;
           </section>
         )}
 
+        {page === 1 && !category && (
+          <Suspense fallback={null}>
+            <VideoStrip locale={locale} />
+          </Suspense>
+        )}
+
         {rest.length > 0 && (
           <section>
             <h2 className="mb-5 text-xs font-semibold uppercase tracking-[0.18em] text-neutral-400">{t("latest")}</h2>
             <div className="grid gap-6 sm:grid-cols-2">
-              {rest.map((a) => (
-                <ArticleCard key={a.id} article={a} locale={locale} comments={counts[a.id]} />
+              {rest.map((a, i) => (
+                <Fragment key={a.id}>
+                  <ArticleCard article={a} locale={locale} comments={counts[a.id]} />
+                  {i === Math.min(CARDS_BEFORE_BANNER, rest.length) - 1 && (
+                    <div className="empty:hidden sm:col-span-2">
+                      <BannerPlace slot="feed" locale={locale} />
+                    </div>
+                  )}
+                </Fragment>
               ))}
             </div>
           </section>

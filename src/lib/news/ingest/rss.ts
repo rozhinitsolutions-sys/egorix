@@ -67,6 +67,7 @@ export function parseFeed(xml: string, source: FeedSource): RawItem[] {
     defaultCategory: source.defaultCategory,
     weight: source.weight ?? 1,
     outlet: source.outlet ?? source.id,
+    owner: source.owner ?? source.outlet ?? source.id,
     official: source.official ?? false,
     foreignLink: false,
   };
@@ -109,6 +110,15 @@ export function parseFeed(xml: string, source: FeedSource): RawItem[] {
 }
 
 export async function fetchFeed(source: FeedSource): Promise<RawItem[]> {
-  const xml = await fetchText(source.url, 15_000);
-  return parseFeed(xml, source);
+  let failure: unknown;
+  for (const url of [source.url, ...(source.alternates ?? [])]) {
+    try {
+      const items = parseFeed(await fetchText(url, 15_000), source);
+      if (items.length > 0) return items;
+      failure ??= new Error("no items in the feed");
+    } catch (err) {
+      failure ??= err;
+    }
+  }
+  throw failure;
 }

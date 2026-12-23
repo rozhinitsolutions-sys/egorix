@@ -1,10 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { newsConfig } from "../config";
 import { mapLimit } from "../http";
-import { coverForRelease } from "../covers";
-import { announce } from "../publish";
+import { announce, illustrate } from "../publish";
 import { releaseDue, scheduleStories } from "../schedule";
-import { loadSources } from "../sources";
+import { loadSources, ownerByName } from "../sources";
 import { getStore } from "../store";
 import { shortId, slugify, truncate } from "../text";
 import type { Article, ArticleSource, IngestRun, RawItem, Verification } from "../types";
@@ -74,6 +73,7 @@ function withHeldSources(story: Story, held: Article): Story {
       publishedAt: held.publishedAt,
       defaultCategory: held.category,
       outlet: s.name,
+      owner: ownerByName(s.name),
       weight: held.verification?.holds.includes("low_trust") ? 1 : 2,
       official: false,
       foreignLink: false,
@@ -173,7 +173,7 @@ export async function runIngest(options: { maxArticles?: number; log?: Log } = {
   try {
     const sources = await loadSources();
     log(`Reading ${sources.length} feeds (store: ${store.kind}, mode: ${run.mode})`);
-    const perSource = await mapLimit(sources, 6, async (source) => {
+    const perSource = await mapLimit(sources, 10, async (source) => {
       try {
         const items = await fetchFeed(source);
         run.sources.push({ sourceId: source.id, name: source.name, ok: true, items: items.length });
@@ -266,7 +266,7 @@ export async function runIngest(options: { maxArticles?: number; log?: Log } = {
         if (articles.length) for (const old of replaces) await store.deleteArticle(old.id);
         if (articles[0]?.status === "queued") queued.push(articles);
         for (const article of articles) {
-          if (article.status === "published") await coverForRelease(article);
+          if (article.status === "published") await illustrate(article);
           await announce(article).catch((err) => run.errors.push(`telegram: ${err instanceof Error ? err.message : String(err)}`));
         }
       } catch (err) {

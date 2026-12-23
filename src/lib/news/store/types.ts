@@ -1,5 +1,6 @@
 import type {
   Article,
+  Banner,
   ArticleSource,
   ArticleStatus,
   CategoryId,
@@ -7,6 +8,7 @@ import type {
   CommentStatus,
   IngestRun,
   NewArticle,
+  NewBanner,
   NewComment,
 } from "../types";
 
@@ -37,7 +39,13 @@ export interface NewsStore {
   /** Articles of any status created after `sinceIso`, for duplicate detection. */
   recentArticles(sinceIso: string): Promise<Article[]>;
   insertArticle(article: NewArticle): Promise<Article>;
-  updateArticle(id: string, patch: Partial<Pick<Article, "status" | "verification" | "publishedAt" | "sources" | "title" | "lead" | "body" | "imageUrl" | "imageCredit">>): Promise<void>;
+  updateArticle(id: string, patch: Partial<Pick<Article, "status" | "verification" | "publishedAt" | "sources" | "title" | "lead" | "body" | "imageUrl" | "imageCredit" | "video">>): Promise<void>;
+  listBanners(): Promise<Banner[]>;
+  addBanner(banner: NewBanner): Promise<Banner>;
+  setBannerActive(id: string, active: boolean): Promise<void>;
+  deleteBanner(id: string): Promise<void>;
+  countBanner(id: string, event: "view" | "click"): Promise<void>;
+
   /** Stores a JPEG and returns the address readers load it from. */
   saveImage(name: string, jpeg: Buffer): Promise<string>;
   deleteArticle(id: string): Promise<void>;

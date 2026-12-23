@@ -84,3 +84,32 @@ alter table news_runs enable row level security;
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('covers', 'covers', true, 2097152, array['image/jpeg'])
 on conflict (id) do nothing;
+
+-- Official YouTube video shown with an article: { id, title, channel }.
+alter table news_articles add column if not exists video jsonb;
+
+-- Advertising banners, managed on the admin page.
+create table if not exists news_banners (
+  id          uuid primary key default gen_random_uuid(),
+  slot        text not null check (slot in ('top', 'feed', 'article', 'sidebar')),
+  advertiser  text not null,
+  link        text not null check (link like 'https://%'),
+  image_url   text not null,
+  active      boolean not null default true,
+  starts_on   date,
+  ends_on     date,
+  views       bigint not null default 0,
+  clicks      bigint not null default 0,
+  created_at  timestamptz not null default now()
+);
+alter table news_banners enable row level security;
+
+-- Adds one view or click without losing any when several arrive at once.
+create or replace function count_news_banner(banner_id uuid, event text) returns void
+language sql security invoker set search_path = '' as $$
+  update public.news_banners
+  set views = views + (event = 'view')::int, clicks = clicks + (event = 'click')::int
+  where id = banner_id;
+$$;
+revoke execute on function count_news_banner(uuid, text) from public, anon, authenticated;
+grant execute on function count_news_banner(uuid, text) to service_role;

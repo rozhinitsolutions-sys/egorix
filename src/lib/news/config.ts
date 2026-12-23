@@ -117,6 +117,16 @@ export const newsConfig = {
     maxPerDay: int("NEWS_COVERS_PER_DAY", 40),
   },
 
+  videos: {
+    /** Videos of official YouTube channels on the front page, the video page and in matching articles. */
+    enabled: bool("NEWS_VIDEOS", true),
+  },
+
+  ads: {
+    /** Contact for advertisers. The page with banner formats appears once it is set. */
+    contact: env("NEWS_AD_CONTACT"),
+  },
+
   storage: {
     supabaseUrl: env("SUPABASE_URL") ?? env("NEXT_PUBLIC_SUPABASE_URL"),
     supabaseServiceKey: env("SUPABASE_SERVICE_ROLE_KEY"),

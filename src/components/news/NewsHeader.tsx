@@ -36,6 +36,7 @@ export default async function NewsHeader({ locale }: { locale: string }) {
   const nav = [
     { href: "/news", label: t("home") },
     ...CATEGORY_IDS.map((id) => ({ href: `/news/category/${id}`, label: t(`categories.${id}`) })),
+    ...(newsConfig.videos.enabled ? [{ href: "/news/video", label: t("video.title") }] : []),
   ];
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-[#050505]/85 backdrop-blur-xl">

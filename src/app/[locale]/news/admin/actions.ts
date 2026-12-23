@@ -8,6 +8,7 @@ import { runIngest } from "@/lib/news/ingest/pipeline";
 import { makeCover } from "@/lib/news/covers";
 import { publishArticle } from "@/lib/news/publish";
 import { getStore } from "@/lib/news/store";
+import { videoIdFrom } from "@/lib/news/videos";
 import type { ArticleStatus, CommentStatus } from "@/lib/news/types";
 
 async function requireAdmin() {
@@ -66,6 +67,26 @@ export async function drawCover(id: string, locale: string) {
   }
   refresh();
   redirect(`/${locale}/news/admin?notice=${notice}`);
+}
+
+/** Attaches a YouTube video by its link; an empty link removes it. */
+export async function setArticleVideo(id: string, locale: string, formData: FormData) {
+  await requireAdmin();
+  const link = String(formData.get("link") ?? "").trim();
+  const videoId = videoIdFrom(link);
+  if (link && !videoId) redirect(`/${locale}/news/admin?notice=video-invalid`);
+  let video = null;
+  if (videoId) {
+    const watch = encodeURIComponent(`https://www.youtube.com/watch?v=${videoId}`);
+    const info = await fetch(`https://www.youtube.com/oembed?format=json&url=${watch}`, { signal: AbortSignal.timeout(8000) })
+      .then((r) => (r.ok ? (r.json() as Promise<{ title?: string; author_name?: string }>) : null))
+      .catch(() => null);
+    const article = await getStore().getArticleById(id);
+    video = { id: videoId, title: info?.title ?? article?.title ?? "", channel: info?.author_name ?? "" };
+  }
+  await getStore().updateArticle(id, { video });
+  refresh();
+  redirect(`/${locale}/news/admin?notice=video-saved`);
 }
 
 export async function deleteArticle(id: string) {

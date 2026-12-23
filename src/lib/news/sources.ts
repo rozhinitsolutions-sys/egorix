@@ -2,55 +2,94 @@ import { readFile } from "node:fs/promises";
 import { newsConfig } from "./config";
 import type { FeedSource } from "./types";
 
+/** State media of Kazakhstan answer to one owner, so they cannot confirm each other. */
+const KZ_STATE = "kz-state";
+
 /**
- * Default RSS sources. Check each feed before launch (open it in a browser or an
- * RSS reader) and check the site's terms: some publishers forbid automated use.
- * Failing feeds do not break the run: the admin page shows each source's status.
+ * Default RSS sources. How they were chosen: docs/NEWS_PLAN.md, section 3.
+ *
+ * weight 3: international newsrooms with public correction rules, leading
+ * science and technology editors, agencies and official primary sources;
+ * weight 2: solid professional outlets; weight 1: useful, but never enough alone.
+ *
+ * Some addresses are not confirmed: `alternates` are tried in turn, and the
+ * admin page shows which feeds do not answer. A failing feed does not break the
+ * run. Check each site's terms too: some publishers forbid automated use.
  *
  * To use your own list without editing code, point NEWS_SOURCES_FILE at a JSON
  * file with the same shape (an array of FeedSource).
  */
 export const DEFAULT_SOURCES: FeedSource[] = [
-  // Kazakhstan
-  { id: "tengrinews", name: "Tengrinews", url: "https://tengrinews.kz/news.rss", defaultCategory: "kazakhstan", weight: 3 },
+  // Kazakhstan, in Russian
+  { id: "tengrinews", name: "Tengrinews", url: "https://tengrinews.kz/news.rss", defaultCategory: "kazakhstan", weight: 2 },
   { id: "kaztag", name: "КазТАГ", url: "https://kaztag.kz/upload/export/yandex-news.xml", defaultCategory: "kazakhstan", weight: 3 },
-  { id: "akorda", name: "Akorda.kz", url: "https://www.akorda.kz/ru/rss", defaultCategory: "politics", weight: 3, official: true },
+  { id: "vlast", name: "Власть", url: "https://vlast.kz/rss/", alternates: ["https://vlast.kz/rss", "https://vlast.kz/feed/"], defaultCategory: "politics", weight: 3 },
+  { id: "azattyq-ru", name: "Радио Азаттык", url: "https://rus.azattyq.org/api/", defaultCategory: "kazakhstan", weight: 2, outlet: "azattyq" },
   { id: "kursiv", name: "Kursiv", url: "https://kz.kursiv.media/feed/", defaultCategory: "economy", weight: 2 },
+  { id: "informburo", name: "Informburo.kz", url: "https://informburo.kz/rss", alternates: ["https://informburo.kz/rss.xml"], defaultCategory: "kazakhstan", weight: 2 },
+  { id: "orda", name: "Orda.kz", url: "https://orda.kz/feed/", alternates: ["https://orda.kz/rss/"], defaultCategory: "kazakhstan", weight: 2 },
+  { id: "zakon", name: "Zakon.kz", url: "https://www.zakon.kz/rss/", alternates: ["https://www.zakon.kz/rss.xml"], defaultCategory: "kazakhstan", weight: 2 },
+  { id: "exclusive", name: "Exclusive.kz", url: "https://exclusive.kz/feed/", defaultCategory: "economy", weight: 2 },
+  { id: "factcheck", name: "Factcheck.kz", url: "https://factcheck.kz/feed/", defaultCategory: "society", weight: 3 },
+  { id: "inform", name: "Казинформ", url: "https://www.inform.kz/rss/rus.xml", alternates: ["https://www.inform.kz/rss"], defaultCategory: "kazakhstan", weight: 2, owner: KZ_STATE, outlet: "inform" },
+  { id: "akorda", name: "Akorda.kz", url: "https://www.akorda.kz/ru/rss", defaultCategory: "politics", weight: 3, official: true, owner: KZ_STATE },
   { id: "lada", name: "Lada.kz", url: "https://www.lada.kz/rss.xml", defaultCategory: "kazakhstan", weight: 1 },
-  // More Kazakh outlets, so that stories can be checked against each other.
-  // Addresses not confirmed yet: the admin page shows which ones answer.
-  { id: "inform", name: "Казинформ", url: "https://www.inform.kz/rss/rus.xml", defaultCategory: "kazakhstan", weight: 3 },
-  { id: "zakon", name: "Zakon.kz", url: "https://www.zakon.kz/rss/", defaultCategory: "kazakhstan", weight: 2 },
-  { id: "informburo", name: "Informburo.kz", url: "https://informburo.kz/rss", defaultCategory: "kazakhstan", weight: 2 },
-  { id: "vlast", name: "Власть", url: "https://vlast.kz/rss/", defaultCategory: "politics", weight: 2 },
-  { id: "orda", name: "Orda.kz", url: "https://orda.kz/feed/", defaultCategory: "kazakhstan", weight: 2 },
+  // Kazakhstan, in Kazakh (only with AI, which translates)
+  { id: "azattyq-kk", name: "Азаттық", url: "https://www.azattyq.org/api/", defaultCategory: "kazakhstan", weight: 2, language: "kk", outlet: "azattyq" },
+  { id: "egemen", name: "Egemen Qazaqstan", url: "https://egemen.kz/rss", alternates: ["https://egemen.kz/feed", "https://egemen.kz/rss.xml"], defaultCategory: "kazakhstan", weight: 2, language: "kk", owner: KZ_STATE },
+  { id: "inform-kk", name: "Казинформ", url: "https://www.inform.kz/rss/kaz.xml", alternates: ["https://kaz.inform.kz/rss"], defaultCategory: "kazakhstan", weight: 2, language: "kk", owner: KZ_STATE, outlet: "inform" },
+  { id: "tengrinews-kk", name: "Tengrinews", url: "https://kaz.tengrinews.kz/news.rss", defaultCategory: "kazakhstan", weight: 2, language: "kk", outlet: "tengrinews" },
+  { id: "massaget", name: "Massaget.kz", url: "https://massaget.kz/rss/", alternates: ["https://massaget.kz/rss.xml"], defaultCategory: "society", weight: 1, language: "kk" },
+  // Kazakhstan and Central Asia, in English
+  { id: "timesca", name: "The Times of Central Asia", url: "https://timesca.com/feed/", defaultCategory: "kazakhstan", weight: 2, language: "en" },
+  { id: "astanatimes", name: "The Astana Times", url: "https://astanatimes.com/feed/", defaultCategory: "kazakhstan", weight: 1, language: "en", owner: KZ_STATE },
   // World, in Russian
-  { id: "bbc-russian", name: "BBC News Русская служба", url: "https://feeds.bbci.co.uk/russian/rss.xml", defaultCategory: "world", weight: 3, domains: ["bbc.com", "bbc.co.uk"] },
-  { id: "interfax", name: "Интерфакс", url: "https://www.interfax.ru/rss.asp", defaultCategory: "world", weight: 3, domains: ["sport-interfax.ru", "interfax-russia.ru"] },
-  { id: "dw-russian", name: "DW", url: "https://rss.dw.com/xml/rss-ru-all", defaultCategory: "world", weight: 3 },
+  { id: "bbc-russian", name: "BBC News Русская служба", url: "https://feeds.bbci.co.uk/russian/rss.xml", defaultCategory: "world", weight: 3, outlet: "bbc", domains: ["bbc.com", "bbc.co.uk"] },
+  { id: "dw-russian", name: "DW", url: "https://rss.dw.com/xml/rss-ru-all", defaultCategory: "world", weight: 3, outlet: "dw" },
+  { id: "un-russian", name: "Новости ООН", url: "https://news.un.org/feed/subscribe/ru/news/all/rss.xml", defaultCategory: "world", weight: 3, official: true },
   { id: "euronews-russian", name: "Euronews", url: "https://ru.euronews.com/rss", defaultCategory: "world", weight: 2 },
-  // World, in English (only with AI, which translates)
-  { id: "bbc-world", name: "BBC News", url: "https://feeds.bbci.co.uk/news/world/rss.xml", defaultCategory: "world", weight: 3, language: "en", outlet: "bbc-russian", domains: ["bbc.com", "bbc.co.uk"] },
+  { id: "interfax", name: "Интерфакс", url: "https://www.interfax.ru/rss.asp", defaultCategory: "world", weight: 2, domains: ["sport-interfax.ru", "interfax-russia.ru"] },
+  { id: "kommersant", name: "Коммерсантъ", url: "https://www.kommersant.ru/RSS/news.xml", defaultCategory: "economy", weight: 2 },
+  // World, in English
+  { id: "bbc-world", name: "BBC News", url: "https://feeds.bbci.co.uk/news/world/rss.xml", defaultCategory: "world", weight: 3, language: "en", outlet: "bbc", domains: ["bbc.com", "bbc.co.uk"] },
+  { id: "dw-en", name: "DW", url: "https://rss.dw.com/xml/rss-en-all", defaultCategory: "world", weight: 3, language: "en", outlet: "dw" },
+  { id: "npr", name: "NPR", url: "https://feeds.npr.org/1004/rss.xml", defaultCategory: "world", weight: 3, language: "en" },
   { id: "guardian-world", name: "The Guardian", url: "https://www.theguardian.com/world/rss", defaultCategory: "world", weight: 3, language: "en", outlet: "guardian" },
+  { id: "france24", name: "France 24", url: "https://www.france24.com/en/rss", defaultCategory: "world", weight: 2, language: "en" },
   { id: "aljazeera", name: "Al Jazeera", url: "https://www.aljazeera.com/xml/rss/all.xml", defaultCategory: "world", weight: 2, language: "en" },
-  // Technology, science and space
-  { id: "theverge", name: "The Verge", url: "https://www.theverge.com/rss/index.xml", defaultCategory: "tech", weight: 3, language: "en" },
-  { id: "techcrunch", name: "TechCrunch", url: "https://techcrunch.com/feed/", defaultCategory: "tech", weight: 3, language: "en" },
+  // Technology
+  { id: "bbc-tech", name: "BBC News", url: "https://feeds.bbci.co.uk/news/technology/rss.xml", defaultCategory: "tech", weight: 3, language: "en", outlet: "bbc", domains: ["bbc.com", "bbc.co.uk"] },
   { id: "arstechnica", name: "Ars Technica", url: "https://feeds.arstechnica.com/arstechnica/index", defaultCategory: "tech", weight: 3, language: "en" },
-  { id: "wired", name: "WIRED", url: "https://www.wired.com/feed/rss", defaultCategory: "tech", weight: 3, language: "en" },
   { id: "technologyreview", name: "MIT Technology Review", url: "https://www.technologyreview.com/feed/", defaultCategory: "tech", weight: 3, language: "en" },
-  { id: "nasa", name: "NASA", url: "https://www.nasa.gov/news-release/feed/", defaultCategory: "tech", weight: 3, language: "en", official: true },
+  { id: "ieee", name: "IEEE Spectrum", url: "https://spectrum.ieee.org/feeds/feed.rss", defaultCategory: "tech", weight: 3, language: "en" },
+  // Ars Technica and WIRED share an owner (Condé Nast) but not a newsroom.
+  { id: "wired", name: "WIRED", url: "https://www.wired.com/feed/rss", defaultCategory: "tech", weight: 3, language: "en" },
+  { id: "theverge", name: "The Verge", url: "https://www.theverge.com/rss/index.xml", defaultCategory: "tech", weight: 2, language: "en" },
+  { id: "techcrunch", name: "TechCrunch", url: "https://techcrunch.com/feed/", defaultCategory: "tech", weight: 2, language: "en" },
+  { id: "404media", name: "404 Media", url: "https://www.404media.co/rss/", defaultCategory: "tech", weight: 2, language: "en" },
+  { id: "habr-news", name: "Хабр Новости", url: "https://habr.com/ru/rss/news/?fl=ru", defaultCategory: "tech", weight: 1 },
+  { id: "3dnews", name: "3DNews", url: "https://3dnews.ru/news/rss/", defaultCategory: "tech", weight: 1 },
+  // Science and space
+  { id: "nature", name: "Nature", url: "https://www.nature.com/nature.rss", defaultCategory: "tech", weight: 3, language: "en" },
+  { id: "science", name: "Science", url: "https://www.science.org/rss/news_current.xml", defaultCategory: "tech", weight: 3, language: "en" },
   { id: "guardian-science", name: "The Guardian", url: "https://www.theguardian.com/science/rss", defaultCategory: "tech", weight: 3, language: "en", outlet: "guardian" },
-  { id: "sciencedaily", name: "ScienceDaily", url: "https://www.sciencedaily.com/rss/top.xml", defaultCategory: "tech", weight: 2, language: "en" },
+  { id: "nasa", name: "NASA", url: "https://www.nasa.gov/news-release/feed/", defaultCategory: "tech", weight: 3, language: "en", official: true },
+  { id: "spacenews", name: "SpaceNews", url: "https://spacenews.com/feed/", defaultCategory: "tech", weight: 2, language: "en" },
+  { id: "nplus1", name: "N + 1", url: "https://nplus1.ru/rss", defaultCategory: "tech", weight: 2 },
+  // University press releases, not journalism.
+  { id: "sciencedaily", name: "ScienceDaily", url: "https://www.sciencedaily.com/rss/top.xml", defaultCategory: "tech", weight: 1, language: "en" },
   // Sport and culture
-  { id: "bbc-sport", name: "BBC Sport", url: "https://feeds.bbci.co.uk/sport/rss.xml", defaultCategory: "sport", weight: 3, language: "en", outlet: "bbc-russian", domains: ["bbc.com", "bbc.co.uk"] },
+  { id: "bbc-sport", name: "BBC Sport", url: "https://feeds.bbci.co.uk/sport/rss.xml", defaultCategory: "sport", weight: 3, language: "en", outlet: "bbc", domains: ["bbc.com", "bbc.co.uk"] },
   { id: "espn", name: "ESPN", url: "https://www.espn.com/espn/rss/news", defaultCategory: "sport", weight: 2, language: "en" },
   { id: "guardian-culture", name: "The Guardian", url: "https://www.theguardian.com/culture/rss", defaultCategory: "culture", weight: 3, language: "en", outlet: "guardian" },
   { id: "variety", name: "Variety", url: "https://variety.com/feed/", defaultCategory: "culture", weight: 2, language: "en" },
-  // Technology in Russian
-  { id: "habr-news", name: "Хабр Новости", url: "https://habr.com/ru/rss/news/?fl=ru", defaultCategory: "tech", weight: 2 },
-  { id: "3dnews", name: "3DNews", url: "https://3dnews.ru/news/rss/", defaultCategory: "tech", weight: 2 },
 ];
+
+/** Who stands behind an outlet known only by its name (from a stored article). */
+export function ownerByName(name: string): string {
+  const source = DEFAULT_SOURCES.find((s) => s.name === name);
+  return source?.owner ?? source?.outlet ?? source?.id ?? name;
+}
 
 export async function loadSources(): Promise<FeedSource[]> {
   const file = newsConfig.ingest.sourcesFile;

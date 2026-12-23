@@ -3,7 +3,7 @@ import { askAi } from "../ai";
 import { truncate } from "../text";
 import { CATEGORY_IDS, type Article, type CategoryId } from "../types";
 import type { Story } from "./cluster";
-import { independentVoices } from "./verify";
+import { independentVoices, ownersCount } from "./verify";
 
 /** How many of the best stories by the rules the AI editor gets to see. */
 const MAX_CANDIDATES = 80;
@@ -35,7 +35,7 @@ function junkReason(story: Story): string | null {
 /** Transparent score from trust, confirmation, public interest and freshness. */
 export function ruleScore(story: Story, now: number): number {
   const best = Math.max(...story.items.map((i) => i.weight));
-  const voices = independentVoices(story.items.map((i) => i.summary || i.title));
+  const voices = Math.min(independentVoices(story.items.map((i) => i.summary || i.title)), ownersCount(story.items));
   const ageHours = Math.max(0, now - Date.parse(story.newest)) / 3_600_000;
   let score = best * 10 + Math.min(voices - 1, 3) * 15;
   if (story.items.some((i) => i.official)) score += 10;
