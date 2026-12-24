@@ -161,7 +161,7 @@ async function askModel<T extends z.ZodType>(q: Question<T>, model: string): Pro
   }
   const choice = data.choices?.[0];
   if (choice?.finish_reason === "content_filter" || choice?.message?.refusal) return { kind: "refused" };
-  if (choice?.finish_reason === "length") throw new Error("response cut off at max_tokens");
+  if (choice?.finish_reason === "length") throw new FormatError("response cut off at max_tokens");
   // The schema is not guaranteed by every provider, so the answer is checked here.
   const content = choice?.message?.content ?? "";
   const raw = parseJson(content);

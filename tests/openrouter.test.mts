@@ -81,7 +81,7 @@ test("an empty balance is reported in plain words and not retried", async () => 
 });
 
 test("refusals and cut-off answers never pass as a result", async () => {
-  replies = [says("", "content_filter"), says("", "content_filter"), says('{"score":5,"same":null}', "length")];
+  replies = [says("", "content_filter"), says("", "content_filter"), says('{"score":5,"same":null}', "length"), says('{"score":5,"same":null}', "length")];
   assert.equal((await ask()).kind, "refused");
   await assert.rejects(ask(), /cut off/);
 });
@@ -96,4 +96,10 @@ test("the other model answers when the first refuses or is not offered", async (
   replies = [gone, gone, says('{"score":6,"same":null}')];
   assert.equal((await ask()).kind, "ok");
   assert.equal(models().at(-1), "deepseek/deepseek-v4-flash-0731");
+});
+
+test("an answer cut off by one model is asked from the other", async () => {
+  replies = [{ body: { choices: [{ finish_reason: "length", message: { content: "" } }] } }, says('{"score":5,"same":null}')];
+  assert.equal((await ask()).kind, "ok");
+  assert.equal(sent[1].body.model, "deepseek/deepseek-v4-flash-0731");
 });

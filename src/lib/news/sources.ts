@@ -21,7 +21,7 @@ const KZ_STATE = "kz-state";
  */
 export const DEFAULT_SOURCES: FeedSource[] = [
   // Kazakhstan, in Russian
-  { id: "tengrinews", name: "Tengrinews", url: "https://tengrinews.kz/news.rss", defaultCategory: "kazakhstan", weight: 2 },
+  { id: "tengrinews", name: "Tengrinews", url: "https://tengrinews.kz/news.rss", defaultCategory: "kazakhstan", weight: 2, domains: ["tengrihealth.kz"] },
   { id: "vlast", name: "Власть", url: "https://vlast.kz/rss/", alternates: ["https://vlast.kz/rss", "https://vlast.kz/feed/"], defaultCategory: "politics", weight: 3 },
   { id: "azattyq-ru", name: "Радио Азаттык", url: "https://rus.azattyq.org/api/", defaultCategory: "kazakhstan", weight: 2, outlet: "azattyq", domains: ["azattyqasia.org", "azattyq.org"] },
   { id: "kursiv", name: "Kursiv", url: "https://kz.kursiv.media/feed/", defaultCategory: "economy", weight: 2 },
