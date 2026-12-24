@@ -63,6 +63,7 @@ export async function factCheck(story: Story, texts: string[], draft: Draft): Pr
     prompt: `Check this article.\n\n<article>\n${article}\n</article>\n\n${reports}${hints.length ? `\n\nAutomatic hints, which may be false alarms:\n${hints.join("\n")}` : ""}`,
     schema: FactCheckSchema,
     model: newsConfig.ai.checkModel,
+    think: true,
   });
   return answer.kind === "refused" ? "failed" : answer.data;
 }

@@ -53,7 +53,7 @@ test("state media of Kazakhstan are one voice, and so are the languages of one n
     const s = DEFAULT_SOURCES.find((x) => x.id === id)!;
     return s.owner ?? s.outlet ?? s.id;
   };
-  assert.equal(ownersCount(items("inform", "egemen", "akorda")), 1);
+  assert.equal(ownersCount(items("inform", "egemen", "astanatimes")), 1);
   assert.equal(ownersCount(items("azattyq-ru", "azattyq-kk")), 1);
   assert.equal(ownersCount(items("inform", "vlast")), 2);
   assert.equal(ownerByName("Казинформ"), ownerByName("Egemen Qazaqstan"));

@@ -66,16 +66,17 @@ flowchart LR
 
 | Вес | Русский | Казахский | Английский | Технологии и наука |
 |---|---|---|---|---|
-| **3, опора** | BBC, DW, Новости ООН, КазТАГ, Власть, Factcheck.kz, Akorda (первоисточник) | — | BBC, DW, NPR, The Guardian | Nature, Science, IEEE Spectrum, MIT Technology Review, Ars Technica, WIRED, NASA |
-| **2, надёжные** | Tengrinews, Азаттык, Kursiv, Informburo, Orda, Zakon.kz, Exclusive, Казинформ, Euronews, Интерфакс, Коммерсантъ, N + 1 | Азаттық, Egemen Qazaqstan, Казинформ, Tengrinews | France 24, Al Jazeera, The Times of Central Asia, ESPN, Variety | The Verge, TechCrunch, 404 Media, SpaceNews |
-| **1, только с подтверждением** | Lada.kz, Хабр, 3DNews | Massaget.kz | The Astana Times | ScienceDaily (пресс-релизы университетов) |
+| **3, опора** | BBC, DW, Новости ООН, Власть, Factcheck.kz | — | BBC, DW, NPR, The Guardian | Nature, Science, IEEE Spectrum, MIT Technology Review, Ars Technica, WIRED, NASA |
+| **2, надёжные** | Tengrinews, Азаттык, Kursiv, Orda, Zakon.kz, Казинформ, Euronews, Интерфакс, Коммерсантъ, N + 1 | Азаттық, Egemen Qazaqstan, Казинформ, Tengrinews | France 24, Al Jazeera, The Times of Central Asia, ESPN, Variety | The Verge, TechCrunch, 404 Media, SpaceNews |
+| **1, только с подтверждением** | Lada.kz, Хабр, 3DNews | — | The Astana Times | ScienceDaily (пресс-релизы университетов) |
 
 Как это работает:
 
-- **Один владелец — один голос.** Казинформ, Egemen Qazaqstan, The Astana Times и Akorda принадлежат государству, вместе они считаются одним источником. Разные языковые версии одной редакции — тоже.
+- **Один владелец — один голос.** Казинформ, Egemen Qazaqstan и The Astana Times принадлежат государству, вместе они считаются одним источником. Разные языковые версии одной редакции — тоже.
 - **Российские издания** (Интерфакс, Коммерсантъ) работают под военной цензурой, поэтому вес 2, а новости о войне нужно подтверждать другими.
 - **Азаттык** финансируется США, Al Jazeera — Катаром, France 24 и DW — государствами Франции и Германии. Это не делает их ложью, но на темах о своих странах нужен второй голос.
 - **Reuters и AP** стоят в оценках выше всех, но открытых лент RSS у них нет: нужна платная лицензия. Их сообщения доходят через BBC, DW и NPR.
+- **КазТАГ и Informburo** отвечают роботам отказом (HTTP 403), поэтому не подключены: нужно договариваться с редакциями. У Exclusive.kz, Akorda и Massaget рабочей ленты нет.
 - **NYT, FT, WSJ** не подключены: платный доступ и запрет на автоматическое использование.
 
 Правила:

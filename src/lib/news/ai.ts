@@ -12,6 +12,14 @@ export type Question<T extends z.ZodType> = {
   maxTokens?: number;
   /** Simple classification that needs little thought. */
   light?: boolean;
+  /**
+   * Lets the model reason before it answers. Off by default: models that think
+   * by default spend minutes on it, and a collection run has five.
+   */
+  think?: boolean;
+  timeoutMs?: number;
+  /** Rescues what is usable from an answer that misses the schema. */
+  salvage?: (raw: unknown) => z.infer<T> | undefined;
 };
 
 /** "refused": the model declined the material. Everything else that goes wrong is thrown. */
@@ -38,13 +46,16 @@ class ApiError extends Error {
   }
 }
 
+/** The answer came but is not in the required shape. */
+class FormatError extends Error {}
+
 const HINTS: Record<number, string> = {
   401: "OpenRouter не принял ключ OPENROUTER_API_KEY",
   402: "на балансе OpenRouter не хватает средств",
   429: "превышен лимит запросов OpenRouter",
 };
 
-const TIMEOUT_MS = 120_000;
+const TIMEOUT_MS = 75_000;
 const ATTEMPTS = 3;
 
 /** JSON Schema without the keywords that strict modes of some providers reject. */
@@ -63,7 +74,7 @@ function strictSchema(schema: z.ZodType): Record<string, unknown> {
   return strip(z.toJSONSchema(schema)) as Record<string, unknown>;
 }
 
-async function postChat(body: object): Promise<ChatResponse> {
+async function postChat(body: object, timeoutMs = TIMEOUT_MS): Promise<ChatResponse> {
   for (let attempt = 1; ; attempt++) {
     let failure: ApiError;
     try {
@@ -71,7 +82,7 @@ async function postChat(body: object): Promise<ChatResponse> {
         method: "POST",
         headers: { authorization: `Bearer ${newsConfig.ai.openRouterKey}`, "content-type": "application/json" },
         body: JSON.stringify(body),
-        signal: AbortSignal.timeout(TIMEOUT_MS),
+        signal: AbortSignal.timeout(timeoutMs),
       });
       const data = (await res.json().catch(() => ({}))) as ChatResponse;
       // A provider's failure can also arrive inside a 200 answer.
@@ -80,17 +91,20 @@ async function postChat(body: object): Promise<ChatResponse> {
       const detail = data.error?.message ?? "";
       failure = new ApiError(status, HINTS[status] ? `${HINTS[status]} (${detail || status})` : `OpenRouter ${status}: ${detail}`);
     } catch (err) {
+      // Waiting the same time again would cost the whole run; the other model may be faster.
+      if (err instanceof Error && err.name === "TimeoutError") throw new ApiError(408, `OpenRouter: no answer in ${Math.round(timeoutMs / 1000)} s`);
       failure = new ApiError(0, `OpenRouter: ${err instanceof Error ? err.message : String(err)}`);
     }
-    const temporary = failure.status === 0 || failure.status === 408 || failure.status === 429 || failure.status >= 500;
+    const temporary = failure.status === 0 || failure.status === 429 || failure.status >= 500;
     if (!temporary || attempt === ATTEMPTS) throw failure;
     await new Promise((resolve) => setTimeout(resolve, 1000 * 2 ** (attempt - 1)));
   }
 }
 
-function parseJson(text: string): unknown {
-  const start = text.indexOf("{");
-  const end = text.lastIndexOf("}");
+function parseJson(answer: string): unknown {
+  const text = answer.replace(/<think>[\s\S]*?<\/think>/g, "");
+  const start = text.search(/[{[]/);
+  const end = Math.max(text.lastIndexOf("}"), text.lastIndexOf("]"));
   if (start < 0 || end < start) return undefined;
   try {
     return JSON.parse(text.slice(start, end + 1));
@@ -101,17 +115,18 @@ function parseJson(text: string): unknown {
 
 /**
  * Asks the chosen model. When it refuses the material (some models avoid
- * political topics) or is not offered any more, the other configured model answers.
+ * political topics), is slow, is not offered any more or answers in the wrong
+ * shape, the other configured model answers.
  */
 async function askOpenRouter<T extends z.ZodType>(q: Question<T>): Promise<Answer<z.infer<T>>> {
   const first = q.model ?? newsConfig.ai.model;
-  const second = [newsConfig.ai.model, newsConfig.ai.checkModel].find((m) => m !== first);
+  const second = [newsConfig.ai.model, newsConfig.ai.checkModel].find((m) => m !== first) ?? first;
   try {
     const answer = await askModel(q, first);
-    if (answer.kind === "ok" || !second) return answer;
+    if (answer.kind === "ok" || second === first) return answer;
   } catch (err) {
-    const unavailable = err instanceof ApiError && [400, 403, 404].includes(err.status);
-    if (!unavailable || !second) throw err;
+    const unavailable = err instanceof ApiError && [400, 403, 404, 408].includes(err.status) && second !== first;
+    if (!unavailable && !(err instanceof FormatError)) throw err;
     console.error(`${first}: ${err.message}; asking ${second}`);
   }
   return askModel(q, second);
@@ -126,9 +141,9 @@ async function askModel<T extends z.ZodType>(q: Question<T>, model: string): Pro
       { role: "system", content: enforced ? q.system : `${q.system}\n\nAnswer with one JSON object and nothing else. It must match this JSON Schema:\n${JSON.stringify(schema)}` },
       { role: "user", content: q.prompt },
     ],
-    ...(newsConfig.ai.effortSet && !q.light ? { reasoning: { effort: newsConfig.ai.effort } } : {}),
     ...(enforced
       ? {
+          reasoning: { effort: newsConfig.ai.effortSet && !q.light ? newsConfig.ai.effort : q.think ? "low" : "none" },
           response_format: { type: "json_schema", json_schema: { name: "answer", strict: true, schema } },
           // Without this a request may go to a provider that ignores the schema.
           provider: { require_parameters: true },
@@ -136,26 +151,28 @@ async function askModel<T extends z.ZodType>(q: Question<T>, model: string): Pro
       : {}),
   });
 
-  let enforced = true;
-  // The schema is not guaranteed by every provider, so each answer is checked here.
-  for (let attempt = 1; ; attempt++) {
-    let data: ChatResponse;
-    try {
-      data = await postChat(request(enforced));
-    } catch (err) {
-      // The model has no provider with structured output: describe the shape in words.
-      if (enforced && err instanceof ApiError && (err.status === 400 || err.status === 404)) {
-        enforced = false;
-        data = await postChat(request(false));
-      } else throw err;
-    }
-    const choice = data.choices?.[0];
-    if (choice?.finish_reason === "content_filter" || choice?.message?.refusal) return { kind: "refused" };
-    if (choice?.finish_reason === "length") throw new Error("response cut off at max_tokens");
-    const parsed = q.schema.safeParse(parseJson(choice?.message?.content ?? ""));
-    if (parsed.success) return { kind: "ok", data: parsed.data };
-    if (attempt === 2) throw new Error("the model did not answer in the required format");
+  let data: ChatResponse;
+  try {
+    data = await postChat(request(true), q.timeoutMs);
+  } catch (err) {
+    // No provider of the model takes these parameters: describe the shape in words.
+    if (!(err instanceof ApiError) || (err.status !== 400 && err.status !== 404)) throw err;
+    data = await postChat(request(false), q.timeoutMs);
   }
+  const choice = data.choices?.[0];
+  if (choice?.finish_reason === "content_filter" || choice?.message?.refusal) return { kind: "refused" };
+  if (choice?.finish_reason === "length") throw new Error("response cut off at max_tokens");
+  // The schema is not guaranteed by every provider, so the answer is checked here.
+  const content = choice?.message?.content ?? "";
+  const raw = parseJson(content);
+  const parsed = q.schema.safeParse(raw);
+  if (parsed.success) return { kind: "ok", data: parsed.data };
+  const rescued = raw === undefined ? undefined : q.salvage?.(raw);
+  if (rescued !== undefined) return { kind: "ok", data: rescued };
+  const issue = parsed.error.issues[0];
+  throw new FormatError(
+    `${model} did not answer in the required format (${raw === undefined ? "no JSON" : `${issue.path.join(".")}: ${issue.message}`}): ${content.slice(0, 160).replace(/\s+/g, " ") || "empty answer"}`,
+  );
 }
 
 // --- Claude API directly ----------------------------------------------------

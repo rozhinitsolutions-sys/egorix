@@ -146,12 +146,26 @@ async function createArticles(story: Story, run: IngestRun, log: Log): Promise<A
  * to NEWS_MAX_ARTICLES_PER_RUN new articles. Stories left over stay unseen and
  * are picked up by the next run while they are still fresh.
  */
+/** Gives up waiting at the deadline, so that the run can still save its log and the finished stories. */
+async function before<T>(deadline: number, work: Promise<T>): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error("not finished in time, left for the next run")), Math.max(0, deadline - Date.now()));
+  });
+  try {
+    return await Promise.race([work, late]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export async function runIngest(options: { maxArticles?: number; log?: Log } = {}): Promise<IngestRun> {
   if (running) throw new Error("a collection run is already in progress");
   running = true;
   const log: Log = options.log ?? (() => {});
   const store = getStore();
   const maxArticles = options.maxArticles ?? newsConfig.ingest.maxArticlesPerRun;
+  const hardStop = Date.now() + newsConfig.ingest.runLimitSeconds * 1000;
   const run: IngestRun = {
     id: randomUUID(),
     startedAt: new Date().toISOString(),
@@ -260,7 +274,7 @@ export async function runIngest(options: { maxArticles?: number; log?: Log } = {
       // Checked stories take longer; the rest stay unseen for the next run.
       if (Date.now() > stopStarting) return;
       try {
-        const articles = await createArticles(story, run, log);
+        const articles = await before(hardStop, createArticles(story, run, log));
         await store.markSeen(story.items.map((i) => ({ url: i.url, title: i.title, sourceId: i.sourceId })));
         run.created += articles.length;
         if (articles.length) for (const old of replaces) await store.deleteArticle(old.id);

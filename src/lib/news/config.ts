@@ -68,7 +68,9 @@ export const newsConfig = {
     fetchFullText: bool("NEWS_FETCH_FULL_TEXT", true),
     /** No new story is started after this many seconds: the host stops the run at 300. */
     runBudgetSeconds: int("NEWS_RUN_BUDGET_SECONDS", 150),
-    concurrency: int("NEWS_CONCURRENCY", 3),
+    /** A story not finished by then waits for the next run. Vercel stops a run after 300 seconds, and a cover may still be drawn. */
+    runLimitSeconds: int("NEWS_RUN_LIMIT_SECONDS", 225),
+    concurrency: int("NEWS_CONCURRENCY", 6),
     userAgent:
       env("NEWS_USER_AGENT") ??
       `Mozilla/5.0 (compatible; NewsAggregatorBot/1.0; +${(env("NEXT_PUBLIC_SITE_URL") ?? "http://localhost:3000").replace(/\/$/, "")})`,

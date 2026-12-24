@@ -22,24 +22,19 @@ const KZ_STATE = "kz-state";
 export const DEFAULT_SOURCES: FeedSource[] = [
   // Kazakhstan, in Russian
   { id: "tengrinews", name: "Tengrinews", url: "https://tengrinews.kz/news.rss", defaultCategory: "kazakhstan", weight: 2 },
-  { id: "kaztag", name: "КазТАГ", url: "https://kaztag.kz/upload/export/yandex-news.xml", defaultCategory: "kazakhstan", weight: 3 },
   { id: "vlast", name: "Власть", url: "https://vlast.kz/rss/", alternates: ["https://vlast.kz/rss", "https://vlast.kz/feed/"], defaultCategory: "politics", weight: 3 },
   { id: "azattyq-ru", name: "Радио Азаттык", url: "https://rus.azattyq.org/api/", defaultCategory: "kazakhstan", weight: 2, outlet: "azattyq" },
   { id: "kursiv", name: "Kursiv", url: "https://kz.kursiv.media/feed/", defaultCategory: "economy", weight: 2 },
-  { id: "informburo", name: "Informburo.kz", url: "https://informburo.kz/rss", alternates: ["https://informburo.kz/rss.xml"], defaultCategory: "kazakhstan", weight: 2 },
   { id: "orda", name: "Orda.kz", url: "https://orda.kz/feed/", alternates: ["https://orda.kz/rss/"], defaultCategory: "kazakhstan", weight: 2 },
-  { id: "zakon", name: "Zakon.kz", url: "https://www.zakon.kz/rss/", alternates: ["https://www.zakon.kz/rss.xml"], defaultCategory: "kazakhstan", weight: 2 },
-  { id: "exclusive", name: "Exclusive.kz", url: "https://exclusive.kz/feed/", defaultCategory: "economy", weight: 2 },
-  { id: "factcheck", name: "Factcheck.kz", url: "https://factcheck.kz/feed/", defaultCategory: "society", weight: 3 },
+  { id: "zakon", name: "Zakon.kz", url: "https://www.zakon.kz/rss/", alternates: ["https://www.zakon.kz/rss.xml", "https://st.zakon.kz/rss.xml"], defaultCategory: "kazakhstan", weight: 2 },
+  { id: "factcheck", name: "Factcheck.kz", url: "https://factcheck.kz/feed/", alternates: ["https://factcheck.kz/rss/", "https://factcheck.kz/rss.xml"], defaultCategory: "society", weight: 3 },
   { id: "inform", name: "Казинформ", url: "https://www.inform.kz/rss/rus.xml", alternates: ["https://www.inform.kz/rss"], defaultCategory: "kazakhstan", weight: 2, owner: KZ_STATE, outlet: "inform" },
-  { id: "akorda", name: "Akorda.kz", url: "https://www.akorda.kz/ru/rss", defaultCategory: "politics", weight: 3, official: true, owner: KZ_STATE },
   { id: "lada", name: "Lada.kz", url: "https://www.lada.kz/rss.xml", defaultCategory: "kazakhstan", weight: 1 },
   // Kazakhstan, in Kazakh (only with AI, which translates)
   { id: "azattyq-kk", name: "Азаттық", url: "https://www.azattyq.org/api/", defaultCategory: "kazakhstan", weight: 2, language: "kk", outlet: "azattyq" },
   { id: "egemen", name: "Egemen Qazaqstan", url: "https://egemen.kz/rss", alternates: ["https://egemen.kz/feed", "https://egemen.kz/rss.xml"], defaultCategory: "kazakhstan", weight: 2, language: "kk", owner: KZ_STATE },
-  { id: "inform-kk", name: "Казинформ", url: "https://www.inform.kz/rss/kaz.xml", alternates: ["https://kaz.inform.kz/rss"], defaultCategory: "kazakhstan", weight: 2, language: "kk", owner: KZ_STATE, outlet: "inform" },
+  { id: "inform-kk", name: "Казинформ", url: "https://www.inform.kz/rss/kaz.xml", alternates: ["https://kaz.inform.kz/rss", "https://www.inform.kz/rss/qaz.xml", "https://kaz.inform.kz/rss/kaz.xml"], defaultCategory: "kazakhstan", weight: 2, language: "kk", owner: KZ_STATE, outlet: "inform" },
   { id: "tengrinews-kk", name: "Tengrinews", url: "https://kaz.tengrinews.kz/news.rss", defaultCategory: "kazakhstan", weight: 2, language: "kk", outlet: "tengrinews" },
-  { id: "massaget", name: "Massaget.kz", url: "https://massaget.kz/rss/", alternates: ["https://massaget.kz/rss.xml"], defaultCategory: "society", weight: 1, language: "kk" },
   // Kazakhstan and Central Asia, in English
   { id: "timesca", name: "The Times of Central Asia", url: "https://timesca.com/feed/", defaultCategory: "kazakhstan", weight: 2, language: "en" },
   { id: "astanatimes", name: "The Astana Times", url: "https://astanatimes.com/feed/", defaultCategory: "kazakhstan", weight: 1, language: "en", owner: KZ_STATE },
