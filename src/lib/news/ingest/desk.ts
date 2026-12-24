@@ -16,6 +16,9 @@ const FINALISTS = 24;
 const TIMEOUT_MS = 45_000;
 /** Below this a story is not worth a reader's time. */
 const MIN_SCORE = 40;
+/** Sections outside the site's field run only with truly big news, whatever the model feels. */
+const MIN_SCORE_OUTSIDE = 80;
+const OUTSIDE = new Set<CategoryId>(["world", "politics", "incidents", "sport", "culture"]);
 
 export type Rejection = { story: Story; reason: string };
 export type DeskResult = { picked: Story[]; rejected: Rejection[] };
@@ -178,7 +181,7 @@ async function judge(stories: Story[], recent: Article[], now: number): Promise<
     // Forgotten by the editor: leave it for the next run.
     if (!v) return;
     story.category = v.category;
-    if (v.score < MIN_SCORE) rejected.push({ story, reason: v.reason });
+    if (v.score < (OUTSIDE.has(v.category) ? MIN_SCORE_OUTSIDE : MIN_SCORE)) rejected.push({ story, reason: v.reason });
     else ranked.push({ story, score: v.score });
   });
   return { ranked, rejected };

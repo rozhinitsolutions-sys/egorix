@@ -10,7 +10,7 @@ import { shortId, slugify, truncate } from "../text";
 import type { Article, ArticleSource, IngestRun, RawItem, Verification } from "../types";
 import { clusterItems, findExistingArticle, type Story } from "./cluster";
 import { fetchArticleText } from "./extract";
-import { digestStory, rewriteStory, type Draft } from "./rewrite";
+import { digestStory, rewriteStory, withoutDoubtfulImpact, type Draft } from "./rewrite";
 import { factCheck, type FactCheck } from "./factcheck";
 import { balance, selectStories } from "./desk";
 import { fetchFeed } from "./rss";
@@ -59,8 +59,9 @@ async function writeChecked(
   const check = await factCheck(story, texts, first.draft);
   if (check === "failed" || check.problems.length === 0) return { ...first, check };
   const second = await rewriteStory(story, texts, locale, { draft: first.draft, problems: check.problems });
-  if (second.kind === "skip") return { ...first, check };
-  return { ...second, check: await factCheck(story, texts, second.draft) };
+  if (second.kind === "skip") return { ...first, ...withoutDoubtfulImpact(first.draft, check) };
+  const recheck = await factCheck(story, texts, second.draft);
+  return recheck === "failed" ? { ...second, check: recheck } : { ...second, ...withoutDoubtfulImpact(second.draft, recheck) };
 }
 
 /**

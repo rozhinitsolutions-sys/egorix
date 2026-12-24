@@ -50,7 +50,7 @@ Shape of the article:
 - title: informative, under about 100 characters, no clickbait, no capital-letter shouting, no exclamation marks.
 - lead: one or two sentences saying what happened, where, when and who is involved.
 - body: three to six short paragraphs. First the key details and figures, then who said what, then the context and what happens next, as far as the reports give it. Every paragraph must add something new; if the material is short, write a short article. Explain terms and abbreviations a general reader may not know only when a report explains them. Do not repeat the lead in the first paragraph. For long pieces a paragraph may start with "## " to act as a subheading.
-- impact: what this changes for an ordinary reader in Kazakhstan, one to three short plain sentences: who is affected, from what date, what it costs or saves, what to do. Only what follows directly from the reports; keep their certainty. When a price is in a foreign currency and exchange rates are given, add the rounded sum in tenge with "около" and "по курсу". No advice to invest, borrow or buy. Leave it empty when the reports give no practical consequence: an empty field is better than a commonplace. Do not repeat it in the body.
+- impact: what this changes for an ordinary reader in Kazakhstan, one to three short plain sentences: who is affected, from what date, what it costs or saves, what to do. Only what follows directly from the reports; keep their certainty. When a price is in a foreign currency and exchange rates are given, add the rounded sum in tenge with "около" and "по курсу". No advice to invest, borrow or buy. Leave it empty when the reports give no practical consequence: an empty field is better than a commonplace. Never write that there are no consequences, and never guess what may follow ("может повлиять", "может означать"). Do not repeat it in the body.
 - A story of importance 1 or 2 is a short note: a body of one short paragraph and an empty impact.
 - Neutral tone: no opinions, speculation, emojis or calls to action.
 
@@ -85,6 +85,19 @@ ${texts[i] || item.summary || "(no text, only the headline)"}
     )
     .join("\n\n")
     .concat(story.rates ? `\n\n<exchange_rates>\n${story.rates}\n</exchange_rates>` : "");
+}
+
+/**
+ * Drops the note for the reader when the fact checker doubts it. The news itself
+ * holds without it, so such a doubt is no reason to keep the article back.
+ */
+export function withoutDoubtfulImpact(draft: Draft, check: FactCheck): { draft: Draft; check: FactCheck } {
+  const impact = draft.body.find((p) => p.startsWith(IMPACT_PREFIX));
+  if (!impact) return { draft, check };
+  const plain = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  const problems = check.problems.filter((p) => !plain(p.fragment) || !plain(impact).includes(plain(p.fragment)));
+  if (problems.length === check.problems.length) return { draft, check };
+  return { draft: { ...draft, body: draft.body.filter((p) => p !== impact) }, check: { ...check, problems } };
 }
 
 /** A rejected first version and what the fact checker found in it. */
@@ -132,6 +145,9 @@ Write the article in ${LANGUAGE_NAMES[locale] ?? locale}.
 ${reportsBlock(story, texts)}${correction}`;
 }
 
+/** The model filling the field although there is nothing to say. */
+const EMPTY_IMPACT = /(?:последстви[йя]|изменени[йя]|влияни[ея])[^.]{0,40} (?:нет|не будет|не ожидается)|(?:нет|не несёт|не несет|без) (?:прям|практическ)[а-яё]* [^.]{0,30}(?:последстви|влияни)|не (?:затрагивает|касается|коснётся|коснется|повлияет)/iu;
+
 function clean(draft: z.infer<typeof ArticleDraft>): Draft | null {
   const body = draft.body.map((p) => p.trim()).filter((p) => p.length > 0);
   const title = collapseWhitespace(draft.title).replace(/[.!]+$/, "");
@@ -139,7 +155,7 @@ function clean(draft: z.infer<typeof ArticleDraft>): Draft | null {
   if (!title || !lead || body.length === 0) return null;
   const importance = Math.min(5, Math.max(1, Math.round(draft.importance)));
   const impact = collapseWhitespace(draft.impact);
-  if (impact && importance > BRIEF_IMPORTANCE) body.push(IMPACT_PREFIX + impact);
+  if (impact && importance > BRIEF_IMPORTANCE && !EMPTY_IMPACT.test(impact)) body.push(IMPACT_PREFIX + impact);
   return {
     title,
     lead,
