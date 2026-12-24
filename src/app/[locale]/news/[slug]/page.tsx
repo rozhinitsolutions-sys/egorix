@@ -16,7 +16,7 @@ import { toPublic } from "@/lib/news/comments";
 import { newsConfig } from "@/lib/news/config";
 import { formatDateTime } from "@/lib/news/format";
 import { getStore } from "@/lib/news/store";
-import { AI_IMAGE_CREDIT, type Article } from "@/lib/news/types";
+import { AI_IMAGE_CREDIT, IMPACT_PREFIX, type Article } from "@/lib/news/types";
 import { absoluteUrl, articlePath } from "@/lib/news/urls";
 
 export const revalidate = 60;
@@ -151,6 +151,11 @@ export default async function ArticlePage({ params }: { params: Params }) {
                 <h2 key={i} className="pt-4 text-2xl font-bold text-stone-950">
                   {p.slice(3)}
                 </h2>
+              ) : p.startsWith(IMPACT_PREFIX) ? (
+                <aside key={i} className="border-l-4 border-red-800 bg-stone-100 px-5 py-4 font-sans text-base leading-7">
+                  <h2 className="mb-1 font-bold text-stone-950">{t("impact")}</h2>
+                  <p>{p.slice(IMPACT_PREFIX.length)}</p>
+                </aside>
               ) : (
                 <p key={i}>{p}</p>
               ),

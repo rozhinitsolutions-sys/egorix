@@ -49,7 +49,7 @@ const srv = await startServer((req, res, body) => {
     if (metro) writes++;
     answer = {
       skip: false,
-      skip_reason: "",
+      skip_reason: "", impact: "",
       title: metro ? "Метро дойдёт до аэропорта" : "Задержан директор комбината",
       lead: metro ? `Линию продлят на ${corrected ? "8" : "80"} км.` : "Об этом сообщили два издания.",
       body: ["Абзац."],

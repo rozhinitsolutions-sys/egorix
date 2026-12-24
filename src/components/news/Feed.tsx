@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/routing";
 import { contentLocaleFor } from "@/lib/news/config";
 import { getStore } from "@/lib/news/store";
-import type { Article, CategoryId } from "@/lib/news/types";
+import { BRIEF_IMPORTANCE, type Article, type CategoryId } from "@/lib/news/types";
 import { Fragment, Suspense } from "react";
 import ArticleCard from "./ArticleCard";
 import BannerPlace from "./BannerPlace";
@@ -27,7 +27,10 @@ export default async function Feed({ locale, category, page }: { locale: string;
   const hasMore = rows.length > PAGE_SIZE;
   const articles = rows.slice(0, PAGE_SIZE);
   const hero = page === 1 ? pickHero(articles) : undefined;
-  const rest = articles.filter((a) => a.id !== hero?.id);
+  const others = articles.filter((a) => a.id !== hero?.id);
+  const isBrief = (a: Article) => a.aiGenerated && a.importance <= BRIEF_IMPORTANCE;
+  const briefs = others.filter(isBrief);
+  const rest = others.filter((a) => !isBrief(a));
   const counts = await store.commentCounts(articles.map((a) => a.id));
   const base = category ? `/news/category/${category}` : "/news";
 
@@ -73,6 +76,17 @@ export default async function Feed({ locale, category, page }: { locale: string;
                     </div>
                   )}
                 </Fragment>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {briefs.length > 0 && (
+          <section>
+            <h2 className="border-t-2 border-stone-900 pt-3 text-sm font-bold text-stone-950">{t("briefs")}</h2>
+            <div className="divide-y divide-stone-200">
+              {briefs.map((a) => (
+                <ArticleCard key={a.id} article={a} locale={locale} variant="brief" />
               ))}
             </div>
           </section>

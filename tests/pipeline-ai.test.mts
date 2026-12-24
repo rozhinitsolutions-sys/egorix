@@ -34,7 +34,7 @@ const srv = await startServer((req, res, body) => {
     const prompt = JSON.stringify(parsed.messages);
     let draft: Record<string, unknown> = {
       skip: false,
-      skip_reason: "",
+      skip_reason: "", impact: "",
       title: "Новый маршрут электробусов заработал в Алматы.",
       lead: "В Алматы начал работу новый маршрут электробусов, сообщает Test Feed.",
       body: ["Первый абзац.", "", "Второй абзац."],

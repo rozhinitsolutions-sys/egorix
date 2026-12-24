@@ -3,7 +3,7 @@ import { z } from "zod";
 import { askAi } from "./ai";
 import { newsConfig } from "./config";
 import { getStore } from "./store";
-import { AI_IMAGE_CREDIT, type Article } from "./types";
+import { AI_IMAGE_CREDIT, BRIEF_IMPORTANCE, type Article } from "./types";
 
 const TIMEOUT_MS = 60_000;
 const WIDTH = 1280;
@@ -67,7 +67,7 @@ export async function makeCover(article: Article): Promise<CoverResult> {
  * failure is only logged: news must not wait for a picture.
  */
 export async function coverForRelease(article: Article): Promise<string | null> {
-  if (!newsConfig.covers.enabled || article.imageUrl) return null;
+  if (!newsConfig.covers.enabled || article.imageUrl || article.importance <= BRIEF_IMPORTANCE) return null;
   try {
     const store = getStore();
     const today = await store.recentArticles(new Date(Date.now() - 24 * 3_600_000).toISOString());

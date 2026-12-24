@@ -31,7 +31,7 @@ const srv = await startServer((req, res, body) => {
   }
   const draft = {
     skip: false,
-    skip_reason: "",
+    skip_reason: "", impact: "",
     title: `${crash ? "ДТП" : "Электробусы"} ${kazakh ? "kk" : "ru"}`,
     lead: "Лид.",
     body: ["Абзац."],

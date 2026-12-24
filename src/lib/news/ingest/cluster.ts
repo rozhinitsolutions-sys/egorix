@@ -2,6 +2,8 @@ import { isSameStory, titleTokens } from "../text";
 import type { Article, CategoryId, RawItem } from "../types";
 
 export type Story = {
+  /** Official exchange rates, when the reports name sums in foreign money. */
+  rates?: string;
   items: RawItem[];
   tokens: string[];
   /** Sum of source weights: a story many trusted sources carry ranks first. */

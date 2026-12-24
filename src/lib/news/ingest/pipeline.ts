@@ -1,3 +1,4 @@
+import { getRates } from "../widgets/currency";
 import { randomUUID } from "node:crypto";
 import { newsConfig } from "../config";
 import { mapLimit } from "../http";
@@ -36,6 +37,15 @@ async function materialFor(item: RawItem): Promise<{ text: string; image: string
     }
   }
   return { text: item.summary, image: item.imageUrl };
+}
+
+const FOREIGN_MONEY = /[$€£¥₽]|доллар|евро(?![а-яё])|рубл|юан|\b(?:USD|EUR|RUB|CNY|dollars?|euros?)\b/iu;
+
+/** Rates for a sum in tenge, only for stories that name foreign money. */
+async function ratesFor(texts: string[]): Promise<string | undefined> {
+  if (!FOREIGN_MONEY.test(texts.join(" "))) return undefined;
+  const rates = await getRates();
+  return rates?.rates.map((r) => `${r.nominal} ${r.code} = ${r.value.toFixed(2)} ${rates.base}`).join("; ");
 }
 
 /** Writes the article, has it checked, and gives the writer one chance to correct it. */
@@ -87,6 +97,7 @@ async function createArticles(story: Story, run: IngestRun, log: Log): Promise<A
   const useAi = newsConfig.ai.enabled;
   const material = useAi ? await Promise.all(story.items.map(materialFor)) : [];
   const texts = useAi ? material.map((m) => m.text) : story.items.map((i) => i.content || i.summary || i.title);
+  if (useAi) story.rates = await ratesFor(texts);
   const image = newsConfig.ingest.useSourceImages
     ? (story.items.map((it, i) => ({ url: material[i]?.image ?? it.imageUrl, credit: it.sourceName })).find((x) => x.url) ?? null)
     : null;
@@ -164,7 +175,6 @@ export async function runIngest(options: { maxArticles?: number; log?: Log } = {
   running = true;
   const log: Log = options.log ?? (() => {});
   const store = getStore();
-  const maxArticles = options.maxArticles ?? newsConfig.ingest.maxArticlesPerRun;
   const hardStop = Date.now() + newsConfig.ingest.runLimitSeconds * 1000;
   const run: IngestRun = {
     id: randomUUID(),
@@ -203,6 +213,14 @@ export async function runIngest(options: { maxArticles?: number; log?: Log } = {
     if (run.sources.length > 0 && run.sources.every((s) => !s.ok)) run.errors.push("no feed could be read");
 
     const now = Date.now();
+    const perDay = newsConfig.ingest.maxPerDay;
+    const lastDay = perDay > 0 ? await store.recentArticles(new Date(now - 24 * 3_600_000).toISOString()) : [];
+    const outToday = new Set(lastDay.filter((a) => a.status !== "draft").map((a) => a.storyKey)).size;
+    const maxArticles = Math.min(options.maxArticles ?? newsConfig.ingest.maxArticlesPerRun, perDay > 0 ? Math.max(0, perDay - outToday) : Infinity);
+    if (maxArticles === 0) {
+      log(`The daily limit of ${perDay} stories is reached`);
+      return run;
+    }
     const stopStarting = now + newsConfig.ingest.runBudgetSeconds * 1000;
     const oldest = new Date(now - newsConfig.ingest.maxItemAgeHours * 3_600_000).toISOString();
     const future = new Date(now + 3_600_000).toISOString();

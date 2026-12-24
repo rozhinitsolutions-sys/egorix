@@ -60,6 +60,8 @@ export const newsConfig = {
   ingest: {
     sourcesFile: env("NEWS_SOURCES_FILE"),
     maxArticlesPerRun: int("NEWS_MAX_ARTICLES_PER_RUN", 8),
+    /** Stories in 24 hours, drafts not counted. Few useful articles beat a stream of retold news. 0 = no limit. */
+    maxPerDay: int("NEWS_MAX_PER_DAY", 12),
     maxItemAgeHours: int("NEWS_MAX_ITEM_AGE_HOURS", 24),
     /** How far back to look for an already published version of the same story. */
     dedupWindowHours: int("NEWS_DEDUP_WINDOW_HOURS", 36),

@@ -10,7 +10,7 @@ type Props = {
   article: Article;
   locale: string;
   comments?: number;
-  variant?: "hero" | "card" | "compact";
+  variant?: "hero" | "card" | "compact" | "brief";
 };
 
 export default async function ArticleCard({ article, locale, comments = 0, variant = "card" }: Props) {
@@ -39,6 +39,16 @@ export default async function ArticleCard({ article, locale, comments = 0, varia
         <h3 className="font-serif text-base font-semibold leading-snug text-stone-900 group-hover:underline">
           {article.title}
         </h3>
+      </Link>
+    );
+  }
+
+  if (variant === "brief") {
+    return (
+      <Link href={href} className="group block space-y-1 py-4">
+        <h3 className="font-serif text-lg font-semibold leading-snug text-stone-950 group-hover:underline">{article.title}</h3>
+        <p className="text-[15px] leading-relaxed text-stone-600">{article.lead}</p>
+        {meta}
       </Link>
     );
   }

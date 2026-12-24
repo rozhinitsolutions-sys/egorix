@@ -12,6 +12,12 @@ export const CATEGORY_IDS = [
 
 export type CategoryId = (typeof CATEGORY_IDS)[number];
 
+/** Marks the paragraph of a body that tells what the news means for the reader. */
+export const IMPACT_PREFIX = "> ";
+
+/** Up to this importance a story is a short note: two or three sentences, no cover. */
+export const BRIEF_IMPORTANCE = 2;
+
 /** Stored as the image credit of covers drawn by AI. */
 export const AI_IMAGE_CREDIT = "ai";
 
@@ -62,7 +68,7 @@ export type Article = {
   locale: string;
   title: string;
   lead: string;
-  /** Paragraphs. A paragraph starting with "## " is rendered as a subheading. */
+  /** Paragraphs. "## " starts a subheading, "> " the note on what the news means for the reader. */
   body: string[];
   category: CategoryId;
   tags: string[];
