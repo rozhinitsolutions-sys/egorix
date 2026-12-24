@@ -66,8 +66,8 @@ flowchart LR
 
 | Вес | Русский | Казахский | Английский | Технологии и наука |
 |---|---|---|---|---|
-| **3, опора** | BBC, DW, Новости ООН, Власть, Factcheck.kz | — | BBC, DW, NPR, The Guardian | Nature, Science, IEEE Spectrum, MIT Technology Review, Ars Technica, WIRED, NASA |
-| **2, надёжные** | Tengrinews, Азаттык, Kursiv, Orda, Zakon.kz, Казинформ, Euronews, Интерфакс, Коммерсантъ, N + 1 | Азаттық, Egemen Qazaqstan, Казинформ, Tengrinews | France 24, Al Jazeera, The Times of Central Asia, ESPN, Variety | The Verge, TechCrunch, 404 Media, SpaceNews |
+| **3, опора** | BBC, DW, Новости ООН, Власть | — | BBC, DW, NPR, The Guardian | Nature, Science, IEEE Spectrum, MIT Technology Review, Ars Technica, WIRED, NASA |
+| **2, надёжные** | Tengrinews, Азаттык, Kursiv, Orda, Казинформ, Euronews, Интерфакс, Коммерсантъ, N + 1 | Азаттық, Egemen Qazaqstan, Tengrinews | France 24, Al Jazeera, The Times of Central Asia, ESPN, Variety | The Verge, TechCrunch, 404 Media, SpaceNews |
 | **1, только с подтверждением** | Lada.kz, Хабр, 3DNews | — | The Astana Times | ScienceDaily (пресс-релизы университетов) |
 
 Как это работает:

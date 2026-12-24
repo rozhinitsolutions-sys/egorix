@@ -3,7 +3,7 @@ import { mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
-import { checkAnswer, deskAnswer, hoursAgo, roleOf, rss, startServer } from "./helpers";
+import { checkAnswer, deskAnswer, hoursAgo, pairsAnswer, roleOf, rss, startServer } from "./helpers";
 
 // The whole chain with a fake Claude: selection, writing, checking, correction.
 let round = 1;
@@ -35,6 +35,8 @@ const srv = await startServer((req, res, body) => {
       [idOf("Звезда")]: { score: 5, reason: "светская хроника" },
       ...(metro[0] >= 0 ? { [metro[1]]: { same_event_as: metro[0] } } : {}),
     });
+  } else if (role === "pairs") {
+    answer = pairsAnswer(prompt);
   } else if (role === "check") {
     const wrong = prompt.includes("80 км");
     answer = checkAnswer({

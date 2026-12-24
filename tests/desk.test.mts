@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
 import type { Story } from "../src/lib/news/ingest/cluster";
-import { startServer } from "./helpers";
+import { pairsAnswer, startServer } from "./helpers";
 
 // A real-sized selection: several requests side by side, one of them broken.
 let requests = 0;
 let broken = false;
+let same = true;
 const srv = await startServer((_req, res, body) => {
   requests++;
   const { messages } = JSON.parse(body) as { messages: { content: string }[] };
@@ -17,6 +18,8 @@ const srv = await startServer((_req, res, body) => {
     // One entry misses the schema; the others must survive.
     stories.push({ id: "?", score: null });
     content = broken && found.some((f) => f.n === 0) ? "no idea" : JSON.stringify(stories);
+  } else if (system.includes("compare pairs")) {
+    content = JSON.stringify(pairsAnswer(prompt, same));
   } else {
     content = JSON.stringify({ duplicates: [{ id: 1, same_event_as: 0 }, { id: 0, same_event_as: 5 }, { id: 99, same_event_as: 0 }] });
   }
@@ -38,7 +41,7 @@ const stories = (count: number): Story[] =>
 test("many stories are judged in parts, bad entries are skipped, and one event told twice is joined", async () => {
   const errors: string[] = [];
   const { picked } = await selectStories(stories(45), [], { useAi: true, now, onError: (m) => errors.push(m) });
-  assert.equal(requests, 4);
+  assert.equal(requests, 5);
   assert.deepEqual(errors, []);
   assert.equal(picked.length, 44);
   assert.deepEqual(picked[0].items.map((i) => i.title), ["Событие 0", "Событие 1"]);
@@ -51,4 +54,12 @@ test("a part without an answer does not stop the others", async () => {
   const { picked } = await selectStories(stories(45), [], { useAi: true, now, onError: (m) => errors.push(m) });
   assert.match(errors.join(), /one part: .*required format \(no JSON\): no idea/);
   assert.ok(picked.length >= 24 && picked.length < 44);
+});
+
+test("a supposed duplicate that the second look does not confirm stays a story of its own", async () => {
+  broken = false;
+  same = false;
+  const { picked } = await selectStories(stories(45), [], { useAi: true, now, onError: assert.fail });
+  assert.equal(picked.length, 45);
+  assert.ok(picked.every((s) => s.items.length === 1));
 });

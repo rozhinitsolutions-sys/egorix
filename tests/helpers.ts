@@ -66,7 +66,11 @@ export function deskAnswer(prompt: string, over: Record<number, object> = {}) {
 }
 export const checkAnswer = (over: object = {}) => ({ ...CHECK_OK, ...over });
 /** Which of the three editors a request is meant for. */
-export function roleOf(body: { system?: unknown }): "desk" | "check" | "write" {
+export function roleOf(body: { system?: unknown }): "desk" | "pairs" | "check" | "write" {
   const system = String(body.system);
-  return system.includes("editor-in-chief") ? "desk" : system.includes("fact checker of") ? "check" : "write";
+  return system.includes("editor-in-chief") ? "desk" : system.includes("compare pairs") ? "pairs" : system.includes("fact checker of") ? "check" : "write";
+}
+/** Answers for every supposed duplicate. */
+export function pairsAnswer(prompt: string, same = true) {
+  return { pairs: [...prompt.matchAll(/<pair id=\\?"(\d+)/g)].map((m) => ({ id: Number(m[1]), same })) };
 }
