@@ -92,6 +92,8 @@ export const newsConfig = {
   verify: {
     /** true = nothing goes out by itself on the word of a single outlet. */
     requireTwoSources: bool("NEWS_REQUIRE_TWO_SOURCES", false),
+    /** The AI repairs, releases or turns down doubtful articles itself. false = they wait for a human in the admin. */
+    autoReview: bool("NEWS_AUTO_REVIEW", true),
     /** How long a doubtful single-source story waits for a second outlet. */
     waitHours: int("NEWS_WAIT_HOURS", 6),
   },

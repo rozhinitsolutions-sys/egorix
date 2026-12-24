@@ -14,6 +14,7 @@ import { digestStory, rewriteStory, withoutDoubtfulImpact, type Draft } from "./
 import { factCheck, type FactCheck } from "./factcheck";
 import { balance, selectStories } from "./desk";
 import { fetchFeed } from "./rss";
+import { review } from "./review";
 import { awaitsConfirmation, decide, shouldWait } from "./verify";
 
 const MAX_SOURCES_PER_STORY = 4;
@@ -94,7 +95,9 @@ function withHeldSources(story: Story, held: Article): Story {
 
 async function createArticles(story: Story, run: IngestRun, log: Log): Promise<Article[]> {
   const store = getStore();
-  story.items = story.items.slice(0, MAX_SOURCES_PER_STORY);
+  // A link to a stranger's site is not used when the outlets' own reports are there.
+  const own = story.items.filter((i) => !i.foreignLink);
+  story.items = (own.length > 0 ? own : story.items).slice(0, MAX_SOURCES_PER_STORY);
   const useAi = newsConfig.ai.enabled;
   const material = useAi ? await Promise.all(story.items.map(materialFor)) : [];
   const texts = useAi ? material.map((m) => m.text) : story.items.map((i) => i.content || i.summary || i.title);
@@ -117,6 +120,17 @@ async function createArticles(story: Story, run: IngestRun, log: Log): Promise<A
       return [];
     }
     const { draft, check } = result;
+    if (check && newsConfig.verify.autoReview) {
+      const verdict = await review(story, texts, draft, check);
+      if (verdict.kind === "reject") {
+        run.skipped++;
+        run.rejected.unshift({ title: draft.title, reason: `не прошла проверку: ${verdict.reason}` });
+        log(`  turned down: ${draft.title} (${verdict.reason})`);
+        return [];
+      }
+      drafts.push({ locale, draft: verdict.draft, verification: verdict.verification });
+      continue;
+    }
     drafts.push({ locale, draft, verification: decide({ items: story.items, texts, check, sensitive: draft.sensitive }) });
   }
 
@@ -237,6 +251,13 @@ export async function runIngest(options: { maxArticles?: number; log?: Log } = {
     const stories = clusterItems(fresh);
     run.clusters = stories.length;
     log(`${run.fetchedItems} items, ${fresh.length} new, ${stories.length} stories`);
+
+    if (newsConfig.verify.autoReview) {
+      // Nobody confirmed them within a day: old news by now. They can still be found in the database.
+      for (const a of await store.listArticles({ status: "draft", limit: 200 })) {
+        if (awaitsConfirmation(a.verification) && now - Date.parse(a.createdAt) > 24 * 3_600_000) await store.updateArticle(a.id, { status: "hidden" });
+      }
+    }
 
     const recent = await store.recentArticles(new Date(now - newsConfig.ingest.dedupWindowHours * 3_600_000).toISOString());
     const confirmedNow: { story: Story; replaces: Article[] }[] = [];

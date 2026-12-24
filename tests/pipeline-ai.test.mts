@@ -74,6 +74,7 @@ const dir = await mkdtemp(path.join(tmpdir(), "news-ai-test-"));
 const sourcesFile = path.join(dir, "sources.json");
 await writeFile(sourcesFile, JSON.stringify([{ id: "t", name: "Test Feed", url: `${srv.url}/feed.xml`, defaultCategory: "kazakhstan", weight: 2 }]));
 Object.assign(process.env, {
+  NEWS_AUTO_REVIEW: "false",
   NEWS_AI: "on",
   OPENROUTER_API_KEY: "",
   ANTHROPIC_API_KEY: "test-key",

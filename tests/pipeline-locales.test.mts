@@ -69,6 +69,7 @@ const dir = await mkdtemp(path.join(tmpdir(), "news-locales-test-"));
 const sourcesFile = path.join(dir, "sources.json");
 await writeFile(sourcesFile, JSON.stringify([{ id: "t", name: "Test Feed", url: `${srv.url}/feed.xml`, defaultCategory: "kazakhstan", weight: 2 }]));
 Object.assign(process.env, {
+  NEWS_AUTO_REVIEW: "false",
   NEWS_AI: "on",
   NEWS_AI_EFFORT: "hihg",
   NEWS_LOCALES: "ru,kk",
