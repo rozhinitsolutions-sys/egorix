@@ -114,6 +114,21 @@ function parseJson(answer: string): unknown {
 }
 
 /**
+ * Cheap models often send a list where an object was asked for. When there is
+ * one way to read it, that saves paying another model for the same answer. An
+ * empty list stays an error here: it can mean "none" as well as "no answer".
+ */
+function unwrapList<T extends z.ZodType>(schema: T, raw: unknown): z.infer<T> | undefined {
+  if (!Array.isArray(raw) || raw.length === 0) return undefined;
+  const only = raw.length === 1 ? schema.safeParse(raw[0]) : undefined;
+  if (only?.success) return only.data;
+  // The contents of {"pairs": [...]} without the wrapper.
+  const fields = schema instanceof z.ZodObject ? Object.keys(schema.shape) : [];
+  const wrapped = fields.length === 1 ? schema.safeParse({ [fields[0]]: raw }) : undefined;
+  return wrapped?.success ? wrapped.data : undefined;
+}
+
+/**
  * Asks the chosen model. When it refuses the material (some models avoid
  * political topics), is slow, is not offered any more or answers in the wrong
  * shape, the other configured model answers.
@@ -167,7 +182,7 @@ async function askModel<T extends z.ZodType>(q: Question<T>, model: string): Pro
   const raw = parseJson(content);
   const parsed = q.schema.safeParse(raw);
   if (parsed.success) return { kind: "ok", data: parsed.data };
-  const rescued = raw === undefined ? undefined : q.salvage?.(raw);
+  const rescued = raw === undefined ? undefined : (unwrapList(q.schema, raw) ?? q.salvage?.(raw));
   if (rescued !== undefined) return { kind: "ok", data: rescued };
   const issue = parsed.error.issues[0];
   throw new FormatError(

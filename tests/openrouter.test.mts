@@ -59,6 +59,27 @@ test("temporary failures are retried, also inside a 200 answer; after a malforme
   assert.deepEqual(sent.map((s) => s.body.model), ["qwen/qwen3.8-flash", "qwen/qwen3.8-flash", "deepseek/deepseek-v4-flash-0731"]);
 });
 
+test("a list with one possible reading is not paid for twice", async () => {
+  replies = [says('[{"score":5,"same":null}]')];
+  assert.deepEqual(await ask(), { kind: "ok", data: { score: 5, same: null } });
+  const pairs = z.object({ pairs: z.array(z.object({ id: z.number().int(), same: z.boolean() })) });
+  const compare = () => askAi({ system: "Compare.", prompt: "Text", schema: pairs });
+  replies = [says('[{"id":0,"same":false}]')];
+  assert.deepEqual(await compare(), { kind: "ok", data: { pairs: [{ id: 0, same: false }] } });
+  replies = [says('[{"id":0,"same":false},{"id":1,"same":true}]')];
+  assert.equal((await compare()).kind, "ok");
+  assert.equal(sent.length, 3);
+});
+
+test("a list that could mean anything goes to the other model", async () => {
+  for (const unclear of ["[]", '[{"score":5,"same":null},{"score":6,"same":null}]', '["score"]']) {
+    sent = [];
+    replies = [says(unclear), says('{"score":7,"same":null}')];
+    assert.deepEqual(await ask(), { kind: "ok", data: { score: 7, same: null } }, unclear);
+    assert.equal(sent.length, 2, unclear);
+  }
+});
+
 test("thoughts before the answer are ignored, and the error shows what came instead", async () => {
   replies = [says('<think>maybe {"score":1}</think>{"score":5,"same":null}')];
   assert.deepEqual(await ask(), { kind: "ok", data: { score: 5, same: null } });
