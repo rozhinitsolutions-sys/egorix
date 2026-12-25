@@ -12,6 +12,7 @@ let query = "";
 let choice = 1;
 let searchStatus = 200;
 let drawn = 0;
+let libraryError = false;
 const page = (index: number, over: { license?: string; artist?: string; restrictions?: string; width?: number; height?: number; mime?: string } = {}) => ({
   index, title: `File:Bridge ${index}.jpg`,
   imageinfo: [{
@@ -28,7 +29,7 @@ const srv = await startServer((req, res, body) => {
   res.setHeader("content-type", "application/json");
   if (req.url?.startsWith("/commons")) {
     res.statusCode = searchStatus;
-    return res.end(JSON.stringify({ query: { pages } }));
+    return res.end(JSON.stringify(libraryError ? { error: { code: "ratelimited", info: "slow down" } } : { query: { pages } }));
   }
   if (req.url?.endsWith("/images")) {
     drawn++;
@@ -61,6 +62,7 @@ beforeEach(() => {
   choice = 1;
   searchStatus = 200;
   drawn = 0;
+  libraryError = false;
   pages = [page(1), page(2)];
 });
 
@@ -91,5 +93,8 @@ test("without a fitting photo, or when the library refuses, the cover is drawn",
   choice = 1;
   searchStatus = 429;
   assert.equal((await publish()).imageCredit, "ai");
-  assert.equal(drawn, 2);
+  searchStatus = 200;
+  libraryError = true;
+  assert.equal((await publish()).imageCredit, "ai");
+  assert.equal(drawn, 3);
 });

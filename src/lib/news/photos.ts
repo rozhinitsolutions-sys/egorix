@@ -62,7 +62,11 @@ async function search(query: string): Promise<Page[]> {
     cache: "no-store",
   });
   if (!res.ok) throw new Error(`photo search: HTTP ${res.status}`);
-  return ((await res.json()) as { query?: { pages?: Page[] } }).query?.pages ?? [];
+  // The library reports its own errors with status 200.
+  const data = (await res.json()) as { error?: { code?: string; info?: string }; warnings?: unknown; query?: { pages?: Page[] } };
+  if (data.error) throw new Error(`photo search "${query}": ${data.error.code}: ${data.error.info}`);
+  if (!data.query?.pages?.length) console.info(`photo search "${query}": empty answer ${JSON.stringify(data).slice(0, 400)}`);
+  return data.query?.pages ?? [];
 }
 
 const ChoiceSchema = z.object({ number: z.number().int() });
