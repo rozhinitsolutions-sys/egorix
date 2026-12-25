@@ -20,6 +20,8 @@ test("a channel feed gives wide videos; a channel under another name is refused"
   const xml = feed("NASA", entry("aaaaaaaaaaa", "Launch &amp; landing") + entry("bbbbbbbbbbb", "Short", "shorts/"));
   assert.deepEqual(parseChannel(xml, /^NASA/).map((v) => [v.id, v.title, v.channel]), [["aaaaaaaaaaa", "Launch & landing", "NASA"]]);
   assert.throws(() => parseChannel(xml, /^BBC/), /unexpected channel/);
+  const uploads = feed("Uploads from NASA", `<author><name>NASA</name></author>${entry("ccccccccccc", "Launch")}`);
+  assert.equal(parseChannel(uploads, /^NASA/)[0].channel, "NASA");
 });
 
 test("only real YouTube links give a video", () => {

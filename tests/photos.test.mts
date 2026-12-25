@@ -14,6 +14,7 @@ let choice = 1;
 let searchStatus = 200;
 let drawn = 0;
 let libraryError = false;
+let offered = "";
 const page = (index: number, over: { license?: string; artist?: string; restrictions?: string; width?: number; height?: number; mime?: string; repository?: string } = {}) => ({
   title: `File:Bridge ${index}.jpg`, imagerepository: over.repository ?? "shared",
   imageinfo: [{
@@ -41,7 +42,8 @@ const srv = await startServer((req, res, body) => {
     drawn++;
     return res.end(JSON.stringify({ data: [{ b64_json: picture.toString("base64") }] }));
   }
-  const answer = body.includes("photo editor") ? { number: choice } : { suitable: true, scene: "A bridge", photo_subjects: subjects };
+  if (body.includes("You are the photo editor")) offered = body;
+  const answer = body.includes("You are the photo editor") ? { number: choice } : { suitable: true, scene: "A bridge", photo_subjects: subjects };
   res.end(JSON.stringify({ choices: [{ finish_reason: "stop", message: { content: JSON.stringify(answer) } }] }));
 });
 Object.assign(process.env, {
@@ -91,6 +93,7 @@ test("a fitting photo goes out uncropped with its author and licence, and is not
   const meta = await sharp(Buffer.from(first.imageUrl!.split(",")[1], "base64")).metadata();
   assert.deepEqual([meta.width, meta.height, drawn], [1280, 853, 0]);
   assert.deepEqual(asked.map((p) => p.get("titles")), ["Golden Gate Bridge|Bridge", "File:Bridge 1.jpg", "Golden Gate Bridge"]);
+  assert.match(offered, /1\. Bridge: Bridge 1\..*2\. Bridge 2\./);
   assert.match(photoCredit((await publish()).imageCredit)!.page, /Bridge_2/);
   assert.equal((await publish()).imageCredit, "ai");
 });
