@@ -35,6 +35,7 @@ export default async function NewsHeader({ locale }: { locale: string }) {
   const t = await getTranslations({ locale, namespace: "News" });
   const nav = [
     { href: "/news", label: t("home") },
+    { href: "/news/guides", label: t("guides.title") },
     { href: "/news/calculators", label: t("calc.title") },
     ...CATEGORY_IDS.map((id) => ({ href: `/news/category/${id}`, label: t(`categories.${id}`) })),
     ...(newsConfig.videos.enabled ? [{ href: "/news/video", label: t("video.title") }] : []),

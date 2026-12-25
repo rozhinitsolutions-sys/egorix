@@ -9,7 +9,7 @@ export default function CategoryNav({ items }: { items: { href: string; label: s
     <nav className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none]" aria-label="Categories">
       <ul className="flex min-w-max gap-5">
         {items.map((item) => {
-          const active = pathname === item.href;
+          const active = pathname === item.href || (item.href === "/news/guides" && pathname.startsWith("/news/guides/"));
           return (
             <li key={item.href}>
               <Link

@@ -169,6 +169,15 @@
                 "note": "Interest is added every month at a constant rate. Take the nominal rate from the contract, not the effective one."
             }
         },
+        "guides": {
+            "title": "Guides",
+            "intro": "Short instructions on money, documents and shopping in Kazakhstan, each with sources and the date it was checked.",
+            "language": "The guides are available in Russian only for now.",
+            "back": "← All guides",
+            "checked": "Checked on {date}",
+            "calculate": "Open the calculator",
+            "note": "Prepared with the help of AI from the sources listed. This is general information, not legal advice: check the original source before an important decision."
+        },
         "about": {
             "title": "How we work",
             "p1": "We follow outlets in Kazakhstan and around the world, bring together reports about the same event and tell it briefly. Links to the sources stand under every story.",
