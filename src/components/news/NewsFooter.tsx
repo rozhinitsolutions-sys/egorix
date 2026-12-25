@@ -25,6 +25,11 @@ export default async function NewsFooter({ locale }: { locale: string }) {
               {ads("title")}
             </Link>
           )}
+          {newsConfig.telegram.channelUrl && (
+            <a href={newsConfig.telegram.channelUrl} target="_blank" rel="noopener" className="hover:text-stone-950">
+              Telegram
+            </a>
+          )}
           <a href="/rss.xml" className="hover:text-stone-950">
             {t("rss")}
           </a>

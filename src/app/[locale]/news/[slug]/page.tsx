@@ -244,6 +244,13 @@ export default async function ArticlePage({ params }: { params: Params }) {
         <div className="mt-8">
           <ShareButtons url={url} title={article.title} />
         </div>
+        {newsConfig.telegram.channelUrl && (
+          <p className="mt-4 text-sm">
+            <a href={newsConfig.telegram.channelUrl} target="_blank" rel="noopener" className="text-red-800 underline hover:text-red-900">
+              {t("telegram.follow")}
+            </a>
+          </p>
+        )}
 
         <CommentSection articleId={article.id} initial={comments.map(toPublic)} timeZone={newsConfig.timeZone} />
       </article>

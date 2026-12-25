@@ -7,7 +7,7 @@ import { formatDateTime } from "@/lib/news/format";
 import { holdLabel } from "@/lib/news/ingest/verify";
 import { getStore } from "@/lib/news/store";
 import type { Article } from "@/lib/news/types";
-import { collectNow, deleteArticle, deleteComment, drawCover, login, logout, setArticleStatus, setArticleVideo, setCommentStatus } from "./actions";
+import { collectNow, deleteArticle, deleteComment, drawCover, login, logout, postDigest, setArticleStatus, setArticleVideo, setCommentStatus } from "./actions";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
@@ -96,6 +96,12 @@ const NOTICES: Record<string, string> = {
   "video-saved": "Видео сохранено.",
   "cover-made": "Обложка готова.",
   "cover-unsuitable": "Для этой темы ИИ не стал рисовать: осталась стандартная обложка.",
+  "telegram-sent": "Подборка отправлена в Telegram-канал.",
+  "telegram-few": "Для подборки пока мало новостей: нужно хотя бы три за неделю.",
+  "telegram-token": "Telegram не узнал бота. Проверьте TELEGRAM_BOT_TOKEN в Vercel и пересоберите сайт.",
+  "telegram-chat": "Канал не найден. В TELEGRAM_CHAT_ID нужно имя канала с @, например @moi_kanal.",
+  "telegram-rights": "Бот не может писать в канал. Добавьте его администратором канала с правом публиковать сообщения.",
+  "telegram-failed": "Telegram не принял подборку. Причина записана в журнале Vercel.",
   "cover-failed": "Обложку нарисовать не удалось. Проверьте баланс и ключ OpenRouter, причина записана в журнале Vercel.",
 };
 
@@ -152,6 +158,11 @@ export default async function AdminPage({ params, searchParams }: Props) {
           <Link href="/news/admin/banners" className={btn}>
             Баннеры
           </Link>
+          {newsConfig.telegram.ready && (
+            <form action={postDigest.bind(null, locale)}>
+              <button className={btn}>Подборка в Telegram</button>
+            </form>
+          )}
           <form action={collectNow}>
             <button className={btnPrimary}>Собрать сейчас</button>
           </form>
@@ -175,7 +186,7 @@ export default async function AdminPage({ params, searchParams }: Props) {
       <p className="text-xs text-stone-500">
         Хранилище: {store.kind === "supabase" ? "Supabase" : `файл ${newsConfig.storage.dataDir}/news.json`} · языки:{" "}
         {newsConfig.contentLocales.join(", ")} · автопубликация: {newsConfig.ingest.autoPublish ? "да" : "нет"} · Telegram:{" "}
-        {newsConfig.telegram.botToken ? "подключён" : "нет"}
+        {newsConfig.telegram.ready ? `подключён, ${newsConfig.telegram.chatId}` : "не подключён"}
       </p>
 
       <section className={card}>

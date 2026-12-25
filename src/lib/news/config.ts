@@ -5,6 +5,14 @@ function env(name: string): string | undefined {
   return v === undefined || v.trim() === "" ? undefined : v.trim();
 }
 
+/** A channel is written as "@name", "name", a t.me link or a numeric id. Telegram wants "@name" or the id. */
+export function telegramChat(value: string | undefined): string | undefined {
+  const chat = value?.replace(/^(?:https?:\/\/)?t\.me\//, "").replace(/\/$/, "");
+  return !chat || chat.startsWith("@") || /^-?\d+$/.test(chat) ? chat || undefined : `@${chat}`;
+}
+
+const telegramChatId = telegramChat(env("TELEGRAM_CHAT_ID"));
+
 function bool(name: string, fallback: boolean): boolean {
   const v = env(name)?.toLowerCase();
   if (v === undefined) return fallback;
@@ -157,7 +165,10 @@ export const newsConfig = {
 
   telegram: {
     botToken: env("TELEGRAM_BOT_TOKEN"),
-    chatId: env("TELEGRAM_CHAT_ID"),
+    chatId: telegramChatId,
+    ready: Boolean(env("TELEGRAM_BOT_TOKEN") && telegramChatId),
+    /** The address readers subscribe at; a channel known by its number only has none. */
+    channelUrl: telegramChatId?.startsWith("@") ? `https://t.me/${telegramChatId.slice(1)}` : undefined,
   },
 
   widgets: {

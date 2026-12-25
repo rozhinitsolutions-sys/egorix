@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { NextIntlClientProvider } from "next-intl";
+import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import ScamCheck from "@/components/news/ScamCheck";
 import ShareButtons from "@/components/news/ShareButtons";
 import { Link } from "@/i18n/routing";
@@ -34,7 +35,9 @@ export default async function ScamCheckPage({ params }: Props) {
     <main className="max-w-3xl">
       <h1 className="font-serif text-3xl font-bold tracking-tight text-stone-950 md:text-4xl">{t("scam.title")}</h1>
       <p className="mb-8 mt-3 text-lg leading-relaxed text-stone-700">{t("scam.intro")}</p>
-      <ScamCheck />
+      <NextIntlClientProvider messages={{ News: { scam: (await getMessages()).News.scam } }}>
+        <ScamCheck />
+      </NextIntlClientProvider>
 
       <section className="mt-12 border-t-2 border-stone-900 pt-4">
         <h2 className="font-serif text-2xl font-bold text-stone-950">{t("scam.todo.title")}</h2>

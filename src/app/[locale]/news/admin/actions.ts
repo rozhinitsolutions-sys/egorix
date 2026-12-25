@@ -6,6 +6,8 @@ import { redirect } from "next/navigation";
 import { ADMIN_COOKIE, createSessionToken, isAdmin, passwordMatches } from "@/lib/news/auth";
 import { runIngest } from "@/lib/news/ingest/pipeline";
 import { makeCover } from "@/lib/news/covers";
+import { sendDigest } from "@/lib/news/digest";
+import { TelegramError } from "@/lib/news/ingest/telegram";
 import { publishArticle } from "@/lib/news/publish";
 import { getStore } from "@/lib/news/store";
 import { videoIdFrom } from "@/lib/news/videos";
@@ -66,6 +68,19 @@ export async function drawCover(id: string, locale: string) {
     }
   }
   refresh();
+  redirect(`/${locale}/news/admin?notice=${notice}`);
+}
+
+/** Posts the digest right away, of the week when the day is too quiet: shows that the bot and the channel work. */
+export async function postDigest(locale: string) {
+  await requireAdmin();
+  let notice = "telegram-few";
+  try {
+    if ((await sendDigest("day")) === "sent" || (await sendDigest("week")) === "sent") notice = "telegram-sent";
+  } catch (err) {
+    console.error(err instanceof Error ? err.message : String(err));
+    notice = `telegram-${err instanceof TelegramError ? err.problem : "failed"}`;
+  }
   redirect(`/${locale}/news/admin?notice=${notice}`);
 }
 

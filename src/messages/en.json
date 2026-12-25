@@ -366,6 +366,24 @@
                 "text": "Money, documents and shopping"
             }
         },
+        "telegram": {
+            "day": "The main news of the day",
+            "week": "The main news of the week",
+            "rates": "Rates on {date}",
+            "currencies": {
+                "USD": "Dollar",
+                "EUR": "Euro",
+                "RUB": "Rouble",
+                "CNY": "Yuan",
+                "GBP": "Pound",
+                "TRY": "Lira",
+                "KZT": "Tenge"
+            },
+            "today": "up to {temp} today",
+            "tip": "Tip of the day",
+            "all": "All news",
+            "follow": "The main news every morning in our Telegram channel"
+        },
         "about": {
             "title": "How we work",
             "p1": "We follow outlets in Kazakhstan and around the world, bring together reports about the same event and tell it briefly. Links to the sources stand under every story.",

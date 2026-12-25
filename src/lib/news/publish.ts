@@ -2,13 +2,13 @@ import { newsConfig } from "./config";
 import { coverForRelease } from "./covers";
 import { postToTelegram } from "./ingest/telegram";
 import { getStore } from "./store";
-import type { Article } from "./types";
+import { isBrief, type Article } from "./types";
 import { absoluteUrl, articlePath } from "./urls";
 import { videoFor } from "./videos";
 
-/** Announces a published article in the Telegram channel (main language only). */
+/** Announces a published article in the Telegram channel: main language only, without the briefs. */
 export async function announce(article: Article): Promise<void> {
-  if (article.status !== "published" || article.locale !== newsConfig.contentLocales[0]) return;
+  if (article.status !== "published" || article.locale !== newsConfig.contentLocales[0] || isBrief(article)) return;
   await postToTelegram(article, absoluteUrl(articlePath(article.locale, article.slug)));
 }
 

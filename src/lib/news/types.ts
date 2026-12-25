@@ -17,6 +17,8 @@ export const IMPACT_PREFIX = "> ";
 
 /** Up to this importance a story is a short note: two or three sentences, no cover. */
 export const BRIEF_IMPORTANCE = 2;
+/** A short note by the AI desk: it goes to the list of briefs and gets no post of its own in the channel. */
+export const isBrief = (a: { aiGenerated: boolean; importance: number }) => a.aiGenerated && a.importance <= BRIEF_IMPORTANCE;
 
 /** Stored as the image credit of covers drawn by AI. */
 export const AI_IMAGE_CREDIT = "ai";

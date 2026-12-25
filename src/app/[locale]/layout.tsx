@@ -31,6 +31,9 @@ export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
 
+/** Texts of single pages: server pages need no copy in the browser, and the interactive ones pass their own. */
+const PAGE_TEXTS = new Set(["about", "ads", "calc", "guides", "scam", "telegram", "useful", "widgets"]);
+
 export default async function RootLayout({
   children,
   params
@@ -45,9 +48,8 @@ export default async function RootLayout({
     notFound();
   }
 
-  // Providing all messages to the client
-  // side is the easiest way to get started
-  const messages = await getMessages();
+  const all = await getMessages();
+  const messages = { ...all, News: Object.fromEntries(Object.entries(all.News).filter(([key]) => !PAGE_TEXTS.has(key))) };
 
   return (
     <html lang={locale}>

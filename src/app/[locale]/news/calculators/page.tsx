@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { NextIntlClientProvider } from "next-intl";
+import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import Calculators from "@/components/news/Calculators";
 import { YEARS, type Year } from "@/lib/news/calculators";
 import { newsConfig } from "@/lib/news/config";
@@ -29,7 +30,9 @@ export default async function CalculatorsPage({ params }: Props) {
     <main className="max-w-3xl">
       <h1 className="font-serif text-3xl font-bold tracking-tight text-stone-950 md:text-4xl">{t("title")}</h1>
       <p className="mb-10 mt-3 text-lg leading-relaxed text-stone-700">{t("intro")}</p>
-      <Calculators defaultYear={currentYear()} />
+      <NextIntlClientProvider messages={{ News: { calc: (await getMessages()).News.calc } }}>
+        <Calculators defaultYear={currentYear()} />
+      </NextIntlClientProvider>
     </main>
   );
 }

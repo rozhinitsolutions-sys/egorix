@@ -26,6 +26,12 @@ export function formatToday(locale: string): string {
   }).format(new Date());
 }
 
+/** "Суббота, 26 декабря" */
+export function formatDay(now: number, locale: string): string {
+  const day = new Intl.DateTimeFormat(intlLocale(locale), { weekday: "long", day: "numeric", month: "long", timeZone: newsConfig.timeZone }).format(now);
+  return day.charAt(0).toUpperCase() + day.slice(1);
+}
+
 /** "5 минут назад" for the last day, the date and time after that. */
 export function timeAgo(iso: string, locale: string, now = Date.now()): string {
   const diffMin = Math.round((now - new Date(iso).getTime()) / 60_000);

@@ -31,6 +31,7 @@
 | Режим без ИИ: заголовок, короткий анонс и ссылка, как блок новостей в поисковике | `digestStory()` в `rewrite.ts` |
 | Чувствительные темы попадают в черновики, а не сразу на сайт | `pipeline.ts`, админка |
 | Автопостинг в Telegram-канал | `src/lib/news/ingest/telegram.ts` |
+| Утренняя подборка в Telegram | `src/lib/news/digest.ts`, `src/app/api/cron/digest` |
 | Запуск по расписанию | `/api/cron/ingest`, `.github/workflows/news-ingest.yml`, `npm run ingest` |
 | Лента, рубрики, страница новости, «По теме», «Обсуждают» | `src/app/[locale]/news/**`, `src/components/news/**` |
 | Комментарии: ответы, антиспам (скрытое поле-ловушка, проверка скорости заполнения, лимит на IP), фильтр мата, ссылок и капса, по желанию ИИ-модерация | `src/app/api/comments/route.ts`, `src/lib/news/moderation.ts` |
@@ -135,6 +136,11 @@ select cron.schedule('news-ingest', '3 1-17/2 * * *', $$
   select net.http_post(url := 'https://САЙТ/api/cron/ingest', timeout_milliseconds := 300000,
     headers := jsonb_build_object('Authorization', 'Bearer ' || (select decrypted_secret from vault.decrypted_secrets where name = 'cron_secret')))
 $$);
+-- Утренняя подборка в Telegram, 8:30 в Алматы.
+select cron.schedule('news-digest', '30 3 * * *', $$
+  select net.http_post(url := 'https://САЙТ/api/cron/digest', timeout_milliseconds := 60000,
+    headers := jsonb_build_object('Authorization', 'Bearer ' || (select decrypted_secret from vault.decrypted_secrets where name = 'cron_secret')))
+$$);
 select cron.schedule('news-publish', '*/5 * * * *', $$
   select net.http_post(url := 'https://САЙТ/api/cron/publish', timeout_milliseconds := 60000,
     headers := jsonb_build_object('Authorization', 'Bearer ' || (select decrypted_secret from vault.decrypted_secrets where name = 'cron_secret')))
@@ -210,7 +216,7 @@ $$);
 - **Google Search Console:** подтвердить сайт, отправить `/sitemap.xml` и `/news-sitemap.xml`.
 - **Google News / Publisher Center:** нужны страницы «О проекте», «Редакционная политика», «Контакты» с реальными данными. Прозрачность важна для попадания в выдачу.
 - **Яндекс Вебмастер:** для русскоязычной аудитории.
-- **Telegram — главный канал в Казахстане.** Создайте канал, добавьте бота администратором, пропишите `TELEGRAM_BOT_TOKEN` и `TELEGRAM_CHAT_ID`. Новости будут публиковаться автоматически.
+- **Telegram — главный канал в Казахстане.** Создайте канал, добавьте бота администратором, пропишите `TELEGRAM_BOT_TOKEN` и `TELEGRAM_CHAT_ID`. Дальше всё само: новости выходят в канале по одной (заметки из «Коротко» не дублируются), а в 8:30 приходит подборка: до пяти главных новостей за сутки, курсы, погода и совет дня. Подборка собирается без ИИ (`src/lib/news/digest.ts`) и не выходит, если новостей меньше трёх. Проверить канал можно кнопкой «Подборка в Telegram» в админке. Ссылка на открытый канал появляется в подвале сайта и под статьями.
 - **Социальные сети:** Instagram и Threads вручную, 2–3 главные новости дня в виде карточек.
 - **Скорость:** страницы рендерятся на сервере, виджеты подгружаются потоково, так что медленное внешнее API не задерживает страницу.
 
