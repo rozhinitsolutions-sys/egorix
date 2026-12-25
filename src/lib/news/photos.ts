@@ -75,15 +75,21 @@ number: the number of the photo, or 0 when none fits. When in doubt, 0: a drawin
 
 /** A free photo of the subject from Wikimedia Commons, or null. */
 export async function findPhoto(article: { title: string; lead: string }, query: string, used: ReadonlySet<string>): Promise<Photo | null> {
-  const photos = usablePhotos(await search(query), used).slice(0, 8);
-  if (photos.length === 0) return null;
+  const pages = await search(query);
+  const photos = usablePhotos(pages, used).slice(0, 8);
+  if (photos.length === 0) {
+    console.info(`photo "${query}": ${pages.length} found, none usable`);
+    return null;
+  }
   const answer = await askAi({
     system: CHOICE_SYSTEM,
     prompt: `<article>\n${article.title}\n\n${article.lead}\n</article>\n\n<photos>\n${photos.map((p, i) => `${i + 1}. ${p.description}${p.date ? ` (${p.date})` : ""}`).join("\n")}\n</photos>`,
     schema: ChoiceSchema,
     light: true,
   });
-  return answer.kind === "refused" ? null : (photos[answer.data.number - 1] ?? null);
+  const photo = answer.kind === "refused" ? null : (photos[answer.data.number - 1] ?? null);
+  console.info(`photo "${query}": ${pages.length} found, ${photos.length} usable, ${photo ? photo.credit.page : `none fits: ${photos.map((p) => p.description.slice(0, 60)).join("; ")}`}`);
+  return photo;
 }
 
 /** Only made smaller: a cropped copy would be a new version of the work under some licences. */

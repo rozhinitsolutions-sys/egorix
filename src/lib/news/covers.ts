@@ -63,6 +63,7 @@ export async function makeCover(article: Article, options: { usedPhotos?: Readon
   });
   if (answer.kind === "refused" || !answer.data.suitable) return { kind: "unsuitable" };
   const query = answer.data.photo_query.trim();
+  if (options.usedPhotos && !query) console.info(`photo: no search for "${article.title}"`);
   if (options.usedPhotos && query && newsConfig.covers.photos) {
     try {
       const photo = await findPhoto(article, query, options.usedPhotos);
