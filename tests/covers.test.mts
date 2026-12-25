@@ -21,7 +21,7 @@ const srv = await startServer((req, res, body) => {
   res.end(JSON.stringify({ choices: [{ finish_reason: "stop", message: { content: JSON.stringify(scene) } }] }));
 });
 Object.assign(process.env, {
-  OPENROUTER_API_KEY: "or-test", OPENROUTER_BASE_URL: srv.url, NEWS_AI: "auto", NEWS_COVERS: "", NEWS_COVER_MODEL: "", NEWS_COVERS_PER_DAY: "3",
+  OPENROUTER_API_KEY: "or-test", OPENROUTER_BASE_URL: srv.url, NEWS_AI: "auto", NEWS_COVERS: "", NEWS_PHOTOS: "false", NEWS_COVER_MODEL: "", NEWS_COVERS_PER_DAY: "3",
   NEWS_DATA_DIR: await mkdtemp(path.join(tmpdir(), "news-covers-test-")), SUPABASE_SERVICE_ROLE_KEY: "", TELEGRAM_BOT_TOKEN: "",
 });
 const { publishArticle } = await import("../src/lib/news/publish");
@@ -38,7 +38,7 @@ const publish = async (a: Article) => {
 };
 
 beforeEach(() => {
-  scene = { suitable: true, scene: "A rocket over the sea" };
+  scene = { suitable: true, scene: "A rocket over the sea", photo_query: "" };
   imageStatus = [];
   images = [];
 });
@@ -67,10 +67,10 @@ test("a tragedy gets no picture, and a failed picture does not stop the news", a
   // Two AI covers were made for "rocket", one for "chip": lift the limit for this check.
   const { newsConfig } = await import("../src/lib/news/config");
   Object.assign(newsConfig.covers, { maxPerDay: 10 });
-  scene = { suitable: false, scene: "" };
+  scene = { suitable: false, scene: "", photo_query: "" };
   const sad = await publish(await add("crash"));
   assert.deepEqual([sad.status, sad.imageUrl, images.length], ["published", null, 0]);
-  scene = { suitable: true, scene: "A bridge" };
+  scene = { suitable: true, scene: "A bridge", photo_query: "" };
   imageStatus = [402];
   const failed = await publish(await add("bridge"));
   assert.deepEqual([failed.status, failed.imageUrl], ["published", null]);

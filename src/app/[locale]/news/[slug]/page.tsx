@@ -16,7 +16,7 @@ import { toPublic } from "@/lib/news/comments";
 import { newsConfig } from "@/lib/news/config";
 import { formatDateTime } from "@/lib/news/format";
 import { getStore } from "@/lib/news/store";
-import { AI_IMAGE_CREDIT, IMPACT_PREFIX, type Article } from "@/lib/news/types";
+import { AI_IMAGE_CREDIT, IMPACT_PREFIX, photoCredit, type Article } from "@/lib/news/types";
 import { absoluteUrl, articlePath } from "@/lib/news/urls";
 
 export const revalidate = 60;
@@ -70,6 +70,7 @@ export default async function ArticlePage({ params }: { params: Params }) {
   ]);
   const url = absoluteUrl(articlePath(article.locale, article.slug));
   const category = t(`categories.${article.category}`);
+  const photo = photoCredit(article.imageCredit);
 
   // Another outlet may have joined the list after a single-source article went out.
   const level = article.verification?.level;
@@ -130,7 +131,26 @@ export default async function ArticlePage({ params }: { params: Params }) {
             <Cover article={article} />
             {article.imageCredit && (
               <figcaption className="mt-2 text-xs text-stone-500">
-                {article.imageCredit === AI_IMAGE_CREDIT ? t("aiImage") : `${t("photo")}: ${article.imageCredit}`}
+                {photo ? (
+                  <>
+                    {t("archivePhoto")}:{" "}
+                    <a href={photo.page} target="_blank" rel="noopener noreferrer" className="underline hover:text-stone-950">
+                      {photo.author}
+                    </a>
+                    , Wikimedia Commons,{" "}
+                    {photo.licenseUrl ? (
+                      <a href={photo.licenseUrl} target="_blank" rel="license noopener noreferrer" className="underline hover:text-stone-950">
+                        {photo.license}
+                      </a>
+                    ) : (
+                      photo.license
+                    )}
+                  </>
+                ) : article.imageCredit === AI_IMAGE_CREDIT ? (
+                  t("aiImage")
+                ) : (
+                  `${t("photo")}: ${article.imageCredit}`
+                )}
               </figcaption>
             )}
           </figure>

@@ -21,6 +21,19 @@ export const BRIEF_IMPORTANCE = 2;
 /** Stored as the image credit of covers drawn by AI. */
 export const AI_IMAGE_CREDIT = "ai";
 
+/** Whom to name under a free photo. Stored as JSON in the image credit. */
+export type PhotoCredit = { author: string; license: string; licenseUrl: string | null; page: string };
+
+export function photoCredit(credit: string | null): PhotoCredit | null {
+  if (!credit?.startsWith("{")) return null;
+  try {
+    const c = JSON.parse(credit) as PhotoCredit;
+    return c.author && c.license && c.page ? c : null;
+  } catch {
+    return null;
+  }
+}
+
 export type ArticleStatus = "published" | "queued" | "draft" | "hidden";
 
 /** A YouTube video shown with an article. */

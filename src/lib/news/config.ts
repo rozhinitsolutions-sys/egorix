@@ -119,7 +119,10 @@ export const newsConfig = {
   covers: {
     enabled: aiEnabled && aiProvider === "openrouter" && bool("NEWS_COVERS", true),
     model: env("NEWS_COVER_MODEL") ?? "recraft/recraft-v4.1-flash",
-    /** Spending limit: articles beyond it get the standard cover. */
+    /** Look for a free photo on Wikimedia Commons first and draw only when none fits. */
+    photos: bool("NEWS_PHOTOS", true),
+    photoApi: env("NEWS_PHOTO_API") ?? "https://commons.wikimedia.org/w/api.php",
+    /** Spending limit on drawings: articles beyond it get the standard cover. */
     maxPerDay: int("NEWS_COVERS_PER_DAY", 40),
   },
 
