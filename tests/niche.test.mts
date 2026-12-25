@@ -51,3 +51,9 @@ test("after the daily limit a run spends no tokens", async () => {
   const run = await runIngest();
   assert.deepEqual([run.created, run.errors, asked - before], [0, [], 0]);
 });
+
+test("a hidden story does not use up the daily limit", async () => {
+  const [first] = await getStore().listArticles({ limit: 1 });
+  await getStore().updateArticle(first.id, { status: "hidden" });
+  assert.equal((await runIngest()).created, 1);
+});

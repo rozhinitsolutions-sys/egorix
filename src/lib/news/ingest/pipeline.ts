@@ -230,7 +230,7 @@ export async function runIngest(options: { maxArticles?: number; log?: Log } = {
     const now = Date.now();
     const perDay = newsConfig.ingest.maxPerDay;
     const lastDay = perDay > 0 ? await store.recentArticles(new Date(now - 24 * 3_600_000).toISOString()) : [];
-    const outToday = new Set(lastDay.filter((a) => a.status !== "draft").map((a) => a.storyKey)).size;
+    const outToday = new Set(lastDay.filter((a) => a.status === "published" || a.status === "queued").map((a) => a.storyKey)).size;
     const maxArticles = Math.min(options.maxArticles ?? newsConfig.ingest.maxArticlesPerRun, perDay > 0 ? Math.max(0, perDay - outToday) : Infinity);
     if (maxArticles === 0) {
       log(`The daily limit of ${perDay} stories is reached`);
