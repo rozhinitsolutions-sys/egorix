@@ -70,8 +70,8 @@ export async function scheduleStories(stories: Article[][], now = Date.now()): P
   }
 }
 
-/** Publishes the queued stories whose time has come. Returns how many articles went out. */
-export async function releaseDue(now = Date.now()): Promise<number> {
+/** Publishes the queued stories whose time has come and returns their articles. */
+export async function releaseDue(now = Date.now()): Promise<Article[]> {
   const store = getStore();
   const due = (await store.listArticles({ status: "queued", limit: 200 }))
     .filter((a) => Date.parse(a.publishedAt) <= now)
@@ -79,5 +79,5 @@ export async function releaseDue(now = Date.now()): Promise<number> {
   const keys = [...new Set(due.map((a) => a.storyKey))].slice(0, MAX_PER_TICK);
   const chosen = due.filter((a) => keys.includes(a.storyKey));
   for (const article of chosen) await publishArticle(article.id);
-  return chosen.length;
+  return chosen;
 }

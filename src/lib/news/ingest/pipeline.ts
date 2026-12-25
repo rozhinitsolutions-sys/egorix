@@ -185,7 +185,14 @@ async function before<T>(deadline: number, work: Promise<T>): Promise<T> {
   }
 }
 
-export async function runIngest(options: { maxArticles?: number; log?: Log } = {}): Promise<IngestRun> {
+type Options = {
+  maxArticles?: number;
+  log?: Log;
+  /** Called for every article whose page looks different now. */
+  onChange?: (article: Article) => void;
+};
+
+export async function runIngest(options: Options = {}): Promise<IngestRun> {
   if (running) throw new Error("a collection run is already in progress");
   running = true;
   const log: Log = options.log ?? (() => {});
@@ -280,6 +287,7 @@ export async function runIngest(options: { maxArticles?: number; log?: Log } = {
           if (extra.length) {
             article.sources = [...article.sources, ...extra];
             await store.updateArticle(article.id, { sources: article.sources });
+            options.onChange?.(article);
           }
         }
         await store.markSeen(story.items.map((i) => ({ url: i.url, title: i.title, sourceId: i.sourceId })));
@@ -331,7 +339,7 @@ export async function runIngest(options: { maxArticles?: number; log?: Log } = {
       }
     });
     if (queued.length) await scheduleStories(queued);
-    if (newsConfig.queue.enabled) await releaseDue();
+    if (newsConfig.queue.enabled) for (const article of await releaseDue()) options.onChange?.(article);
   } catch (err) {
     run.errors.push(err instanceof Error ? err.message : String(err));
   } finally {

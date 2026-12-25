@@ -7,7 +7,7 @@ import { formatDateTime } from "@/lib/news/format";
 import { holdLabel } from "@/lib/news/ingest/verify";
 import { getStore } from "@/lib/news/store";
 import type { Article } from "@/lib/news/types";
-import { collectNow, deleteArticle, deleteComment, drawCover, login, logout, setArticleStatus, setArticleVideo, setCommentStatus } from "./actions";
+import { collectNow, deleteArticle, deleteComment, drawCover, login, logout, refreshPages, setArticleStatus, setArticleVideo, setCommentStatus } from "./actions";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
@@ -31,7 +31,7 @@ function ArticleRow({ a, locale }: { a: Article; locale: string }) {
   return (
     <li className="flex flex-wrap items-center gap-3 py-3">
       <div className="min-w-0 flex-1">
-        <Link href={`/news/${a.slug}`} className="font-medium text-stone-950 hover:text-red-900">
+        <Link href={a.status === "published" ? `/news/${a.slug}` : `/news/admin/preview/${a.slug}`} className="font-medium text-stone-950 hover:text-red-900">
           {a.title}
         </Link>
         <div className="text-xs text-stone-500">
@@ -152,6 +152,11 @@ export default async function AdminPage({ params, searchParams }: Props) {
           <Link href="/news/admin/banners" className={btn}>
             Баннеры
           </Link>
+          <form action={refreshPages}>
+            <button className={btn} title="Сайт сам показывает всё, что вы меняете здесь. Кнопка нужна, если что-то изменили прямо в базе данных.">
+              Обновить страницы
+            </button>
+          </form>
           <form action={collectNow}>
             <button className={btnPrimary}>Собрать сейчас</button>
           </form>

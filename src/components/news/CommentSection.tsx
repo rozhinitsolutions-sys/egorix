@@ -3,18 +3,9 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import type { PublicComment } from "@/lib/news/comments";
+import { formatShortTime } from "@/lib/news/intl";
 
 type FormState = { kind: "idle" } | { kind: "sending" } | { kind: "done"; message: string } | { kind: "error"; message: string };
-
-function formatTime(iso: string, locale: string, timeZone: string) {
-  return new Intl.DateTimeFormat(locale === "kk" ? "kk-KZ" : locale, {
-    day: "numeric",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZone,
-  }).format(new Date(iso));
-}
 
 function CommentForm({
   articleId,
@@ -153,7 +144,7 @@ export default function CommentSection({
       <div className="mb-1 flex items-baseline gap-3">
         <span className="font-semibold text-stone-950">{c.authorName}</span>
         <time dateTime={c.createdAt} className="text-xs text-stone-500">
-          {formatTime(c.createdAt, locale, timeZone)}
+          {formatShortTime(c.createdAt, locale, timeZone)}
         </time>
       </div>
       <p className="whitespace-pre-line text-[15px] leading-relaxed text-stone-800">{c.body}</p>

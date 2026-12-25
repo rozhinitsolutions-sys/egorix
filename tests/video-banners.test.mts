@@ -56,14 +56,17 @@ test("a banner runs on its first and last day in the site's time zone", () => {
   assert.equal(isRunning({ ...b, active: false }, "2026-12-22"), false);
 });
 
-test("only running banners of the place are shown, and views and clicks are counted apart", async () => {
+test("a place gets the banners of today and tomorrow, and views and clicks are counted apart", async () => {
   const store = getStore();
   const shown = await store.addBanner(banner);
+  const inDays = (n: number) => siteDate(Date.now() + n * 86_400_000);
+  const tomorrow = await store.addBanner({ ...banner, startsOn: inDays(1) });
+  await store.addBanner({ ...banner, startsOn: inDays(3) });
   await store.addBanner({ ...banner, endsOn: "2020-01-01" });
   await store.addBanner({ ...banner, slot: "sidebar" });
-  assert.deepEqual((await bannersFor("top")).map((b) => b.id), [shown.id]);
+  assert.deepEqual((await bannersFor("top")).map((b) => b.id).sort(), [shown.id, tomorrow.id].sort());
   await Promise.all([store.countBanner(shown.id, "view"), store.countBanner(shown.id, "view"), store.countBanner(shown.id, "click")]);
-  const [b] = await bannersFor("top");
+  const b = (await bannersFor("top")).find((x) => x.id === shown.id)!;
   assert.deepEqual([b.views, b.clicks], [2, 1]);
 });
 

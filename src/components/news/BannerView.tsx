@@ -1,8 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { dayIn } from "@/lib/news/intl";
+import { coversDay, type Banner } from "@/lib/news/types";
 
-export type BannerData = { id: string; link: string; imageUrl: string; advertiser: string };
+type BannerData = Pick<Banner, "id" | "link" | "imageUrl" | "advertiser" | "startsOn" | "endsOn">;
+type Props = { banners: BannerData[]; label: string; width: number; height: number; timeZone: string };
 
 function count(id: string, event: "view" | "click") {
   // The editor looking at the admin page is not an audience.
@@ -16,14 +19,17 @@ function count(id: string, event: "view" | "click") {
 }
 
 /** Shows one of the banners at random and counts a view once half of it was on screen for a second. */
-export default function BannerView({ banners, label, width, height }: { banners: BannerData[]; label: string; width: number; height: number }) {
+export default function BannerView({ banners, label, width, height, timeZone }: Props) {
   const ref = useRef<HTMLAnchorElement>(null);
-  // Chosen in the browser: the page itself is cached and the same for everyone.
-  const [banner, setBanner] = useState<BannerData | null>(null);
+  // Chosen in the browser: the page is the same for everyone and may be from yesterday.
+  // undefined until then, null when none of the banners runs today.
+  const [banner, setBanner] = useState<BannerData | null>();
   useEffect(() => {
-    const timer = setTimeout(() => setBanner(banners[Math.floor(Math.random() * banners.length)] ?? null), 0);
+    const today = dayIn(timeZone);
+    const running = banners.filter((b) => coversDay(b, today));
+    const timer = setTimeout(() => setBanner(running[Math.floor(Math.random() * running.length)] ?? null), 0);
     return () => clearTimeout(timer);
-  }, [banners]);
+  }, [banners, timeZone]);
 
   const id = banner?.id;
   useEffect(() => {
@@ -48,6 +54,7 @@ export default function BannerView({ banners, label, width, height }: { banners:
     };
   }, [id]);
 
+  if (banner === null) return null;
   return (
     <aside aria-label={label}>
       <p className="mb-1 text-[11px] text-stone-500">

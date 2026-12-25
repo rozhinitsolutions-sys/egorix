@@ -1,11 +1,12 @@
 import { getTranslations } from "next-intl/server";
-import { Link } from "@/i18n/routing";
-import { contentLocaleFor } from "@/lib/news/config";
+import { notFound } from "next/navigation";
+import { contentLocaleFor, newsConfig } from "@/lib/news/config";
 import { getStore } from "@/lib/news/store";
 import { BRIEF_IMPORTANCE, type Article, type CategoryId } from "@/lib/news/types";
-import { Fragment, Suspense } from "react";
+import { Fragment } from "react";
 import ArticleCard from "./ArticleCard";
 import BannerPlace from "./BannerPlace";
+import NewsLink from "./NewsLink";
 import Sidebar from "./Sidebar";
 import VideoStrip from "./VideoStrip";
 
@@ -26,6 +27,7 @@ export default async function Feed({ locale, category, page }: { locale: string;
   const rows = await store.listArticles({ locale: contentLocale, category, limit: PAGE_SIZE + 1, offset: (page - 1) * PAGE_SIZE });
   const hasMore = rows.length > PAGE_SIZE;
   const articles = rows.slice(0, PAGE_SIZE);
+  if (page > 1 && articles.length === 0) notFound();
   const hero = page === 1 ? pickHero(articles) : undefined;
   const others = articles.filter((a) => a.id !== hero?.id);
   const isBrief = (a: Article) => a.aiGenerated && a.importance <= BRIEF_IMPORTANCE;
@@ -42,7 +44,11 @@ export default async function Feed({ locale, category, page }: { locale: string;
             {t("contentLanguageNote")}
           </p>
         )}
-        {category && <h1 className="text-3xl font-serif font-bold tracking-tight text-stone-950 md:text-4xl">{t(`categories.${category}`)}</h1>}
+        {category ? (
+          <h1 className="text-3xl font-serif font-bold tracking-tight text-stone-950 md:text-4xl">{t(`categories.${category}`)}</h1>
+        ) : (
+          <h1 className="sr-only">{`${newsConfig.siteName} — ${t("tagline")}`}</h1>
+        )}
 
         {articles.length === 0 && (
           <div className="rounded-sm border border-dashed border-stone-300 p-10 text-center">
@@ -57,11 +63,7 @@ export default async function Feed({ locale, category, page }: { locale: string;
           </section>
         )}
 
-        {page === 1 && !category && (
-          <Suspense fallback={null}>
-            <VideoStrip locale={locale} />
-          </Suspense>
-        )}
+        {page === 1 && !category && <VideoStrip locale={locale} />}
 
         {rest.length > 0 && (
           <section>
@@ -95,17 +97,17 @@ export default async function Feed({ locale, category, page }: { locale: string;
         {(page > 1 || hasMore) && (
           <nav className="flex items-center justify-between border-t border-stone-200 pt-6 text-sm">
             {page > 1 ? (
-              <Link href={page === 2 ? base : `${base}?page=${page - 1}`} className="text-red-800 hover:text-red-900">
+              <NewsLink href={page === 2 ? base : `${base}/page/${page - 1}`} className="text-red-800 hover:text-red-900">
                 {t("newer")}
-              </Link>
+              </NewsLink>
             ) : (
               <span />
             )}
             <span className="text-stone-500">{t("page", { page })}</span>
             {hasMore ? (
-              <Link href={`${base}?page=${page + 1}`} className="text-red-800 hover:text-red-900">
+              <NewsLink href={`${base}/page/${page + 1}`} className="text-red-800 hover:text-red-900">
                 {t("older")}
-              </Link>
+              </NewsLink>
             ) : (
               <span />
             )}

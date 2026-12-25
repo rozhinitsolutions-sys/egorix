@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Outfit, Source_Serif_4 } from "next/font/google";
 import "../globals.css";
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
-import { getMessages } from 'next-intl/server';
+import { getMessages, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { routing } from '@/i18n/routing';
 
@@ -27,10 +27,6 @@ export const metadata: Metadata = {
   description: "We build high-load systems and websites on Next.js. Fast. Technological. No BS.",
 };
 
-export function generateStaticParams() {
-  return routing.locales.map((locale) => ({ locale }));
-}
-
 export default async function RootLayout({
   children,
   params
@@ -45,16 +41,16 @@ export default async function RootLayout({
     notFound();
   }
 
-  // Providing all messages to the client
-  // side is the easiest way to get started
-  const messages = await getMessages();
+  // Without this the language is read from the request, and no page can be kept ready.
+  setRequestLocale(locale);
+  const { Hero } = await getMessages();
 
   return (
     <html lang={locale}>
       <body
         className={`${inter.variable} ${outfit.variable} ${serif.variable} antialiased bg-black text-white font-sans selection:bg-cyan-500 selection:text-black overflow-x-hidden`}
       >
-        <NextIntlClientProvider messages={messages}>
+        <NextIntlClientProvider messages={{ Hero }}>
           {children}
         </NextIntlClientProvider>
       </body>

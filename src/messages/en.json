@@ -187,6 +187,17 @@
             "p4": "Texts and some illustrations are produced by artificial intelligence under rules set by the newsroom. Before publication the facts are checked against the sources separately. Such stories and pictures are marked.",
             "p5": "Advertising is always labelled and does not influence the news.",
             "p6": "If you see a mistake, write in the comments under the story. We will check and correct it."
+        },
+        "sections": "Sections",
+        "notFound": {
+            "title": "Page not found",
+            "text": "The article may have been taken down, or the address has a typo.",
+            "home": "To the latest news"
+        },
+        "error": {
+            "title": "The page did not open",
+            "text": "Please try again in a minute.",
+            "retry": "Reload"
         }
     }
 }

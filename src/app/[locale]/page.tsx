@@ -4,6 +4,14 @@ import Portfolio from "@/components/Portfolio";
 import Manifesto from "@/components/Manifesto";
 import TechStack from "@/components/TechStack";
 import Footer from "@/components/Footer";
+import { routing } from "@/i18n/routing";
+
+// The studio's page is the same for everyone and needs no data: it is built in advance.
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return routing.locales.map((locale) => ({ locale }));
+}
 
 export default function Home() {
   return (

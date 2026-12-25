@@ -3,6 +3,7 @@ import { z } from "zod";
 import { toPublic } from "@/lib/news/comments";
 import { newsConfig } from "@/lib/news/config";
 import { aiCheckComment, checkComment, hashIp } from "@/lib/news/moderation";
+import { refreshArticle } from "@/lib/news/refresh";
 import { sameOrigin } from "@/lib/news/request";
 import { getStore } from "@/lib/news/store";
 
@@ -74,5 +75,6 @@ export async function POST(req: NextRequest) {
     moderationNote: verdict.note,
     ipHash,
   });
+  if (comment.status === "approved") refreshArticle(article.slug);
   return NextResponse.json({ status: comment.status, comment: toPublic(comment) }, { status: 201 });
 }

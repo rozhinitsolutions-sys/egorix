@@ -89,13 +89,15 @@ test("first run groups the same story from two outlets and skips old items", asy
 
 test("second run attaches a new outlet to the published story instead of duplicating it", async () => {
   round = 2;
-  const run = await runIngest();
+  const changed: string[] = [];
+  const run = await runIngest({ onChange: (a) => changed.push(a.slug) });
   assert.equal(run.created, 0);
   assert.equal(run.merged, 1);
   const articles = await getStore().listArticles({ locale: "ru", limit: 10 });
   assert.equal(articles.length, 3);
   const budget = articles.find((a) => a.title.includes("бюджет"))!;
   assert.equal(budget.sources.length, 3);
+  assert.deepEqual(changed, [budget.slug], "its page is refreshed, the others are not");
   const runs = await getStore().lastRuns(5);
   assert.equal(runs.length, 2);
 });

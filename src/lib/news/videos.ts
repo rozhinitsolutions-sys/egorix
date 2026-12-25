@@ -47,7 +47,7 @@ async function channelVideos({ id, name }: (typeof CHANNELS)[number]): Promise<V
   if (last && Date.now() < last.pausedUntil) return last.videos;
   try {
     const res = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${id}`, {
-      next: { revalidate: 1800 },
+      next: { revalidate: 3600 },
       signal: AbortSignal.timeout(8000),
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);

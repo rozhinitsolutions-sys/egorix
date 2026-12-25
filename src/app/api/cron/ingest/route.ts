@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { cronAuthorized } from "@/lib/news/cron-auth";
 import { runIngest } from "@/lib/news/ingest/pipeline";
+import { refreshArticle, refreshLists } from "@/lib/news/refresh";
 
 export const dynamic = "force-dynamic";
 // AI rewriting of several stories takes a while; raise the platform limit.
@@ -14,7 +15,8 @@ export const maxDuration = 300;
 async function handle(req: NextRequest) {
   if (!cronAuthorized(req)) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   try {
-    const run = await runIngest();
+    const run = await runIngest({ onChange: (article) => refreshArticle(article.slug) });
+    refreshLists();
     // 502 when no feed could be read at all, so the scheduler shows a failed run.
     const allFeedsDown = run.sources.length > 0 && run.sources.every((s) => !s.ok);
     const status = allFeedsDown ? 502 : run.errors.length && run.created === 0 ? 207 : 200;

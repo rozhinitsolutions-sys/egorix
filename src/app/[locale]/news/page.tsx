@@ -1,17 +1,13 @@
 import { setRequestLocale } from "next-intl/server";
 import Feed from "@/components/news/Feed";
 
-export const revalidate = 60;
+// For the videos and the comment counts. New articles appear at once.
+export const revalidate = 3600;
 
-export default async function NewsHome({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ locale: string }>;
-  searchParams: Promise<{ page?: string }>;
-}) {
+export const generateStaticParams = () => [];
+
+export default async function NewsHome({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const page = Math.max(1, Number.parseInt((await searchParams).page ?? "1", 10) || 1);
-  return <Feed locale={locale} page={page} />;
+  return <Feed locale={locale} page={1} />;
 }

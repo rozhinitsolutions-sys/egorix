@@ -4,9 +4,9 @@ import { notFound } from "next/navigation";
 import Feed from "@/components/news/Feed";
 import { isCategory } from "@/lib/news/config";
 
-export const revalidate = 60;
-
 type Params = Promise<{ locale: string; category: string }>;
+
+export const generateStaticParams = () => [];
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { locale, category } = await params;
@@ -15,10 +15,9 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   return { title: t(`categories.${category}`), alternates: { canonical: `/${locale}/news/category/${category}` } };
 }
 
-export default async function CategoryPage({ params, searchParams }: { params: Params; searchParams: Promise<{ page?: string }> }) {
+export default async function CategoryPage({ params }: { params: Params }) {
   const { locale, category } = await params;
   if (!isCategory(category)) notFound();
   setRequestLocale(locale);
-  const page = Math.max(1, Number.parseInt((await searchParams).page ?? "1", 10) || 1);
-  return <Feed locale={locale} category={category} page={page} />;
+  return <Feed locale={locale} category={category} page={1} />;
 }

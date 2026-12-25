@@ -1,6 +1,8 @@
+import { cache } from "react";
 import { newsConfig } from "./config";
+import { dayIn } from "./intl";
 import { getStore } from "./store";
-import type { Banner, BannerSlot } from "./types";
+import { coversDay, type Banner, type BannerSlot } from "./types";
 
 /** Picture sizes are twice the size on the page, for sharp screens. */
 export const BANNER_SLOTS: Record<BannerSlot, { label: string; width: number; height: number }> = {
@@ -12,20 +14,26 @@ export const BANNER_SLOTS: Record<BannerSlot, { label: string; width: number; he
 
 export const SLOT_IDS = Object.keys(BANNER_SLOTS) as BannerSlot[];
 
-/** Today's date in the site's time zone, as YYYY-MM-DD. */
+/** The date in the site's time zone, as YYYY-MM-DD. */
 export function siteDate(now = Date.now()): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: newsConfig.timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+  return dayIn(newsConfig.timeZone, now);
 }
 
-/** Both dates are included; an empty one means no limit. */
 export function isRunning(b: Banner, today = siteDate()): boolean {
-  return b.active && (!b.startsOn || b.startsOn <= today) && (!b.endsOn || b.endsOn >= today);
+  return b.active && coversDay(b, today);
 }
 
-/** Banners to show in a place now. Trouble with banners must never break a page. */
+/** A page has up to three places and asks the database once. */
+const allBanners = cache(() => getStore().listBanners());
+
+/**
+ * Banners of a place that run today or tomorrow: a page is kept for up to a day, and the
+ * browser looks at the dates once more. Trouble with banners must never break a page.
+ */
 export async function bannersFor(slot: BannerSlot): Promise<Banner[]> {
   try {
-    return (await getStore().listBanners()).filter((b) => b.slot === slot && isRunning(b));
+    const days = [siteDate(), siteDate(Date.now() + 86_400_000)];
+    return (await allBanners()).filter((b) => b.slot === slot && days.some((day) => isRunning(b, day)));
   } catch (err) {
     console.error(`banners: ${err instanceof Error ? err.message : String(err)}`);
     return [];

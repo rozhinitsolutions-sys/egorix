@@ -1,35 +1,10 @@
 import { getTranslations } from "next-intl/server";
-import { Suspense } from "react";
-import { Link } from "@/i18n/routing";
 import { newsConfig } from "@/lib/news/config";
-import { formatNumber, formatTemp, formatToday } from "@/lib/news/format";
 import { CATEGORY_IDS } from "@/lib/news/types";
-import { getRates } from "@/lib/news/widgets/currency";
-import { getWeather } from "@/lib/news/widgets/weather";
 import CategoryNav from "./CategoryNav";
+import { TopLine } from "./LiveWidgets";
 import NewsLanguageSwitcher from "./NewsLanguageSwitcher";
-
-async function Ticker({ locale }: { locale: string }) {
-  const [rates, weather] = await Promise.all([getRates(), getWeather()]);
-  const city = weather[0];
-  const sign = rates?.base === "KZT" ? "₸" : rates?.base === "RUB" ? "₽" : "";
-  return (
-    <div className="ml-auto flex items-center gap-4 tabular-nums">
-      {city && (
-        <span>
-          {city.city.name[locale] ?? city.city.name.ru}{" "}
-          <b className="text-stone-950">{formatTemp(city.temp)}</b>
-        </span>
-      )}
-      {rates?.rates.slice(0, 2).map((r) => (
-        <span key={r.code}>
-          {r.code} <b className="text-stone-950">{formatNumber(r.value / r.nominal, locale)}</b>
-          {sign}
-        </span>
-      ))}
-    </div>
-  );
-}
+import NewsLink from "./NewsLink";
 
 export default async function NewsHeader({ locale }: { locale: string }) {
   const t = await getTranslations({ locale, namespace: "News" });
@@ -43,21 +18,16 @@ export default async function NewsHeader({ locale }: { locale: string }) {
   return (
     <header className="sticky top-0 z-40 border-b border-stone-900 bg-white">
       <div className="border-b border-stone-200 text-xs text-stone-600">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-1.5">
-          <span className="hidden first-letter:uppercase sm:inline">{formatToday(locale)}</span>
-          <Suspense fallback={null}>
-            <Ticker locale={locale} />
-          </Suspense>
-        </div>
+        <TopLine />
       </div>
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3">
-        <Link href="/news" className="font-serif text-2xl font-bold tracking-tight text-stone-950 md:text-4xl">
+        <NewsLink href="/news" className="font-serif text-2xl font-bold tracking-tight text-stone-950 md:text-4xl">
           {newsConfig.siteName}
-        </Link>
+        </NewsLink>
         <NewsLanguageSwitcher />
       </div>
       <div className="mx-auto max-w-7xl px-4">
-        <CategoryNav items={nav} />
+        <CategoryNav items={nav} label={t("sections")} />
       </div>
     </header>
   );

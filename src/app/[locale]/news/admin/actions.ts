@@ -1,22 +1,18 @@
 "use server";
 
 import { cookies } from "next/headers";
-import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { ADMIN_COOKIE, createSessionToken, isAdmin, passwordMatches } from "@/lib/news/auth";
 import { runIngest } from "@/lib/news/ingest/pipeline";
 import { makeCover } from "@/lib/news/covers";
 import { publishArticle } from "@/lib/news/publish";
+import { refreshAll } from "@/lib/news/refresh";
 import { getStore } from "@/lib/news/store";
 import { videoIdFrom } from "@/lib/news/videos";
 import type { ArticleStatus, CommentStatus } from "@/lib/news/types";
 
 async function requireAdmin() {
   if (!(await isAdmin())) throw new Error("unauthorized");
-}
-
-function refresh() {
-  revalidatePath("/", "layout");
 }
 
 export async function login(formData: FormData) {
@@ -32,25 +28,29 @@ export async function login(formData: FormData) {
     path: "/",
     maxAge,
   });
-  refresh();
 }
 
 export async function logout() {
   (await cookies()).delete(ADMIN_COOKIE);
-  refresh();
+}
+
+/** For changes made past the site, straight in the database. */
+export async function refreshPages() {
+  await requireAdmin();
+  refreshAll();
 }
 
 export async function collectNow() {
   await requireAdmin();
   await runIngest().catch(() => undefined);
-  refresh();
+  refreshAll();
 }
 
 export async function setArticleStatus(id: string, status: ArticleStatus) {
   await requireAdmin();
   if (status === "published") await publishArticle(id);
   else await getStore().updateArticle(id, { status });
-  refresh();
+  refreshAll();
 }
 
 /** Draws a cover, or a new one in place of a poor one. */
@@ -65,7 +65,7 @@ export async function drawCover(id: string, locale: string) {
       console.error(err instanceof Error ? err.message : String(err));
     }
   }
-  refresh();
+  refreshAll();
   redirect(`/${locale}/news/admin?notice=${notice}`);
 }
 
@@ -85,24 +85,24 @@ export async function setArticleVideo(id: string, locale: string, formData: Form
     video = { id: videoId, title: info?.title ?? article?.title ?? "", channel: info?.author_name ?? "" };
   }
   await getStore().updateArticle(id, { video });
-  refresh();
+  refreshAll();
   redirect(`/${locale}/news/admin?notice=video-saved`);
 }
 
 export async function deleteArticle(id: string) {
   await requireAdmin();
   await getStore().deleteArticle(id);
-  refresh();
+  refreshAll();
 }
 
 export async function setCommentStatus(id: string, status: CommentStatus) {
   await requireAdmin();
   await getStore().setCommentStatus(id, status);
-  refresh();
+  refreshAll();
 }
 
 export async function deleteComment(id: string) {
   await requireAdmin();
   await getStore().deleteComment(id);
-  refresh();
+  refreshAll();
 }

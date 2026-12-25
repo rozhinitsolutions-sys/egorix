@@ -125,6 +125,11 @@ export type Banner = {
 
 export type NewBanner = Omit<Banner, "id" | "views" | "clicks" | "createdAt">;
 
+/** Whether a banner's dates cover this day. Both are included; an empty one means no limit. */
+export function coversDay({ startsOn, endsOn }: Pick<Banner, "startsOn" | "endsOn">, day: string): boolean {
+  return (!startsOn || startsOn <= day) && (!endsOn || endsOn >= day);
+}
+
 export type CommentStatus = "approved" | "pending" | "rejected";
 
 export type Comment = {

@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
+import NewsLink from "@/components/news/NewsLink";
 import ShareButtons from "@/components/news/ShareButtons";
-import { Link } from "@/i18n/routing";
+import { routing } from "@/i18n/routing";
 import { newsConfig } from "@/lib/news/config";
 import { findGuide, GUIDES, guideBlocks } from "@/lib/news/guides";
 import { absoluteUrl } from "@/lib/news/urls";
@@ -12,7 +13,7 @@ type Props = { params: Promise<{ locale: string; slug: string }> };
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return GUIDES.map((g) => ({ slug: g.slug }));
+  return routing.locales.flatMap((locale) => GUIDES.map((g) => ({ locale, slug: g.slug })));
 }
 
 const urlOf = (slug: string) => absoluteUrl(`/ru/news/guides/${slug}`);
@@ -49,9 +50,9 @@ export default async function GuidePage({ params }: Props) {
   return (
     <main className="max-w-2xl">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <Link href="/news/guides" className="text-sm text-red-800 hover:text-red-900">
+      <NewsLink href="/news/guides" className="text-sm text-red-800 hover:text-red-900">
         {t("guides.back")}
-      </Link>
+      </NewsLink>
       <article lang="ru" className="mt-4">
         <h1 className="font-serif text-3xl font-bold leading-tight tracking-tight text-stone-950 md:text-4xl">{guide.title}</h1>
         <p className="mt-4 text-xl leading-relaxed text-stone-700">{guide.lead}</p>
@@ -72,9 +73,9 @@ export default async function GuidePage({ params }: Props) {
         </div>
       </article>
       {guide.calculator && (
-        <Link href={`/news/calculators#${guide.calculator}`} className="mt-8 inline-block rounded-sm bg-stone-900 px-5 py-3 text-sm font-semibold text-white hover:bg-red-800">
+        <NewsLink href={`/news/calculators#${guide.calculator}`} className="mt-8 inline-block rounded-sm bg-stone-900 px-5 py-3 text-sm font-semibold text-white hover:bg-red-800">
           {t("guides.calculate")}
-        </Link>
+        </NewsLink>
       )}
       <section className="mt-10 border-t border-stone-300 pt-4 text-sm">
         <h2 className="font-bold text-stone-950">{t("sources")}</h2>

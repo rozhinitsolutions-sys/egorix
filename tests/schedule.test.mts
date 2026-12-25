@@ -51,9 +51,9 @@ test("breaking news goes out first, the rest one by one", async () => {
   const stories = [await add("a", "tech", 4), await add("b", "sport", 3), await add("c", "world", 5, "confirmed"), await add("d", "world", 5, "single")];
   await scheduleStories(stories.map((s) => [s]), noon);
   const status = async () => Object.fromEntries((await getStore().listArticles({ status: "any", limit: 9 })).map((a) => [a.slug, a.status]));
-  assert.equal(await releaseDue(noon), 2);
+  assert.equal((await releaseDue(noon)).length, 2);
   assert.deepEqual(await status(), { a: "queued", b: "queued", c: "published", d: "published" });
-  assert.equal(await releaseDue(noon + 5 * MIN), 0);
-  assert.equal(await releaseDue(noon + 40 * MIN), 1);
+  assert.equal((await releaseDue(noon + 5 * MIN)).length, 0);
+  assert.deepEqual((await releaseDue(noon + 40 * MIN)).map((a) => a.slug), ["a"]);
   assert.equal((await status()).a, "published");
 });

@@ -1,18 +1,19 @@
 "use client";
 
-import { Link, usePathname } from "@/i18n/routing";
+import { usePathname } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
+import NewsLink from "./NewsLink";
 
-export default function CategoryNav({ items }: { items: { href: string; label: string }[] }) {
+export default function CategoryNav({ items, label }: { items: { href: string; label: string }[]; label: string }) {
   const pathname = usePathname();
   return (
-    <nav className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none]" aria-label="Categories">
+    <nav className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none]" aria-label={label}>
       <ul className="flex min-w-max gap-5">
         {items.map((item) => {
-          const active = pathname === item.href || (item.href === "/news/guides" && pathname.startsWith("/news/guides/"));
+          const active = pathname === item.href || (item.href !== "/news" && pathname.startsWith(`${item.href}/`));
           return (
             <li key={item.href}>
-              <Link
+              <NewsLink
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
@@ -21,7 +22,7 @@ export default function CategoryNav({ items }: { items: { href: string; label: s
                 )}
               >
                 {item.label}
-              </Link>
+              </NewsLink>
             </li>
           );
         })}

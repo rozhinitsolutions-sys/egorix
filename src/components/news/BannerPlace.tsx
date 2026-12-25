@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { BANNER_SLOTS, bannersFor } from "@/lib/news/banners";
+import { newsConfig } from "@/lib/news/config";
 import type { BannerSlot } from "@/lib/news/types";
 import BannerView from "./BannerView";
 
@@ -11,10 +12,11 @@ export default async function BannerPlace({ slot, locale }: { slot: BannerSlot; 
   const { width, height } = BANNER_SLOTS[slot];
   return (
     <BannerView
-      banners={banners.map(({ id, link, imageUrl, advertiser }) => ({ id, link, imageUrl, advertiser }))}
+      banners={banners.map(({ id, link, imageUrl, advertiser, startsOn, endsOn }) => ({ id, link, imageUrl, advertiser, startsOn, endsOn }))}
       label={t("label")}
       width={width}
       height={height}
+      timeZone={newsConfig.timeZone}
     />
   );
 }

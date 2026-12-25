@@ -1,6 +1,6 @@
-import { revalidatePath } from "next/cache";
 import { NextResponse, type NextRequest } from "next/server";
 import { cronAuthorized } from "@/lib/news/cron-auth";
+import { refreshArticle, refreshLists } from "@/lib/news/refresh";
 import { releaseDue } from "@/lib/news/schedule";
 
 export const dynamic = "force-dynamic";
@@ -10,9 +10,11 @@ export const maxDuration = 300;
 /** Releases queued articles whose time has come. Meant to be called every few minutes. */
 async function handle(req: NextRequest) {
   if (!cronAuthorized(req)) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-  const published = await releaseDue();
-  if (published > 0) revalidatePath("/", "layout");
-  return NextResponse.json({ published });
+  const released = await releaseDue();
+  if (released.length > 0) refreshLists(released.map((a) => a.category));
+  // Someone may have opened the address too early, and "not found" is kept like any other page.
+  for (const { slug } of released) refreshArticle(slug);
+  return NextResponse.json({ published: released.length });
 }
 
 export const GET = handle;

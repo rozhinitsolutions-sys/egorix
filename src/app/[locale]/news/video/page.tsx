@@ -3,9 +3,9 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import VideoPlayer from "@/components/news/VideoPlayer";
 import { getVideos } from "@/lib/news/videos";
 
-export const revalidate = 1800;
-
 type Props = { params: Promise<{ locale: string }> };
+
+export const generateStaticParams = () => [];
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;

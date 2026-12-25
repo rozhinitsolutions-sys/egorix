@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Link } from "@/i18n/routing";
+import NewsLink from "@/components/news/NewsLink";
 import { GUIDES } from "@/lib/news/guides";
 import { absoluteUrl } from "@/lib/news/urls";
 
 type Props = { params: Promise<{ locale: string }> };
+
+export const generateStaticParams = () => [];
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
@@ -25,10 +27,10 @@ export default async function GuidesPage({ params }: Props) {
       <ul lang="ru" className="mt-8 divide-y divide-stone-200 border-t-2 border-stone-900">
         {GUIDES.map((g) => (
           <li key={g.slug} className="py-5">
-            <Link href={`/news/guides/${g.slug}`} className="group block">
+            <NewsLink href={`/news/guides/${g.slug}`} className="group block">
               <h2 className="font-serif text-xl font-bold leading-snug text-stone-950 group-hover:text-red-800">{g.title}</h2>
               <p className="mt-1.5 leading-relaxed text-stone-600">{g.lead}</p>
-            </Link>
+            </NewsLink>
           </li>
         ))}
       </ul>

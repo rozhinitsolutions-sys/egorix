@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
-import { Link } from "@/i18n/routing";
 import { getVideos } from "@/lib/news/videos";
+import NewsLink from "./NewsLink";
 import VideoPlayer from "./VideoPlayer";
 
 /** Three fresh videos for the front page, each from another channel. */
@@ -13,9 +13,9 @@ export default async function VideoStrip({ locale }: { locale: string }) {
     <section>
       <div className="mb-5 flex items-center justify-between border-t-2 border-stone-900 pt-3">
         <h2 className="text-sm font-bold text-stone-950">{t("title")}</h2>
-        <Link href="/news/video" className="text-sm text-red-800 hover:text-red-900">
+        <NewsLink href="/news/video" className="text-sm text-red-800 hover:text-red-900">
           {t("all")}
-        </Link>
+        </NewsLink>
       </div>
       <div className="grid gap-6 sm:grid-cols-3">
         {picked.map((v) => (

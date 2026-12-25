@@ -3,6 +3,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 
 type Props = { params: Promise<{ locale: string }> };
 
+export const generateStaticParams = () => [];
+
 const PARAGRAPHS = ["p1", "p2", "p3", "p4", "p5", "p6"] as const;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
-import { Link } from "@/i18n/routing";
 import { newsConfig } from "@/lib/news/config";
+import NewsLink from "./NewsLink";
 
 export default async function NewsFooter({ locale }: { locale: string }) {
   const t = await getTranslations({ locale, namespace: "News.footer" });
@@ -17,13 +17,13 @@ export default async function NewsFooter({ locale }: { locale: string }) {
           <p>© {new Date().getFullYear()} {newsConfig.siteName}</p>
         </div>
         <div className="flex items-start gap-4">
-          <Link href="/news/about" className="hover:text-stone-950">
+          <NewsLink href="/news/about" className="hover:text-stone-950">
             {t("howWeWork")}
-          </Link>
+          </NewsLink>
           {newsConfig.ads.contact && (
-            <Link href="/news/advertise" className="hover:text-stone-950">
+            <NewsLink href="/news/advertise" className="hover:text-stone-950">
               {ads("title")}
-            </Link>
+            </NewsLink>
           )}
           <a href="/rss.xml" className="hover:text-stone-950">
             {t("rss")}

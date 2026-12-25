@@ -1,12 +1,12 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
-import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import sharp from "sharp";
 import { z } from "zod";
 import { isAdmin } from "@/lib/news/auth";
 import { BANNER_SLOTS, SLOT_IDS } from "@/lib/news/banners";
+import { refreshAll } from "@/lib/news/refresh";
 import { getStore } from "@/lib/news/store";
 
 async function requireAdmin() {
@@ -45,18 +45,18 @@ export async function addBanner(locale: string, formData: FormData) {
   const store = getStore();
   const imageUrl = await store.saveImage(`banner-${randomUUID()}.jpg`, jpeg);
   await store.addBanner({ ...parsed.data, imageUrl, active: true });
-  revalidatePath("/", "layout");
+  refreshAll();
   done("added");
 }
 
 export async function toggleBanner(id: string, active: boolean) {
   await requireAdmin();
   await getStore().setBannerActive(id, active);
-  revalidatePath("/", "layout");
+  refreshAll();
 }
 
 export async function removeBanner(id: string) {
   await requireAdmin();
   await getStore().deleteBanner(id);
-  revalidatePath("/", "layout");
+  refreshAll();
 }
