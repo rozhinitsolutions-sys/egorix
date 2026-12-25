@@ -6,7 +6,7 @@ import { test } from "node:test";
 import type { Banner, NewBanner, RawItem } from "../src/lib/news/types";
 
 Object.assign(process.env, { NEWS_TIMEZONE: "Asia/Almaty", NEWS_DATA_DIR: await mkdtemp(path.join(tmpdir(), "news-banners-test-")), SUPABASE_SERVICE_ROLE_KEY: "" });
-const { parseChannel, videoIdFrom } = await import("../src/lib/news/videos");
+const { getVideos, parseChannel, videoIdFrom } = await import("../src/lib/news/videos");
 const { bannersFor, isRunning, siteDate } = await import("../src/lib/news/banners");
 const { getStore } = await import("../src/lib/news/store");
 const { ownersCount } = await import("../src/lib/news/ingest/verify");
@@ -20,6 +20,26 @@ test("a channel feed gives wide videos; a channel under another name is refused"
   const xml = feed("NASA", entry("aaaaaaaaaaa", "Launch &amp; landing") + entry("bbbbbbbbbbb", "Short", "shorts/"));
   assert.deepEqual(parseChannel(xml, /^NASA/).map((v) => [v.id, v.title, v.channel]), [["aaaaaaaaaaa", "Launch & landing", "NASA"]]);
   assert.throws(() => parseChannel(xml, /^BBC/), /unexpected channel/);
+});
+
+test("a channel whose feed fails is not asked on every page and keeps its last videos", async (t) => {
+  t.mock.timers.enable({ apis: ["Date"], now: Date.parse("2026-12-23T12:00:00Z") });
+  t.mock.method(console, "error", () => undefined);
+  let nasaWorks = true;
+  let asked = 0;
+  t.mock.method(globalThis, "fetch", async (url: string) => {
+    if (!url.includes("UCLA_DiR1FfKNvjuUpBHmylQ")) return new Response("", { status: 404 });
+    asked++;
+    return nasaWorks ? new Response(feed("NASA", entry("aaaaaaaaaaa", "Launch"))) : new Response("", { status: 503 });
+  });
+  const ids = async () => (await getVideos()).map((v) => v.id);
+  assert.deepEqual(await ids(), ["aaaaaaaaaaa"]);
+  nasaWorks = false;
+  assert.deepEqual([await ids(), await ids(), await ids()], [["aaaaaaaaaaa"], ["aaaaaaaaaaa"], ["aaaaaaaaaaa"]]);
+  assert.equal(asked, 2);
+  t.mock.timers.setTime(Date.parse("2026-12-23T12:31:00Z"));
+  await ids();
+  assert.equal(asked, 3);
 });
 
 test("only real YouTube links give a video", () => {

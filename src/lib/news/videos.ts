@@ -37,24 +37,35 @@ export function parseChannel(xml: string, expected: RegExp): Video[] {
   });
 }
 
-/** Fresh videos of all channels, newest first. A silent channel is skipped. */
+/** A failed feed is left alone for this long: Next.js caches only good answers and would ask again on every page. */
+const PAUSE_MS = 30 * 60_000;
+const lastSeen = new Map<string, { videos: Video[]; pausedUntil: number }>();
+
+/** Fresh videos of one channel. While its feed fails, the ones seen before stay on the page. */
+async function channelVideos({ id, name }: (typeof CHANNELS)[number]): Promise<Video[]> {
+  const last = lastSeen.get(id);
+  if (last && Date.now() < last.pausedUntil) return last.videos;
+  try {
+    const res = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${id}`, {
+      next: { revalidate: 1800 },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const videos = parseChannel(await res.text(), name).slice(0, PER_CHANNEL);
+    lastSeen.set(id, { videos, pausedUntil: 0 });
+    return videos;
+  } catch (err) {
+    console.error(`videos ${id}: ${err instanceof Error ? err.message : String(err)}`);
+    const videos = last?.videos ?? [];
+    lastSeen.set(id, { videos, pausedUntil: Date.now() + PAUSE_MS });
+    return videos;
+  }
+}
+
+/** Fresh videos of all channels, newest first. */
 export async function getVideos(): Promise<Video[]> {
   if (!newsConfig.videos.enabled) return [];
-  const lists = await Promise.all(
-    CHANNELS.map(async ({ id, name }) => {
-      try {
-        const res = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${id}`, {
-          next: { revalidate: 1800 },
-          signal: AbortSignal.timeout(8000),
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return parseChannel(await res.text(), name).slice(0, PER_CHANNEL);
-      } catch (err) {
-        console.error(`videos ${id}: ${err instanceof Error ? err.message : String(err)}`);
-        return [];
-      }
-    }),
-  );
+  const lists = await Promise.all(CHANNELS.map(channelVideos));
   return lists.flat().sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
 }
 
