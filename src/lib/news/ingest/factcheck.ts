@@ -32,7 +32,7 @@ Go through the title, the lead and every paragraph statement by statement and co
 - same_event: false when the reports describe different events that should not have been put together.
 - independent_sources: how many reports confirm the main fact on their own. Reports that reprint or cite the same agency, outlet, press release or social media post count as one together.
 - conflicts: points on which the reports disagree with each other, one short sentence in Russian each, naming the outlets.
-- high_risk: true when a false main claim would seriously harm people: deaths, crimes, accusations against a named person or company, health and safety warnings, panic about money, banks or the currency.
+- high_risk: true when a false main claim would seriously harm people: deaths, crimes, accusations against a named person or company, health and safety warnings, panic about money, banks or the currency. Also true when the report says that taxes, pensions, benefits, deposits or loans of people change, and names no law, official body or official as its source.
 - fraud_risk: judge the material behind the article. "likely" when it exists to lead readers into a scam: fake investment platforms, promised income, giveaways, fake payouts from the state, invented endorsements by officials or celebrities, miracle cures. "possible" when it promotes a company, product, bookmaker or service instead of reporting news, or when a sensational claim has no traceable origin (no named person, body, document or place). Honest reporting about fraud, courts and police warnings is "none".
 - fraud_reason: one short sentence in Russian when fraud_risk is not "none", otherwise empty.`;
 
