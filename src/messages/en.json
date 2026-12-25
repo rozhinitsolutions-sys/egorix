@@ -132,6 +132,43 @@
                 "sidebar": "Right column"
             }
         },
+        "calc": {
+            "title": "Calculators",
+            "intro": "Take-home pay, loan payments and deposit income in Kazakhstan. The sums are done on your device and sent nowhere.",
+            "invalid": "Check the numbers in the fields.",
+            "rate": "Yearly rate",
+            "term": "Term",
+            "months": "mo.",
+            "salary": {
+                "title": "Take-home pay",
+                "gross": "Monthly salary before deductions",
+                "year": "Year",
+                "deduction": "The employee has applied for the 30 MRP deduction",
+                "net": "Take-home",
+                "pension": "Pension contribution, 10%",
+                "health": "Health insurance, 2%",
+                "tax": "Income tax",
+                "note": "For {year}: MRP {mrp}, minimum wage {minWage}. For a resident employee without benefits or other income. Only one employer can apply the deduction.",
+                "higher": "With this salary the yearly income passes 8,500 MRP. The part above is taxed at 15%, so take-home pay drops towards the end of the year."
+            },
+            "loan": {
+                "title": "Loan",
+                "amount": "Loan amount",
+                "payment": "Monthly payment",
+                "total": "You pay back",
+                "overpaid": "Overpayment",
+                "note": "Equal monthly payments. Fees and insurance are not included, so compare the annual effective rate in the contract too: it shows the full cost."
+            },
+            "deposit": {
+                "title": "Deposit",
+                "amount": "Deposit amount",
+                "monthly": "Monthly top-up",
+                "total": "At the end",
+                "interest": "Interest earned",
+                "paidIn": "Your money",
+                "note": "Interest is added every month at a constant rate. Take the nominal rate from the contract, not the effective one."
+            }
+        },
         "about": {
             "title": "How we work",
             "p1": "We follow outlets in Kazakhstan and around the world, bring together reports about the same event and tell it briefly. Links to the sources stand under every story.",

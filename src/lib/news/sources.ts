@@ -28,6 +28,15 @@ export const DEFAULT_SOURCES: FeedSource[] = [
   { id: "orda", name: "Orda.kz", url: "https://orda.kz/feed/", alternates: ["https://orda.kz/rss/"], defaultCategory: "kazakhstan", weight: 2 },
   { id: "inform", name: "Казинформ", url: "https://www.inform.kz/rss/rus.xml", alternates: ["https://www.inform.kz/rss"], defaultCategory: "kazakhstan", weight: 2, owner: KZ_STATE, outlet: "inform" },
   { id: "lada", name: "Lada.kz", url: "https://www.lada.kz/rss.xml", defaultCategory: "kazakhstan", weight: 1 },
+  // Kazakhstan: money, business and technology
+  { id: "digitalbusiness", name: "Digital Business", url: "https://digitalbusiness.kz/feed/", defaultCategory: "tech", weight: 2 },
+  { id: "kapital", name: "Капитал", url: "https://kapital.kz/rss", alternates: ["https://kapital.kz/rss.xml", "https://kapital.kz/feed"], defaultCategory: "economy", weight: 2 },
+  { id: "forbes-kz", name: "Forbes Kazakhstan", url: "https://forbes.kz/rss", alternates: ["https://forbes.kz/rss.xml", "https://forbes.kz/feed"], defaultCategory: "economy", weight: 2 },
+  { id: "inbusiness", name: "Inbusiness.kz", url: "https://inbusiness.kz/ru/rss", alternates: ["https://inbusiness.kz/rss", "https://inbusiness.kz/rss.xml"], defaultCategory: "economy", weight: 2 },
+  { id: "bizmedia", name: "Bizmedia.kz", url: "https://bizmedia.kz/feed/", alternates: ["https://bizmedia.kz/rss.xml"], defaultCategory: "economy", weight: 1 },
+  { id: "profit", name: "Profit.kz", url: "https://profit.kz/rss/", alternates: ["https://profit.kz/rss.xml", "https://profit.kz/rss/news/"], defaultCategory: "tech", weight: 2 },
+  { id: "bluescreen", name: "Bluescreen.kz", url: "https://bluescreen.kz/feed/", alternates: ["https://bluescreen.kz/rss/"], defaultCategory: "tech", weight: 1 },
+  { id: "the-tech", name: "The Tech", url: "https://the-tech.kz/feed/", defaultCategory: "tech", weight: 1 },
   // Kazakhstan, in Kazakh (only with AI, which translates)
   { id: "azattyq-kk", name: "Азаттық", url: "https://www.azattyq.org/api/", defaultCategory: "kazakhstan", weight: 2, language: "kk", outlet: "azattyq", domains: ["azattyqasia.org", "azattyq.org"] },
   { id: "egemen", name: "Egemen Qazaqstan", url: "https://egemen.kz/rss", alternates: ["https://egemen.kz/feed", "https://egemen.kz/rss.xml"], defaultCategory: "kazakhstan", weight: 2, language: "kk", owner: KZ_STATE },
