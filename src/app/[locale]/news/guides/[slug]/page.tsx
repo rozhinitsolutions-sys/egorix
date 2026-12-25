@@ -71,9 +71,9 @@ export default async function GuidePage({ params }: Props) {
           })}
         </div>
       </article>
-      {guide.calculator && (
-        <Link href={`/news/calculators#${guide.calculator}`} className="mt-8 inline-block rounded-sm bg-stone-900 px-5 py-3 text-sm font-semibold text-white hover:bg-red-800">
-          {t("guides.calculate")}
+      {guide.tool && (
+        <Link href={guide.tool === "scam-check" ? "/news/scam-check" : `/news/calculators#${guide.tool}`} className="mt-8 inline-block rounded-sm bg-stone-900 px-5 py-3 text-sm font-semibold text-white hover:bg-red-800">
+          {t(guide.tool === "scam-check" ? "scam.nav" : "guides.calculate")}
         </Link>
       )}
       <section className="mt-10 border-t border-stone-300 pt-4 text-sm">

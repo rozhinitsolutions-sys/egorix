@@ -179,6 +179,193 @@
             "calculate": "Open the calculator",
             "note": "Prepared with the help of AI from the sources listed. This is general information, not legal advice: check the original source before an important decision."
         },
+        "scam": {
+            "title": "Check a message for scams",
+            "nav": "Scam check",
+            "intro": "Paste a suspicious message from WhatsApp, Telegram, SMS or email. The page shows what in it looks like a scam. The text stays on your device.",
+            "label": "Text of the message",
+            "placeholder": "For example: “Your card is blocked, follow the link…”",
+            "check": "Check",
+            "example": "Show an example",
+            "exampleText": "Hello! Kaspi security department. There is a criminal case about a loan in your name. Tell me the code from the SMS immediately or cancel the loan here: https://kaspi-cancel.top/kz. Do not tell anyone about this.",
+            "why": "What looks wrong",
+            "links": "Where the links lead",
+            "paid": "Already sent money or told the code: what to do (in Russian)",
+            "stopCredit": "How to forbid loans in your name (in Russian)",
+            "todo": {
+                "title": "What to do with a suspicious message",
+                "silent": "Do not answer and do not open anything. Keep a screenshot and block the sender.",
+                "call": "Check for yourself: call the person on their usual number, and the bank on the number printed on the back of your card.",
+                "warn": "Warn your parents and friends: the same message may reach them too."
+            },
+            "sources": {
+                "government": "Gov.kz: how to protect yourself from scammers (in Russian)",
+                "bank": "National Bank: what its staff never ask for (in Russian)",
+                "cards": "Kazakhstan police: the penalty for handing over your card (in Russian)"
+            },
+            "note": "The check follows a list of known tricks and does not use artificial intelligence. It can be wrong both ways, so do not rely on it alone.",
+            "levels": {
+                "danger": {
+                    "title": "This looks like a scam",
+                    "text": "Do not answer, do not open the links and do not send money."
+                },
+                "caution": {
+                    "title": "There is reason to be careful",
+                    "text": "This alone does not make it a scam. Check the sender: call the person or the organisation on a number you found yourself."
+                },
+                "ownCode": {
+                    "title": "This is a confirmation code",
+                    "text": "Tell it to no one, not even bank staff. If you did not request it, somebody is trying to enter your account: change the password."
+                },
+                "clear": {
+                    "title": "No obvious signs of a scam",
+                    "text": "This is no guarantee: scammers keep inventing new tricks. If the message asks for money, a code or documents, call the sender yourself first."
+                }
+            },
+            "kinds": {
+                "official": "the official site",
+                "known": "a well-known site",
+                "chat": "a chat: the link does not show who answers there",
+                "form": "a Google form, anybody can make one",
+                "unknown": "not on our list. That does not make it dangerous, but find out whose site it is",
+                "hidden": "the address does not show whose site this is",
+                "fake": "not the official site of {brand}, though it looks like one",
+                "disguised": "the address is disguised as another one"
+            },
+            "signs": {
+                "code": {
+                    "title": "They ask for a code or password",
+                    "text": "Neither a bank nor the police ask for the code from an SMS, a password or the three digits on the card. Whoever knows the code can enter your account."
+                },
+                "safeAccount": {
+                    "title": "A “safe account”",
+                    "text": "There is no such thing. Money sent there goes to the scammers."
+                },
+                "remote": {
+                    "title": "They want access to your phone",
+                    "text": "Remote access programs, screen sharing and .apk files open your bank to a stranger. Do not install them or turn them on."
+                },
+                "secrecy": {
+                    "title": "They ask you to keep quiet",
+                    "text": "An honest person has no reason to hide the talk from your family. Tell them right now."
+                },
+                "payFirst": {
+                    "title": "Pay first, receive later",
+                    "text": "Nobody pays in advance for a prize, a benefit or their own money. After the first payment comes the next one."
+                },
+                "receiveByLink": {
+                    "title": "Money “by link”",
+                    "text": "A phone number is enough to receive a transfer. A page that asks for card details takes money, it does not send any."
+                },
+                "drop": {
+                    "title": "They want your card",
+                    "text": "Stolen money is moved through other people's cards. Handing over a card for pay is a crime under article 232-1 of the Criminal Code of Kazakhstan."
+                },
+                "cashOut": {
+                    "title": "They ask you to withdraw cash or give it to a courier",
+                    "text": "That way the money leaves no trace. Neither a bank nor the police send a courier for cash or ask you to take a “counter” loan."
+                },
+                "fakeLink": {
+                    "title": "The link pretends to be another site",
+                    "text": "The address looks familiar but leads elsewhere. Do not open it and do not type anything there."
+                },
+                "hiddenLink": {
+                    "title": "It is unclear where the link leads",
+                    "text": "A short or odd address does not show whose site it is."
+                },
+                "openLink": {
+                    "title": "They ask you to open an unfamiliar site",
+                    "text": "First find out whose it is. Look the organisation up yourself and compare the address."
+                },
+                "scare": {
+                    "title": "They frighten you",
+                    "text": "A loan in your name, a hacked account, a criminal case: fear makes it hard to think. Hang up and call the bank yourself on the number on your card."
+                },
+                "blocked": {
+                    "title": "They say something is blocked",
+                    "text": "Check it in the app itself. Do not open the link from the message."
+                },
+                "parcel": {
+                    "title": "They write about a parcel",
+                    "text": "Check the parcel by its tracking number in the delivery company's app. The link in the message asks for a small “extra payment” and takes the card details."
+                },
+                "fine": {
+                    "title": "They write about a fine or a debt",
+                    "text": "Check it yourself on egov.kz or in your bank's app. Do not pay through the link in the message."
+                },
+                "authority": {
+                    "title": "They say they are the bank or the police",
+                    "text": "Anybody can say that, and a phone number is easy to fake. Call back yourself on the number from the official site."
+                },
+                "relative": {
+                    "title": "A “new number” or a relative in trouble",
+                    "text": "Call the person on their usual number and ask about something only the two of you know. Voices can be faked."
+                },
+                "moneyAsk": {
+                    "title": "They ask for money",
+                    "text": "Your friend's account may have been hacked. Call them yourself first."
+                },
+                "cardNumber": {
+                    "title": "They ask for card details",
+                    "text": "A phone number is enough for a transfer. Tell nobody the expiry date and the three digits on the back."
+                },
+                "idPhoto": {
+                    "title": "They ask for documents",
+                    "text": "A photo of your ID and your ID number help others act in your name. Send them only to people you have checked yourself."
+                },
+                "prize": {
+                    "title": "They promise a gift or a prize",
+                    "text": "You cannot win where you did not take part. Next they usually ask for a code, a card or a “fee”."
+                },
+                "payout": {
+                    "title": "They promise a payment",
+                    "text": "Look up benefits on egov.kz, not through a link in a message."
+                },
+                "invest": {
+                    "title": "They promise income without risk",
+                    "text": "There is no guaranteed income on the stock market. The “profit” grows on the screen, but you cannot take it out."
+                },
+                "bigName": {
+                    "title": "They hide behind a famous name",
+                    "text": "Names of large companies and officials are often put on fake investment sites."
+                },
+                "job": {
+                    "title": "Easy money",
+                    "text": "For likes and simple tasks they first pay a little, then ask you to put in your own money."
+                },
+                "vote": {
+                    "title": "They ask you to vote",
+                    "text": "Such a page may ask for your number and a code from WhatsApp or Telegram to take over the account."
+                },
+                "lure": {
+                    "title": "The bait “is this you in the photo?”",
+                    "text": "It counts on curiosity. Inside there may be a virus or a page that steals accounts."
+                },
+                "app": {
+                    "title": "They ask you to install a program",
+                    "text": "Install apps only from the App Store, Google Play or AppGallery, and find them there yourself."
+                },
+                "urgent": {
+                    "title": "They rush you",
+                    "text": "The hurry is there so that you have no time to check."
+                }
+            }
+        },
+        "useful": {
+            "title": "Useful",
+            "salary": {
+                "title": "Your take-home pay",
+                "text": "Salary, loan and deposit calculators"
+            },
+            "scam": {
+                "title": "Is this a scam?",
+                "text": "Paste the message and check it"
+            },
+            "guides": {
+                "title": "Guides",
+                "text": "Money, documents and shopping"
+            }
+        },
         "about": {
             "title": "How we work",
             "p1": "We follow outlets in Kazakhstan and around the world, bring together reports about the same event and tell it briefly. Links to the sources stand under every story.",

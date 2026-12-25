@@ -3,11 +3,14 @@ import { Suspense } from "react";
 import { Link } from "@/i18n/routing";
 import { newsConfig } from "@/lib/news/config";
 import { formatNumber, formatTemp, formatToday } from "@/lib/news/format";
-import { CATEGORY_IDS } from "@/lib/news/types";
+import { CATEGORY_IDS, type CategoryId } from "@/lib/news/types";
 import { getRates } from "@/lib/news/widgets/currency";
 import { getWeather } from "@/lib/news/widgets/weather";
 import CategoryNav from "./CategoryNav";
 import NewsLanguageSwitcher from "./NewsLanguageSwitcher";
+
+/** What the site is about goes before the rest of the news. */
+const MAIN_CATEGORIES: CategoryId[] = ["tech", "economy"];
 
 async function Ticker({ locale }: { locale: string }) {
   const [rates, weather] = await Promise.all([getRates(), getWeather()]);
@@ -33,11 +36,14 @@ async function Ticker({ locale }: { locale: string }) {
 
 export default async function NewsHeader({ locale }: { locale: string }) {
   const t = await getTranslations({ locale, namespace: "News" });
+  const category = (id: CategoryId) => ({ href: `/news/category/${id}`, label: t(`categories.${id}`) });
   const nav = [
     { href: "/news", label: t("home") },
+    ...MAIN_CATEGORIES.map(category),
     { href: "/news/guides", label: t("guides.title") },
     { href: "/news/calculators", label: t("calc.title") },
-    ...CATEGORY_IDS.map((id) => ({ href: `/news/category/${id}`, label: t(`categories.${id}`) })),
+    { href: "/news/scam-check", label: t("scam.nav") },
+    ...CATEGORY_IDS.filter((id) => !MAIN_CATEGORIES.includes(id)).map(category),
     ...(newsConfig.videos.enabled ? [{ href: "/news/video", label: t("video.title") }] : []),
   ];
   return (

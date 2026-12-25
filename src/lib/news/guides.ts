@@ -11,8 +11,8 @@ export type Guide = {
   sources: { name: string; url: string }[];
   /** YYYY-MM-DD */
   checked: string;
-  /** Opens a calculator that belongs to the subject. */
-  calculator?: "salary" | "loan" | "deposit";
+  /** The tool of the site that belongs to the subject. */
+  tool?: "salary" | "loan" | "deposit" | "scam-check";
 };
 
 const CHECKED = "2026-12-25";
@@ -39,7 +39,7 @@ export const GUIDES: Guide[] = [
       { name: "«Параграф»: налоги с зарплаты в 2027 году", url: "https://prg.kz/document/?doc_id=31989146" },
     ],
     checked: CHECKED,
-    calculator: "salary",
+    tool: "salary",
   },
   {
     slug: "vychet-30-mrp",
@@ -62,12 +62,13 @@ export const GUIDES: Guide[] = [
       { name: "MyBuh: кому и как применяют вычет", url: "https://mybuh.kz/useful/vychet-po-ipn-14-mrp-kak-i-komu-mozhno-primenyat.html" },
     ],
     checked: CHECKED,
-    calculator: "salary",
+    tool: "salary",
   },
   {
     slug: "pereveli-dengi-moshennikam",
     title: "Перевели деньги мошенникам: что делать сразу",
     lead: "Чем быстрее вы сообщите в банк и полицию, тем выше шанс, что счёт мошенника успеют заблокировать.",
+    tool: "scam-check",
     body: [
       "## Порядок действий",
       "1. Позвоните в свой банк или напишите в чат приложения. Попросите заблокировать карту и передать данные в Антифрод-центр: через него блокируют счёт, на который ушли деньги.",
@@ -154,7 +155,7 @@ export const GUIDES: Guide[] = [
       { name: "Zakon.kz: можно ли погасить кредит досрочно", url: "https://www.zakon.kz/obshestvo/6526957-mogut-li-kazakhstantsy-pogasit-kredit-dosrochno-bez-shtrafa.html" },
     ],
     checked: CHECKED,
-    calculator: "loan",
+    tool: "loan",
   },
   {
     slug: "garantiya-depozitov",
@@ -177,7 +178,7 @@ export const GUIDES: Guide[] = [
       { name: "eGov: система гарантирования депозитов", url: "https://egov.kz/cms/ru/articles/economics/deposit_guarantee_system" },
     ],
     checked: CHECKED,
-    calculator: "deposit",
+    tool: "deposit",
   },
   {
     slug: "vozvrat-tovara",

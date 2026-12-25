@@ -7,6 +7,7 @@ import { Fragment, Suspense } from "react";
 import ArticleCard from "./ArticleCard";
 import BannerPlace from "./BannerPlace";
 import Sidebar from "./Sidebar";
+import UsefulStrip from "./UsefulStrip";
 import VideoStrip from "./VideoStrip";
 
 const PAGE_SIZE = 18;
@@ -58,9 +59,12 @@ export default async function Feed({ locale, category, page }: { locale: string;
         )}
 
         {page === 1 && !category && (
-          <Suspense fallback={null}>
-            <VideoStrip locale={locale} />
-          </Suspense>
+          <>
+            <UsefulStrip locale={locale} />
+            <Suspense fallback={null}>
+              <VideoStrip locale={locale} />
+            </Suspense>
+          </>
         )}
 
         {rest.length > 0 && (

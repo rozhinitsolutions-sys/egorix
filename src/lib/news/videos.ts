@@ -13,7 +13,6 @@ export type Video = ArticleVideo & { publishedAt: string };
 const CHANNELS: { id: string; name: RegExp }[] = [
   { id: "UCXoAjrdHFa2hEL3Ug8REC1w", name: /^DW/ },
   { id: "UCFzJjgVicCtFxJ5B0P_ei8A", name: /^Euronews/i },
-  { id: "UC8zQiuT0m1TELequJ3sp5_g", name: /^BBC/ },
   { id: "UCLA_DiR1FfKNvjuUpBHmylQ", name: /^NASA/ },
   { id: "UCIBaDdAbGlFDeS33shmlD0A", name: /^European Space Agency/ },
   { id: "UCddiUEpeqJcYeBxX1IVBKvQ", name: /^The Verge/ },
@@ -23,14 +22,12 @@ const PER_CHANNEL = 4;
 
 const parser = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: "@_", parseTagValue: false, isArray: (n) => n === "entry" });
 
-type Feed = { title?: string; author?: { name?: string }; entry?: Entry[] };
 type Entry = { "yt:videoId"?: string; title?: string; published?: string; link?: { "@_href"?: string } };
 
 /** Videos of one channel feed; Shorts are left out, they do not fit a wide player. */
 export function parseChannel(xml: string, expected: RegExp): Video[] {
-  const feed = (parser.parse(xml) as { feed?: Feed }).feed;
-  // The feed of a playlist is called "Uploads from …"; the author is the channel in both kinds.
-  const channel = String(feed?.author?.name ?? feed?.title ?? "").trim();
+  const feed = (parser.parse(xml) as { feed?: { title?: string; entry?: Entry[] } }).feed;
+  const channel = String(feed?.title ?? "").trim();
   if (!expected.test(channel)) throw new Error(`unexpected channel "${channel}"`);
   return (feed?.entry ?? []).flatMap((e) => {
     const id = e["yt:videoId"] ?? "";
@@ -45,11 +42,10 @@ export async function getVideos(): Promise<Video[]> {
   const lists = await Promise.all(
     CHANNELS.map(async ({ id, name }) => {
       try {
-        const read = (query: string) =>
-          fetch(`https://www.youtube.com/feeds/videos.xml?${query}`, { next: { revalidate: 1800 }, signal: AbortSignal.timeout(8000) });
-        let res = await read(`channel_id=${id}`);
-        // YouTube loses the feed of some channels; the list of their uploads ("UU…") stays.
-        if (res.status === 404) res = await read(`playlist_id=UU${id.slice(2)}`);
+        const res = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${id}`, {
+          next: { revalidate: 1800 },
+          signal: AbortSignal.timeout(8000),
+        });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return parseChannel(await res.text(), name).slice(0, PER_CHANNEL);
       } catch (err) {
