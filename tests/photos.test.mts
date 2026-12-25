@@ -8,13 +8,14 @@ import { photoCredit, type Article } from "../src/lib/news/types";
 import { startServer } from "./helpers";
 
 const picture = await sharp({ create: { width: 1280, height: 853, channels: 3, background: "#336699" } }).jpeg().toBuffer();
-let query = "";
+let subjects: string[] = [];
+let asked: URLSearchParams[] = [];
 let choice = 1;
 let searchStatus = 200;
 let drawn = 0;
 let libraryError = false;
-const page = (index: number, over: { license?: string; artist?: string; restrictions?: string; width?: number; height?: number; mime?: string } = {}) => ({
-  index, title: `File:Bridge ${index}.jpg`,
+const page = (index: number, over: { license?: string; artist?: string; restrictions?: string; width?: number; height?: number; mime?: string; repository?: string } = {}) => ({
+  title: `File:Bridge ${index}.jpg`, imagerepository: over.repository ?? "shared",
   imageinfo: [{
     width: over.width ?? 3000, height: over.height ?? 2000, mime: over.mime ?? "image/jpeg", thumburl: `${srv.url}/photo.jpg`, descriptionurl: `https://commons.wikimedia.org/wiki/File:Bridge_${index}.jpg`,
     extmetadata: {
@@ -23,11 +24,16 @@ const page = (index: number, over: { license?: string; artist?: string; restrict
     },
   }],
 });
-let pages: ReturnType<typeof page>[] = [];
+/** The main pictures of the articles and the other pictures of the first article. */
+let main: ReturnType<typeof page>[] = [];
+let others: ReturnType<typeof page>[] = [];
 const srv = await startServer((req, res, body) => {
   if (req.url?.startsWith("/photo.jpg")) return res.end(picture);
   res.setHeader("content-type", "application/json");
-  if (req.url?.startsWith("/commons")) {
+  if (req.url?.startsWith("/wiki")) {
+    const params = new URL(req.url, srv.url).searchParams;
+    asked.push(params);
+    const pages = params.get("prop") === "pageimages" ? main.map((p) => ({ title: "Bridge", pageimage: p.title.replace("File:", "") })) : params.has("generator") ? others : main;
     res.statusCode = searchStatus;
     return res.end(JSON.stringify(libraryError ? { error: { code: "ratelimited", info: "slow down" } } : { query: { pages } }));
   }
@@ -35,11 +41,11 @@ const srv = await startServer((req, res, body) => {
     drawn++;
     return res.end(JSON.stringify({ data: [{ b64_json: picture.toString("base64") }] }));
   }
-  const answer = body.includes("photo editor") ? { number: choice } : { suitable: true, scene: "A bridge", photo_query: query };
+  const answer = body.includes("photo editor") ? { number: choice } : { suitable: true, scene: "A bridge", photo_subjects: subjects };
   res.end(JSON.stringify({ choices: [{ finish_reason: "stop", message: { content: JSON.stringify(answer) } }] }));
 });
 Object.assign(process.env, {
-  OPENROUTER_API_KEY: "or-test", OPENROUTER_BASE_URL: srv.url, NEWS_AI: "auto", NEWS_COVERS: "", NEWS_PHOTOS: "", NEWS_PHOTO_API: `${srv.url}/commons`, NEWS_COVERS_PER_DAY: "40",
+  OPENROUTER_API_KEY: "or-test", OPENROUTER_BASE_URL: srv.url, NEWS_AI: "auto", NEWS_COVERS: "", NEWS_PHOTOS: "", NEWS_PHOTO_API: `${srv.url}/wiki`, NEWS_COVERS_PER_DAY: "40",
   NEWS_DATA_DIR: await mkdtemp(path.join(tmpdir(), "news-photos-test-")), SUPABASE_SERVICE_ROLE_KEY: "", TELEGRAM_BOT_TOKEN: "",
 });
 const { publishArticle } = await import("../src/lib/news/publish");
@@ -58,18 +64,20 @@ const publish = async (): Promise<Article> => {
   return (await getStore().getArticleById(a.id))!;
 };
 beforeEach(() => {
-  query = "bridge";
+  subjects = ["Golden Gate Bridge", "Bridge"];
+  asked = [];
   choice = 1;
   searchStatus = 200;
   drawn = 0;
   libraryError = false;
-  pages = [page(1), page(2)];
+  main = [page(1)];
+  others = [page(2), page(1)];
 });
 
 test("only photos that a site with advertising may use", () => {
   const list = [
     page(1), page(2, { license: "CC BY-NC 2.0" }), page(3, { license: "Fair use" }), page(4, { artist: "" }), page(5, { restrictions: "personality" }),
-    page(6, { width: 800, height: 533 }), page(7, { width: 2000, height: 3000 }), page(8, { mime: "image/svg+xml" }), page(9, { license: "Public domain", artist: "" }), page(10, { license: "GFDL" }), page(11),
+    page(6, { width: 800, height: 533 }), page(7, { width: 2000, height: 3000 }), page(8, { mime: "image/svg+xml" }), page(9, { license: "Public domain", artist: "" }), page(10, { license: "GFDL" }), page(11), page(12, { repository: "local" }), page(1),
   ];
   const used = new Set(["https://commons.wikimedia.org/wiki/File:Bridge_11.jpg"]);
   assert.deepEqual(usablePhotos(list, used).map((p) => p.credit.page.match(/_(\d+)/)?.[1]), ["1", "9"]);
@@ -82,12 +90,14 @@ test("a fitting photo goes out uncropped with its author and licence, and is not
   });
   const meta = await sharp(Buffer.from(first.imageUrl!.split(",")[1], "base64")).metadata();
   assert.deepEqual([meta.width, meta.height, drawn], [1280, 853, 0]);
+  assert.deepEqual(asked.map((p) => p.get("titles")), ["Golden Gate Bridge|Bridge", "File:Bridge 1.jpg", "Golden Gate Bridge"]);
   assert.match(photoCredit((await publish()).imageCredit)!.page, /Bridge_2/);
   assert.equal((await publish()).imageCredit, "ai");
 });
 
 test("without a fitting photo, or when the library refuses, the cover is drawn", async () => {
-  pages = [page(21)];
+  main = [page(21)];
+  others = [];
   choice = 0;
   assert.equal((await publish()).imageCredit, "ai");
   choice = 1;
@@ -97,4 +107,10 @@ test("without a fitting photo, or when the library refuses, the cover is drawn",
   libraryError = true;
   assert.equal((await publish()).imageCredit, "ai");
   assert.equal(drawn, 3);
+  // A story about a decision or a person has no thing to photograph.
+  libraryError = false;
+  subjects = [];
+  asked = [];
+  assert.equal((await publish()).imageCredit, "ai");
+  assert.equal(asked.length, 0);
 });

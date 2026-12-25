@@ -38,7 +38,7 @@ const publish = async (a: Article) => {
 };
 
 beforeEach(() => {
-  scene = { suitable: true, scene: "A rocket over the sea", photo_query: "" };
+  scene = { suitable: true, scene: "A rocket over the sea", photo_subjects: [] };
   imageStatus = [];
   images = [];
 });
@@ -67,10 +67,10 @@ test("a tragedy gets no picture, and a failed picture does not stop the news", a
   // Two AI covers were made for "rocket", one for "chip": lift the limit for this check.
   const { newsConfig } = await import("../src/lib/news/config");
   Object.assign(newsConfig.covers, { maxPerDay: 10 });
-  scene = { suitable: false, scene: "", photo_query: "" };
+  scene = { suitable: false, scene: "", photo_subjects: [] };
   const sad = await publish(await add("crash"));
   assert.deepEqual([sad.status, sad.imageUrl, images.length], ["published", null, 0]);
-  scene = { suitable: true, scene: "A bridge", photo_query: "" };
+  scene = { suitable: true, scene: "A bridge", photo_subjects: [] };
   imageStatus = [402];
   const failed = await publish(await add("bridge"));
   assert.deepEqual([failed.status, failed.imageUrl], ["published", null]);

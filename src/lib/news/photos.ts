@@ -14,7 +14,12 @@ const FREE_LICENSE = /^(?:CC0|CC BY(?:-SA)? \d\.\d|Public domain|PDM)(?: [a-z]{2
 const NEEDS_AUTHOR = /^CC BY/i;
 
 type Meta = Record<string, { value?: unknown } | undefined>;
-type Page = { index?: number; title: string; imageinfo?: { width: number; height: number; mime: string; thumburl?: string; descriptionurl: string; extmetadata?: Meta }[] };
+type Info = { width: number; height: number; mime: string; thumburl?: string; descriptionurl: string; extmetadata?: Meta };
+export type FilePage = { title: string; imagerepository?: string; imageinfo?: Info[] };
+type Answer = {
+  error?: { code?: string; info?: string };
+  query?: { pages?: (FilePage & { pageimage?: string })[] };
+};
 
 export type Photo = { image: string; description: string; date: string; credit: PhotoCredit };
 
@@ -25,12 +30,14 @@ const plain = (html: unknown) =>
     .replace(/\s+/g, " ")
     .trim();
 
-/** Keeps the photos that may be used here and are fit for a cover. */
-export function usablePhotos(pages: Page[], used: ReadonlySet<string>): Photo[] {
+/** Keeps the photos that may be used here and are fit for a cover, in the given order and without repeats. */
+export function usablePhotos(pages: FilePage[], used: ReadonlySet<string>): Photo[] {
   const out: Photo[] = [];
-  for (const page of [...pages].sort((a, b) => (a.index ?? 0) - (b.index ?? 0))) {
+  for (const page of pages) {
     const info = page.imageinfo?.[0];
-    if (!info?.thumburl || info.mime !== "image/jpeg" || used.has(info.descriptionurl)) continue;
+    // "local": kept by Wikipedia itself, often because the picture is not free.
+    if (!info?.thumburl || info.mime !== "image/jpeg" || page.imagerepository === "local") continue;
+    if (used.has(info.descriptionurl) || out.some((p) => p.credit.page === info.descriptionurl)) continue;
     const ratio = info.width / info.height;
     if (info.width < MIN_WIDTH || ratio < 1.25 || ratio > 2.2) continue;
     const field = (name: string) => plain(info.extmetadata?.[name]?.value);
@@ -50,23 +57,38 @@ export function usablePhotos(pages: Page[], used: ReadonlySet<string>): Photo[] 
   return out;
 }
 
-async function search(query: string): Promise<Page[]> {
-  const params = new URLSearchParams({
-    action: "query", format: "json", formatversion: "2", generator: "search", gsrnamespace: "6", gsrlimit: "15",
-    gsrsearch: `${query} filetype:bitmap`, prop: "imageinfo", iiprop: "url|size|mime|extmetadata", iiurlwidth: String(WIDTH),
-    iiextmetadatafilter: "LicenseShortName|LicenseUrl|Artist|ImageDescription|DateTimeOriginal|Restrictions",
-  });
-  const res = await fetch(`${newsConfig.covers.photoApi}?${params}`, {
+async function ask(params: Record<string, string>): Promise<Answer> {
+  const query = new URLSearchParams({ action: "query", format: "json", formatversion: "2", ...params });
+  const res = await fetch(`${newsConfig.covers.photoApi}?${query}`, {
     headers: { "user-agent": newsConfig.ingest.userAgent },
     signal: AbortSignal.timeout(TIMEOUT_MS),
     cache: "no-store",
   });
-  if (!res.ok) throw new Error(`photo search: HTTP ${res.status}`);
-  // The library reports its own errors with status 200.
-  const data = (await res.json()) as { error?: { code?: string; info?: string }; warnings?: unknown; query?: { pages?: Page[] } };
-  if (data.error) throw new Error(`photo search "${query}": ${data.error.code}: ${data.error.info}`);
-  if (!data.query?.pages?.length) console.info(`photo search "${query}": empty answer ${JSON.stringify(data).slice(0, 400)}`);
-  return data.query?.pages ?? [];
+  if (!res.ok) throw new Error(`photos: HTTP ${res.status}`);
+  const data = (await res.json()) as Answer;
+  // Errors come with status 200.
+  if (data.error) throw new Error(`photos: ${data.error.code}: ${data.error.info}`);
+  return data;
+}
+
+const FILE_INFO = {
+  prop: "imageinfo",
+  iiprop: "url|size|mime|extmetadata",
+  iiurlwidth: String(WIDTH),
+  iiextmetadatafilter: "LicenseShortName|LicenseUrl|Artist|ImageDescription|DateTimeOriginal|Restrictions",
+};
+
+/**
+ * Pictures of the Wikipedia articles about the subjects: first the main picture
+ * of each article, then the other pictures of the first one. The full-text
+ * search of the photo library is no use here: it turns programs away when busy.
+ */
+async function picturesOf(subjects: string[]): Promise<FilePage[]> {
+  const articles = (await ask({ titles: subjects.join("|"), redirects: "1", prop: "pageimages", piprop: "name", pilicense: "free" })).query?.pages ?? [];
+  const names = articles.flatMap((p) => (p.pageimage ? [`File:${p.pageimage}`] : []));
+  const main = names.length ? ((await ask({ titles: names.join("|"), ...FILE_INFO })).query?.pages ?? []) : [];
+  const others = (await ask({ titles: subjects[0], redirects: "1", generator: "images", gimlimit: "50", ...FILE_INFO })).query?.pages ?? [];
+  return [...main, ...others];
 }
 
 const ChoiceSchema = z.object({ number: z.number().int() });
@@ -77,12 +99,15 @@ Choose a photo only if its description shows that it pictures the very thing the
 Never choose a picture whose main subject is a person, a victim, a corpse, a protest, a map, a logo, a document or a screenshot, or one that would make an old event look like today's.
 number: the number of the photo, or 0 when none fits. When in doubt, 0: a drawing will be used instead.`;
 
-/** A free photo of the subject from Wikimedia Commons, or null. */
-export async function findPhoto(article: { title: string; lead: string }, query: string, used: ReadonlySet<string>): Promise<Photo | null> {
-  const pages = await search(query);
-  const photos = usablePhotos(pages, used).slice(0, 8);
+/** A free photo of one of the subjects (titles of English Wikipedia articles), or null. */
+export async function findPhoto(article: { title: string; lead: string }, subjects: string[], used: ReadonlySet<string>): Promise<Photo | null> {
+  const wanted = subjects.map((s) => s.replace(/[|#<>[\]{}]/g, " ").trim()).filter(Boolean).slice(0, 3);
+  if (wanted.length === 0) return null;
+  const pages = await picturesOf(wanted);
+  const photos = usablePhotos(pages, used).slice(0, 10);
+  const log = (result: string) => console.info(`photo [${wanted.join(", ")}]: ${pages.length} found, ${photos.length} usable, ${result}`);
   if (photos.length === 0) {
-    console.info(`photo "${query}": ${pages.length} found, none usable`);
+    log("drawing instead");
     return null;
   }
   const answer = await askAi({
@@ -92,7 +117,7 @@ export async function findPhoto(article: { title: string; lead: string }, query:
     light: true,
   });
   const photo = answer.kind === "refused" ? null : (photos[answer.data.number - 1] ?? null);
-  console.info(`photo "${query}": ${pages.length} found, ${photos.length} usable, ${photo ? photo.credit.page : `none fits: ${photos.map((p) => p.description.slice(0, 60)).join("; ")}`}`);
+  log(photo ? photo.credit.page : `none fits: ${photos.map((p) => p.description.slice(0, 60)).join("; ")}`);
   return photo;
 }
 
