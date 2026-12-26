@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { MessageCircle } from "lucide-react";
 import { Link } from "@/i18n/routing";
 import { timeAgo } from "@/lib/news/format";
+import { readingMinutes } from "@/lib/news/topics";
 import type { Article } from "@/lib/news/types";
 import { cn } from "@/lib/utils";
 import Cover from "./Cover";
@@ -21,6 +22,7 @@ export default async function ArticleCard({ article, locale, comments = 0, varia
     <div className="flex items-center gap-3 text-xs text-stone-500">
       <span className="font-medium text-red-800">{category}</span>
       <time dateTime={article.publishedAt}>{timeAgo(article.publishedAt, locale)}</time>
+      <span>{t("readingTime", { minutes: readingMinutes(article) })}</span>
       {comments > 0 && (
         <span className="inline-flex items-center gap-1">
           <MessageCircle className="h-3.5 w-3.5" aria-hidden />
@@ -56,7 +58,7 @@ export default async function ArticleCard({ article, locale, comments = 0, varia
   if (variant === "hero") {
     return (
       <Link href={href} className={cn("group grid gap-6", article.imageUrl && "md:grid-cols-[1.4fr_1fr]")}>
-        <Cover article={article} />
+        <Cover article={article} first />
         <div className="space-y-3">
           <h2 className="font-serif text-3xl font-bold leading-tight tracking-tight text-stone-950 group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4 md:text-4xl">
             {article.title}

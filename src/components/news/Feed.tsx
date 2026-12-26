@@ -7,17 +7,21 @@ import { Fragment, Suspense } from "react";
 import ArticleCard from "./ArticleCard";
 import BannerPlace from "./BannerPlace";
 import Sidebar from "./Sidebar";
+import TopicLinks from "./TopicLinks";
 import UsefulStrip from "./UsefulStrip";
 import VideoStrip from "./VideoStrip";
 
 const PAGE_SIZE = 18;
 /** The advertising place in the list comes after this many cards. */
 const CARDS_BEFORE_BANNER = 6;
+/** The front page opens with technology: so many stories stand right under the main one. */
+const TECH_CARDS = 4;
 
-/** Picks the top story: the most important of the freshest articles. */
+/** Picks the top story: the most important of the freshest, with a head start for the subject of the site. */
 function pickHero(articles: Article[]): Article | undefined {
   const fresh = articles.slice(0, 12);
-  return [...fresh].sort((a, b) => b.importance - a.importance || b.publishedAt.localeCompare(a.publishedAt))[0];
+  const weight = (a: Article) => a.importance + (a.category === "tech" ? 1 : 0);
+  return [...fresh].sort((a, b) => weight(b) - weight(a) || b.publishedAt.localeCompare(a.publishedAt))[0];
 }
 
 export default async function Feed({ locale, category, page }: { locale: string; category?: CategoryId; page: number }) {
@@ -30,7 +34,10 @@ export default async function Feed({ locale, category, page }: { locale: string;
   const hero = page === 1 ? pickHero(articles) : undefined;
   const others = articles.filter((a) => a.id !== hero?.id);
   const briefs = others.filter(isBrief);
-  const rest = others.filter((a) => !isBrief(a));
+  const front = page === 1 && !category;
+  const full = others.filter((a) => !isBrief(a));
+  const tech = front ? full.filter((a) => a.category === "tech").slice(0, TECH_CARDS) : [];
+  const rest = full.filter((a) => !tech.includes(a));
   const counts = await store.commentCounts(articles.map((a) => a.id));
   const base = category ? `/news/category/${category}` : "/news";
 
@@ -57,7 +64,20 @@ export default async function Feed({ locale, category, page }: { locale: string;
           </section>
         )}
 
-        {page === 1 && !category && (
+        {front && <TopicLinks locale={locale} my />}
+
+        {tech.length > 0 && (
+          <section>
+            <h2 className="mb-5 border-t-2 border-stone-900 pt-3 text-sm font-bold text-stone-950">{t("innovation")}</h2>
+            <div className="grid gap-x-8 gap-y-7 sm:grid-cols-2">
+              {tech.map((a) => (
+                <ArticleCard key={a.id} article={a} locale={locale} comments={counts[a.id]} />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {front && (
           <>
             <UsefulStrip locale={locale} />
             <Suspense fallback={null}>

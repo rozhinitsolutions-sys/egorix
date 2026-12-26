@@ -31,6 +31,8 @@
 | Режим без ИИ: заголовок, короткий анонс и ссылка, как блок новостей в поисковике | `digestStory()` в `rewrite.ts` |
 | Чувствительные темы попадают в черновики, а не сразу на сайт | `pipeline.ts`, админка |
 | Автопостинг в Telegram-канал | `src/lib/news/ingest/telegram.ts` |
+| Темы, «Моя лента», похожие материалы | `src/lib/news/topics.ts`, `src/components/news/Follow.tsx` |
+| Радар технологий (пишется вручную, даты сверять раз в месяц) | `src/lib/news/radar.ts` |
 | Утренняя подборка в Telegram | `src/lib/news/digest.ts`, `src/app/api/cron/digest` |
 | Запуск по расписанию | `/api/cron/ingest`, `.github/workflows/news-ingest.yml`, `npm run ingest` |
 | Лента, рубрики, страница новости, «По теме», «Обсуждают» | `src/app/[locale]/news/**`, `src/components/news/**` |

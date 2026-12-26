@@ -9,13 +9,14 @@ import Cover from "@/components/news/Cover";
 import VideoPlayer from "@/components/news/VideoPlayer";
 import ShareButtons from "@/components/news/ShareButtons";
 import Sidebar from "@/components/news/Sidebar";
-import { WidgetBox } from "@/components/news/Widgets";
+import TopicLinks from "@/components/news/TopicLinks";
 import { Link } from "@/i18n/routing";
 import { isAdmin } from "@/lib/news/auth";
 import { toPublic } from "@/lib/news/comments";
 import { newsConfig } from "@/lib/news/config";
 import { formatDateTime } from "@/lib/news/format";
 import { getStore } from "@/lib/news/store";
+import { readingMinutes, relatedTo, topicsOf } from "@/lib/news/topics";
 import { AI_IMAGE_CREDIT, IMPACT_PREFIX, photoCredit, type Article } from "@/lib/news/types";
 import { absoluteUrl, articlePath } from "@/lib/news/urls";
 
@@ -40,7 +41,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     title: article.title,
     description: article.lead,
     alternates: { canonical: url },
-    robots: article.status === "published" ? undefined : { index: false },
+    ...(article.status === "published" ? {} : { robots: { index: false } }),
     openGraph: {
       type: "article",
       title: article.title,
@@ -64,10 +65,12 @@ export default async function ArticlePage({ params }: { params: Params }) {
 
   const t = await getTranslations({ locale, namespace: "News" });
   const store = getStore();
-  const [comments, related] = await Promise.all([
+  const [comments, latest] = await Promise.all([
     store.listComments(article.id, "approved"),
-    store.listArticles({ locale: article.locale, category: article.category, limit: 5, excludeIds: [article.id] }),
+    store.listArticles({ locale: article.locale, limit: 200, excludeIds: [article.id] }),
   ]);
+  const related = relatedTo(article, latest, 4);
+  const topics = topicsOf(article);
   const url = absoluteUrl(articlePath(article.locale, article.slug));
   const category = t(`categories.${article.category}`);
   const photo = photoCredit(article.imageCredit);
@@ -120,6 +123,7 @@ export default async function ArticlePage({ params }: { params: Params }) {
 
         <div className="mt-4 flex flex-wrap items-center gap-4 text-sm text-stone-500">
           <time dateTime={article.publishedAt}>{formatDateTime(article.publishedAt, locale)}</time>
+          <span>{t("readingTime", { minutes: readingMinutes(article) })}</span>
           <a href="#comments" className="inline-flex items-center gap-1.5 hover:text-stone-950">
             <MessageCircle className="h-4 w-4" aria-hidden />
             {t("commentsCount", { count: comments.length })}
@@ -128,7 +132,7 @@ export default async function ArticlePage({ params }: { params: Params }) {
 
         {article.imageUrl && (
           <figure className="mt-8">
-            <Cover article={article} />
+            <Cover article={article} first />
             {article.imageCredit && (
               <figcaption className="mt-2 text-xs text-stone-500">
                 {photo ? (
@@ -252,20 +256,27 @@ export default async function ArticlePage({ params }: { params: Params }) {
           </p>
         )}
 
+        {topics.length > 0 && (
+          <div className="mt-8">
+            <TopicLinks locale={locale} ids={topics} />
+          </div>
+        )}
+
+        {related.length > 0 && (
+          <section className="mt-10">
+            <h2 className="mb-5 border-t-2 border-stone-900 pt-3 text-sm font-bold text-stone-950">{t("related")}</h2>
+            <div className="grid gap-x-8 gap-y-7 sm:grid-cols-2">
+              {related.map((a) => (
+                <ArticleCard key={a.id} article={a} locale={locale} />
+              ))}
+            </div>
+          </section>
+        )}
+
         <CommentSection articleId={article.id} initial={comments.map(toPublic)} timeZone={newsConfig.timeZone} />
       </article>
 
-      <Sidebar locale={locale} contentLocale={article.locale}>
-        {related.length > 0 && (
-          <WidgetBox title={t("related")}>
-            <div className="-my-3 divide-y divide-stone-200">
-              {related.map((a) => (
-                <ArticleCard key={a.id} article={a} locale={locale} variant="compact" />
-              ))}
-            </div>
-          </WidgetBox>
-        )}
-      </Sidebar>
+      <Sidebar locale={locale} contentLocale={article.locale} />
     </div>
   );
 }

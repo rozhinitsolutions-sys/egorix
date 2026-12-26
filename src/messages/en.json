@@ -16,7 +16,7 @@
         "contact": "Contact Us"
     },
     "News": {
-        "tagline": "News from Kazakhstan and the world",
+        "tagline": "Technology, innovation and money: Kazakhstan and the world",
         "home": "Home",
         "categories": {
             "kazakhstan": "Kazakhstan",
@@ -33,6 +33,8 @@
         "impact": "What it means for you",
         "briefs": "In brief",
         "latest": "Latest news",
+        "innovation": "Technology and innovation",
+        "readingTime": "{minutes} min read",
         "mostDiscussed": "Most discussed",
         "more": "More news",
         "newer": "← Newer",
@@ -361,9 +363,31 @@
                 "title": "Is this a scam?",
                 "text": "Paste the message and check it"
             },
-            "guides": {
-                "title": "Guides",
-                "text": "Money, documents and shopping"
+            "radar": {
+                "title": "When it reaches Kazakhstan",
+                "text": "Technology radar: from Starlink to air taxis"
+            }
+        },
+        "topics": {
+            "title": "Topics",
+            "my": "My feed",
+            "intro": "Pick your topics and only what interests you stays here. No sign-up: the choice is kept in your browser.",
+            "choose": "Pick at least one topic.",
+            "nothing": "No fresh stories on these topics yet.",
+            "follow": "Follow topic",
+            "following": "Following",
+            "about": "{topic}: every story on the topic",
+            "empty": "No stories on this topic yet.",
+            "names": {
+                "ai": "Artificial intelligence",
+                "robots": "Robots and drones",
+                "space": "Space",
+                "chips": "Chips",
+                "gadgets": "Gadgets",
+                "security": "Cybersecurity",
+                "energy": "Energy and electric cars",
+                "science": "Science and medicine",
+                "money": "Money and fintech"
             }
         },
         "telegram": {
@@ -392,6 +416,19 @@
             "p4": "Texts and some illustrations are produced by artificial intelligence under rules set by the newsroom. Before publication the facts are checked against the sources separately. Such stories and pictures are marked.",
             "p5": "Advertising is always labelled and does not influence the news.",
             "p6": "If you see a mistake, write in the comments under the story. We will check and correct it."
+        },
+        "radar": {
+            "nav": "Radar",
+            "title": "Technology radar: when it reaches Kazakhstan",
+            "intro": "What already works, what is being tested and what comes later. Only dates named by companies and agencies, with links.",
+            "language": "The radar is in Russian only for now.",
+            "stages": {
+                "works": "Already works",
+                "tests": "In testing and rollout",
+                "ahead": "Coming later"
+            },
+            "note": "Prepared with the help of AI from the sources listed. The dates come from companies and agencies and may move.",
+            "updated": "Updated {date}"
         }
     }
 }

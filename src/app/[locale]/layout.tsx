@@ -32,7 +32,7 @@ export function generateStaticParams() {
 }
 
 /** Texts of single pages: server pages need no copy in the browser, and the interactive ones pass their own. */
-const PAGE_TEXTS = new Set(["about", "ads", "calc", "guides", "scam", "telegram", "useful", "widgets"]);
+const PAGE_TEXTS = new Set(["about", "ads", "calc", "guides", "radar", "scam", "telegram", "topics", "useful", "widgets"]);
 
 export default async function RootLayout({
   children,

@@ -38,8 +38,8 @@ export default async function NewsHeader({ locale }: { locale: string }) {
   const t = await getTranslations({ locale, namespace: "News" });
   const category = (id: CategoryId) => ({ href: `/news/category/${id}`, label: t(`categories.${id}`) });
   const nav = [
-    { href: "/news", label: t("home") },
     ...MAIN_CATEGORIES.map(category),
+    { href: "/news/radar", label: t("radar.nav") },
     { href: "/news/guides", label: t("guides.title") },
     { href: "/news/calculators", label: t("calc.title") },
     { href: "/news/scam-check", label: t("scam.nav") },

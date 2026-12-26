@@ -2,7 +2,9 @@ import type { MetadataRoute } from "next";
 import { routing } from "@/i18n/routing";
 import { newsConfig } from "@/lib/news/config";
 import { GUIDES } from "@/lib/news/guides";
+import { RADAR_CHECKED } from "@/lib/news/radar";
 import { getStore } from "@/lib/news/store";
+import { TOPIC_IDS } from "@/lib/news/topics";
 import { CATEGORY_IDS } from "@/lib/news/types";
 import { absoluteUrl, articlePath } from "@/lib/news/urls";
 
@@ -16,6 +18,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: absoluteUrl(`/${locale}/news/scam-check`), changeFrequency: "monthly" as const, priority: 0.8 },
     { url: absoluteUrl(`/${locale}/news/about`), changeFrequency: "monthly" as const, priority: 0.3 },
     { url: absoluteUrl(`/${locale}/news`), changeFrequency: "always" as const, priority: 1 },
+    ...TOPIC_IDS.map((id) => ({ url: absoluteUrl(`/${locale}/news/topic/${id}`), changeFrequency: "daily" as const, priority: 0.7 })),
     ...CATEGORY_IDS.map((c) => ({ url: absoluteUrl(`/${locale}/news/category/${c}`), changeFrequency: "hourly" as const, priority: 0.7 })),
   ]);
   const articles = (
@@ -23,6 +26,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ).flat();
   return [
     ...pages,
+    { url: absoluteUrl("/ru/news/radar"), lastModified: RADAR_CHECKED, changeFrequency: "weekly" as const, priority: 0.9 },
     { url: absoluteUrl("/ru/news/guides"), changeFrequency: "weekly" as const, priority: 0.8 },
     ...GUIDES.map((g) => ({ url: absoluteUrl(`/ru/news/guides/${g.slug}`), lastModified: g.checked, changeFrequency: "monthly" as const, priority: 0.8 })),
     ...articles.map((a) => ({

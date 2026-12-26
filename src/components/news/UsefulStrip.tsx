@@ -2,9 +2,9 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/routing";
 
 const PAGES = [
+  { key: "radar", href: "/news/radar" },
   { key: "salary", href: "/news/calculators" },
   { key: "scam", href: "/news/scam-check" },
-  { key: "guides", href: "/news/guides" },
 ] as const;
 
 /** The site's own tools under the main story: unlike the news, they are as useful tomorrow. */
