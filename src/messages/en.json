@@ -366,6 +366,10 @@
             "radar": {
                 "title": "When it reaches Kazakhstan",
                 "text": "Technology radar: from Starlink to air taxis"
+            },
+            "ai": {
+                "title": "Which AI to choose",
+                "text": "By task, with prices and ready prompts"
             }
         },
         "topics": {
@@ -429,6 +433,22 @@
             },
             "note": "Prepared with the help of AI from the sources listed. The dates come from companies and agencies and may move.",
             "updated": "Updated {date}"
+        },
+        "ai": {
+            "nav": "AI",
+            "title": "Which AI to choose: services by task, prices in tenge",
+            "intro": "Pick what you need to do. We show a suitable service, its pros and cons, and a ready prompt.",
+            "updated": "Updated {date}",
+            "language": "This section is in Russian only for now.",
+            "tasks": "What do you need to do?",
+            "tools": "Services: prices, pros and cons",
+            "prompt": "Ready prompt",
+            "copy": "Copy the prompt",
+            "copied": "Copied",
+            "open": "Open the site",
+            "guides": "Using AI safely",
+            "news": "News about artificial intelligence",
+            "note": "Prepared with the help of AI from the sources listed. We have not tested the services ourselves. Prices are per month; sums after ≈ are converted at the current rate. Check the price on the service's site before paying. Nobody paid us for a place in the list."
         }
     }
 }

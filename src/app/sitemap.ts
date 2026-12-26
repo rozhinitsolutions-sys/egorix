@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { routing } from "@/i18n/routing";
 import { newsConfig } from "@/lib/news/config";
+import { AI_TOOLS_UPDATED } from "@/lib/news/ai-tools";
 import { GUIDES } from "@/lib/news/guides";
 import { RADAR_CHECKED } from "@/lib/news/radar";
 import { getStore } from "@/lib/news/store";
@@ -26,6 +27,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ).flat();
   return [
     ...pages,
+    { url: absoluteUrl("/ru/news/ai"), lastModified: AI_TOOLS_UPDATED, changeFrequency: "weekly" as const, priority: 0.9 },
     { url: absoluteUrl("/ru/news/radar"), lastModified: RADAR_CHECKED, changeFrequency: "weekly" as const, priority: 0.9 },
     { url: absoluteUrl("/ru/news/guides"), changeFrequency: "weekly" as const, priority: 0.8 },
     ...GUIDES.map((g) => ({ url: absoluteUrl(`/ru/news/guides/${g.slug}`), lastModified: g.checked, changeFrequency: "monthly" as const, priority: 0.8 })),

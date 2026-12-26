@@ -39,6 +39,7 @@ export default async function NewsHeader({ locale }: { locale: string }) {
   const category = (id: CategoryId) => ({ href: `/news/category/${id}`, label: t(`categories.${id}`) });
   const nav = [
     ...MAIN_CATEGORIES.map(category),
+    { href: "/news/ai", label: t("ai.nav") },
     { href: "/news/radar", label: t("radar.nav") },
     { href: "/news/guides", label: t("guides.title") },
     { href: "/news/calculators", label: t("calc.title") },
