@@ -363,7 +363,7 @@
       },
       "ai": {
         "title": "Which AI to choose",
-        "text": "By task, with prices and ready prompts"
+        "text": "Who is best, what is free, ready requests"
       },
       "work": {
         "title": "Prices in hours of work",
@@ -446,7 +446,22 @@
       "open": "Open the site",
       "guides": "Using AI safely",
       "news": "News about artificial intelligence",
-      "note": "Based on the sources listed. We have not tested the services ourselves. Prices are per month; sums after ≈ are converted at the current rate. Check the price on the service's site before paying. Nobody paid us for a place in the list."
+      "note": "Based on the sources listed. We have not tested the services ourselves. Prices are per month; sums after ≈ are converted at the current rate. Check the price on the service's site before paying. Nobody paid us for a place in the list.",
+      "tabs": {
+        "pick": "Choose an AI",
+        "free": "Free services",
+        "sites": "Sites to read"
+      },
+      "fill": "Fill in your details and the request is ready",
+      "leaders": "Who is best right now",
+      "free": {
+        "title": "Free AI services: what you get without paying",
+        "intro": "Texts, pictures, video, voice and notes. For each service: how much is free and what to keep in mind."
+      },
+      "sites": {
+        "title": "The best sites about AI",
+        "intro": "Where to read the news first, what to subscribe to and where to compare models yourself."
+      }
     },
     "moreSections": "More",
     "work": {

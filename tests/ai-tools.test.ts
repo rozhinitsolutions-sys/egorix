@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { AI_TASKS, AI_TOOLS, findTool, inTenge, offerIsOpen } from "../src/lib/news/ai-tools";
+import { AI_SITE_GROUPS } from "../src/lib/news/ai-sites";
+import { AI_KINDS, AI_LEADERS, AI_TASKS, AI_TOOLS, findTool, inTenge, offerIsOpen } from "../src/lib/news/ai-tools";
 import { YEARS } from "../src/lib/news/calculators";
 import { findGuide } from "../src/lib/news/guides";
+import { fillPrompt, promptBlanks } from "../src/lib/news/prompt";
 
 test("every AI service has both sides, a price in one currency and sources", () => {
   assert.equal(new Set(AI_TOOLS.map((t) => t.id)).size, AI_TOOLS.length);
@@ -30,4 +32,19 @@ test("dollars are shown in round tenge", () => assert.equal(inTenge(20, 467.53),
 test("the fines in the AI guide follow the MRP", () => {
   const body = findGuide("ii-shtraf-markirovka")!.body.join(" ").replace(/\s/g, "");
   for (const y of [2026, 2027] as const) assert.ok(body.includes(String(15 * YEARS[y].mrp)), String(y));
+});
+
+test("a request is filled in as the reader types", () => {
+  const prompt = "Письмо в [куда]. Ещё раз: [куда]. Текст: [вставьте текст]";
+  assert.deepEqual(promptBlanks(prompt), ["куда", "вставьте текст"]);
+  assert.equal(fillPrompt(prompt, { куда: " банк $& " }), "Письмо в банк $&. Ещё раз: банк $&. Текст: [вставьте текст]");
+  assert.deepEqual(promptBlanks("Без пропусков"), []);
+});
+
+test("leaders, kinds and foreign sites hold together", () => {
+  for (const l of AI_LEADERS) assert.ok(findTool(l.tool), l.job);
+  for (const k of AI_KINDS) assert.ok(AI_TOOLS.some((t) => t.kind === k.id), k.id);
+  const sites = AI_SITE_GROUPS.flatMap((g) => g.sites);
+  assert.equal(new Set(sites.map((s) => s.url)).size, sites.length);
+  for (const s of sites) assert.ok(s.url.startsWith("https://") && s.what && !s.tip.endsWith("."), s.name);
 });

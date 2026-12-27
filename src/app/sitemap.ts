@@ -29,6 +29,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     ...pages,
     { url: absoluteUrl("/ru/news/ai"), lastModified: AI_TOOLS_UPDATED, changeFrequency: "weekly" as const, priority: 0.9 },
+    { url: absoluteUrl("/ru/news/ai/free"), lastModified: AI_TOOLS_UPDATED, changeFrequency: "weekly" as const, priority: 0.9 },
+    { url: absoluteUrl("/ru/news/ai/sites"), changeFrequency: "monthly" as const, priority: 0.7 },
     { url: absoluteUrl("/ru/news/radar"), lastModified: RADAR_CHECKED, changeFrequency: "weekly" as const, priority: 0.9 },
     { url: absoluteUrl("/ru/news/guides"), changeFrequency: "weekly" as const, priority: 0.8 },
     ...GUIDES.map((g) => ({ url: absoluteUrl(`/ru/news/guides/${g.slug}`), lastModified: g.checked, changeFrequency: "monthly" as const, priority: 0.8 })),

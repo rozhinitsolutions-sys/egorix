@@ -8,7 +8,7 @@ type Item = { href: string; label: string };
 
 export default function CategoryNav({ items, more, moreLabel }: { items: Item[]; more: Item[]; moreLabel: string }) {
   const pathname = usePathname();
-  const isActive = (item: Item) => pathname === item.href || (item.href === "/news/guides" && pathname.startsWith("/news/guides/"));
+  const isActive = (item: Item) => pathname === item.href || ((item.href === "/news/guides" || item.href === "/news/ai") && pathname.startsWith(`${item.href}/`));
   const tab = (active: boolean) =>
     cn(
       "block border-b-2 py-2 text-sm transition-colors",

@@ -66,6 +66,10 @@ export const DEFAULT_SOURCES: FeedSource[] = [
   { id: "theverge", name: "The Verge", url: "https://www.theverge.com/rss/index.xml", defaultCategory: "tech", weight: 2, language: "en" },
   { id: "techcrunch", name: "TechCrunch", url: "https://techcrunch.com/feed/", defaultCategory: "tech", weight: 2, language: "en" },
   { id: "404media", name: "404 Media", url: "https://www.404media.co/rss/", defaultCategory: "tech", weight: 2, language: "en" },
+  // About AI only. The company blogs announce their own products, so they do not count as official proof.
+  { id: "the-decoder", name: "The Decoder", url: "https://the-decoder.com/feed/", defaultCategory: "tech", weight: 2, language: "en" },
+  { id: "openai", name: "OpenAI", url: "https://openai.com/news/rss.xml", defaultCategory: "tech", weight: 1, language: "en" },
+  { id: "deepmind", name: "Google DeepMind", url: "https://deepmind.google/blog/rss.xml", defaultCategory: "tech", weight: 1, language: "en" },
   { id: "habr-news", name: "Хабр Новости", url: "https://habr.com/ru/rss/news/?fl=ru", defaultCategory: "tech", weight: 1 },
   { id: "3dnews", name: "3DNews", url: "https://3dnews.ru/news/rss/", defaultCategory: "tech", weight: 1 },
   // Science and space

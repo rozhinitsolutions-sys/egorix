@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import CopyPrompt from "@/components/news/CopyPrompt";
+import AiTabs from "@/components/news/AiTabs";
+import PromptForm from "@/components/news/PromptForm";
 import ShareButtons from "@/components/news/ShareButtons";
 import { Link } from "@/i18n/routing";
-import { AI_TASKS, AI_TOOLS, AI_TOOLS_UPDATED, findTool, inTenge, offerIsOpen } from "@/lib/news/ai-tools";
+import { AI_LEADER_SOURCES, AI_LEADERS, AI_TASKS, AI_TOOLS, AI_TOOLS_UPDATED, findTool, inTenge, offerIsOpen } from "@/lib/news/ai-tools";
 import { formatNumber } from "@/lib/news/format";
 import { GUIDES } from "@/lib/news/guides";
 import { absoluteUrl } from "@/lib/news/urls";
@@ -36,10 +37,39 @@ export default async function AiPage({ params }: Props) {
   const guides = GUIDES.filter((g) => g.slug.startsWith("ii-"));
   return (
     <main className="max-w-4xl">
+      <AiTabs locale={locale} current="pick" />
       <h1 className="font-serif text-3xl font-bold tracking-tight text-stone-950 md:text-4xl">{t("ai.title")}</h1>
       <p className="mt-3 max-w-2xl text-lg leading-relaxed text-stone-700">{t("ai.intro")}</p>
       <p className="mt-2 text-sm text-stone-500">{t("ai.updated", { date: updated })}</p>
       {locale !== "ru" && <p className="mt-4 rounded-sm border border-amber-300 bg-amber-50 px-4 py-2 text-sm text-amber-800">{t("ai.language")}</p>}
+
+      <section className="mt-10">
+        <h2 className="border-t-2 border-stone-900 pt-3 text-sm font-bold text-stone-950">{t("ai.leaders")}</h2>
+        <div lang="ru">
+          <table className="mt-2 w-full text-left">
+            <tbody className="divide-y divide-stone-200">
+              {AI_LEADERS.map((l) => (
+                <tr key={l.job} className="align-baseline">
+                  <th scope="row" className="py-3 pr-4 font-normal text-stone-700">{l.job}</th>
+                  <td className="py-3 pr-4">
+                    <a href={`#tool-${l.tool}`} className="font-serif text-lg font-bold text-stone-950 hover:text-red-800">{findTool(l.tool)?.name}</a>
+                    <span className="block text-sm text-stone-600">{l.model}</span>
+                  </td>
+                  <td className="py-3 text-right text-sm text-stone-500">{l.date}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-stone-600">
+            Это первые места в слепом голосовании: люди сравнивают два ответа и не знают, чьи они. Голосуют в основном не о казахском языке, а первое место меняется почти каждый месяц. Самая сильная модель может быть только в платном тарифе.
+          </p>
+          <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-stone-500">
+            {AI_LEADER_SOURCES.map((s) => (
+              <a key={s.url} href={s.url} target="_blank" rel="noopener" className="underline hover:text-stone-950">{s.name}</a>
+            ))}
+          </p>
+        </div>
+      </section>
 
       <section className="mt-10">
         <h2 className="border-t-2 border-stone-900 pt-3 text-sm font-bold text-stone-950">{t("ai.tasks")}</h2>
@@ -58,9 +88,7 @@ export default async function AiPage({ params }: Props) {
                   </a>
                 ))}
               </p>
-              <p className="mt-4 text-sm font-semibold text-stone-950">{t("ai.prompt")}</p>
-              <p className="mt-1 border-l-2 border-stone-300 pl-4 leading-relaxed text-stone-800">{task.prompt}</p>
-              <CopyPrompt text={task.prompt} label={t("ai.copy")} done={t("ai.copied")} />
+              <PromptForm prompt={task.prompt} labels={{ fill: t("ai.fill"), result: t("ai.prompt"), copy: t("ai.copy"), copied: t("ai.copied") }} />
             </details>
           ))}
         </div>
