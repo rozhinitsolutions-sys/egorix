@@ -151,7 +151,7 @@ export default async function ArticlePage({ params }: { params: Params }) {
                     )}
                   </>
                 ) : article.imageCredit === AI_IMAGE_CREDIT ? (
-                  t("aiImage")
+                  t("illustration")
                 ) : (
                   `${t("photo")}: ${article.imageCredit}`
                 )}
@@ -232,7 +232,12 @@ export default async function ArticlePage({ params }: { params: Params }) {
               </li>
             ))}
           </ul>
-          {article.aiGenerated && <p className="mt-4 border-t border-stone-200 pt-4 text-xs leading-relaxed text-stone-500">{t("aiNote")}</p>}
+          <p className="mt-4 border-t border-stone-200 pt-4 text-xs leading-relaxed text-stone-500">
+            {t("correction")}{" "}
+            <Link href="/news/about" className="underline hover:text-stone-950">
+              {t("footer.howWeWork")}
+            </Link>
+          </p>
         </section>
 
         {article.tags.length > 0 && (

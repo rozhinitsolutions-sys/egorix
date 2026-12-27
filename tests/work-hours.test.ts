@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { arrange } from "../src/lib/news/arrange";
-import { parseGithub, parseHackerNews, parseModels, parseTrends } from "../src/lib/news/ideas";
+import { INSIDERS, parseGithub, parseHackerNews, parseHeadlines, parseModels, parseTrends } from "../src/lib/news/ideas";
 import { ownHours, WORK_ITEMS, WORK_SOURCES, workRows, workTime } from "../src/lib/news/work-hours";
 
 test("hours of work follow from the price and the median wage", () => {
@@ -44,4 +44,22 @@ test("signals are read, and links that are not web addresses are dropped", () =>
   assert.deepEqual(parseGithub({ items: [{ full_name: "a/codex-jailbreak", html_url: "https://github.com/a/b" }, { full_name: "a/ok", html_url: "https://github.com/a/ok" }] }).map((i) => i.title), ["a/ok"]);
   assert.equal(parseModels([{ id: "a/b", likes: 3 }])[0].url, "https://huggingface.co/a/b");
   assert.deepEqual([parseTrends("<rss/>"), parseHackerNews({}), parseGithub({}), parseModels(null)], [[], [], [], []]);
+});
+
+test("leak feeds give headlines with safe links", () => {
+  const feed = `<rss><channel><item><title>Google &amp;amp; OpenAI</title><link>https://a.com/1</link><pubDate>Sat, 26 Dec 2026 20:00:00 GMT</pubDate></item><item><title>x</title><link>javascript:1</link></item></channel></rss>`;
+  const ideas = parseHeadlines(feed);
+  assert.equal(ideas.length, 1);
+  assert.equal(ideas[0].title, "Google & OpenAI");
+  assert.match(ideas[0].score, /27 декабря/);
+  assert.deepEqual(parseHeadlines("<rss/>"), []);
+  assert.equal(new Set(INSIDERS.map((p) => p.name)).size, INSIDERS.length);
+});
+
+test("reader pages do not say that AI prepares the site", async () => {
+  for (const l of ["ru", "kk", "en"]) {
+    const news = (await import(`../src/messages/${l}.json`, { with: { type: "json" } })).default.News;
+    const notes = [news.correction, news.illustration, news.guides.note, news.radar.note, news.ai.note].join(" ");
+    assert.doesNotMatch(notes, /ИИ|ЖИ|\bAI\b/);
+  }
 });

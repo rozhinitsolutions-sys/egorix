@@ -1,5 +1,6 @@
 import { revalidatePath } from "next/cache";
 import { NextResponse, type NextRequest } from "next/server";
+import { replaceDrawing } from "@/lib/news/covers";
 import { cronAuthorized } from "@/lib/news/cron-auth";
 import { releaseDue } from "@/lib/news/schedule";
 
@@ -11,7 +12,8 @@ export const maxDuration = 300;
 async function handle(req: NextRequest) {
   if (!cronAuthorized(req)) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const published = await releaseDue();
-  if (published > 0) revalidatePath("/", "layout");
+  const replaced = await replaceDrawing();
+  if (published > 0 || replaced) revalidatePath("/", "layout");
   return NextResponse.json({ published });
 }
 

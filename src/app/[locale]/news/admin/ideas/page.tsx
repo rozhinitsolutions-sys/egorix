@@ -3,7 +3,7 @@ import { setRequestLocale } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { Link } from "@/i18n/routing";
 import { isAdmin } from "@/lib/news/auth";
-import { getIdeas, PRIMARY_SOURCES } from "@/lib/news/ideas";
+import { getIdeas, INSIDERS, PRIMARY_SOURCES } from "@/lib/news/ideas";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Идеи", robots: { index: false, follow: false } };
@@ -44,6 +44,20 @@ export default async function IdeasPage({ params }: { params: Promise<{ locale: 
           </section>
         ))}
       </div>
+      <section>
+        <h2 className="border-t-2 border-stone-900 pt-3 font-bold text-stone-950">Инсайдеры в Threads</h2>
+        <p className="mt-1 max-w-2xl text-sm text-stone-600">Подпишитесь на них и просматривайте раз в день. Пост инсайдера ещё не факт: найдите второй источник или пишите «по данным…».</p>
+        <ul className="mt-2 grid gap-x-10 gap-y-2 text-sm text-stone-600 lg:grid-cols-2">
+          {INSIDERS.map((p) => (
+            <li key={p.name}>
+              <a href={`https://www.threads.com/@${p.name}`} target="_blank" rel="noopener noreferrer" className={link}>
+                @{p.name}
+              </a>
+              : {p.what}
+            </li>
+          ))}
+        </ul>
+      </section>
       <section>
         <h2 className="border-t-2 border-stone-900 pt-3 font-bold text-stone-950">Первоисточники Казахстана</h2>
         <ul className="mt-2 space-y-2 text-sm text-stone-600">

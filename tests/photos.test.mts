@@ -51,6 +51,8 @@ Object.assign(process.env, {
   NEWS_DATA_DIR: await mkdtemp(path.join(tmpdir(), "news-photos-test-")), SUPABASE_SERVICE_ROLE_KEY: "", TELEGRAM_BOT_TOKEN: "",
 });
 const { publishArticle } = await import("../src/lib/news/publish");
+const { replaceDrawing } = await import("../src/lib/news/covers");
+const { newsConfig } = await import("../src/lib/news/config");
 const { getStore } = await import("../src/lib/news/store");
 const { usablePhotos } = await import("../src/lib/news/photos");
 after(() => srv.server.close());
@@ -116,4 +118,25 @@ test("without a fitting photo, or when the library refuses, the cover is drawn",
   asked = [];
   assert.equal((await publish()).imageCredit, "ai");
   assert.equal(asked.length, 0);
+});
+
+test("drawings already published give way to photos, or to no picture, one at a time", async () => {
+  main = [];
+  others = [];
+  const a = await publish();
+  assert.equal(a.imageCredit, "ai");
+  assert.equal(await replaceDrawing(), false);
+  Object.assign(newsConfig.covers, { maxPerDay: 0 });
+  drawn = 0;
+  let photo = 60;
+  for (let i = 0; i < 20; i++) {
+    main = i % 2 ? [] : [page(photo++)];
+    if (!(await replaceDrawing())) break;
+  }
+  assert.equal(await replaceDrawing(), false);
+  const all = await getStore().listArticles({ status: "published", limit: 200 });
+  assert.ok(all.every((x) => x.imageCredit !== "ai"));
+  assert.ok(all.some((x) => x.imageUrl === null));
+  assert.ok(all.some((x) => photoCredit(x.imageCredit)?.page.includes("Bridge_6")));
+  assert.equal(drawn, 0);
 });

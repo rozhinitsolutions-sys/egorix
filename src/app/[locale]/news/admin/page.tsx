@@ -70,7 +70,7 @@ function ArticleRow({ a, locale }: { a: Article; locale: string }) {
       <div className="flex gap-2">
         {newsConfig.covers.enabled && (
           <form action={drawCover.bind(null, a.id, locale)}>
-            <button className={btn}>{a.imageUrl ? "Другая обложка" : "Обложка"}</button>
+            <button className={btn}>{a.imageUrl ? "Другое фото" : "Подобрать фото"}</button>
           </form>
         )}
         {a.status !== "published" && (
@@ -95,7 +95,7 @@ const NOTICES: Record<string, string> = {
   "video-invalid": "Это не похоже на ссылку YouTube.",
   "video-saved": "Видео сохранено.",
   "cover-made": "Обложка готова.",
-  "cover-unsuitable": "Для этой темы ИИ не стал рисовать: осталась стандартная обложка.",
+  "cover-unsuitable": "Подходящего фото не нашлось: картинка осталась прежней.",
   "telegram-sent": "Подборка отправлена в Telegram-канал.",
   "telegram-few": "Для подборки пока мало новостей: нужно хотя бы три за неделю.",
   "telegram-token": "Telegram не узнал бота. Проверьте TELEGRAM_BOT_TOKEN в Vercel и пересоберите сайт.",

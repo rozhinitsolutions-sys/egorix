@@ -11,7 +11,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: t("title"), description: t("p1") };
 }
 
-/** The newsroom's rules, the use of AI among them. */
+/** The newsroom's rules. */
 export default async function AboutPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);

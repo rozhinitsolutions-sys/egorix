@@ -44,7 +44,6 @@
     "emptyHint": "The first stories will be here soon. Please check back later.",
     "contentLanguageNote": "We do not publish in English yet. These stories are in Russian.",
     "sources": "Sources",
-    "aiNote": "Prepared with the help of AI from reports by the outlets listed. Found a mistake? Tell us in the comments.",
     "verification": {
       "confirmed": "Confirmed by independent sources: {count}",
       "official": "According to an official source",
@@ -54,7 +53,6 @@
     "readAtSource": "Read at the source",
     "photo": "Photo",
     "archivePhoto": "File photo",
-    "aiImage": "Illustration: AI",
     "related": "Related",
     "share": "Share",
     "copyLink": "Copy link",
@@ -179,7 +177,7 @@
       "back": "← All guides",
       "checked": "Updated {date}",
       "calculate": "Open the calculator",
-      "note": "Prepared with the help of AI from the sources listed. This is general information, not legal advice: check the original source before an important decision."
+      "note": "This is general information, not legal advice: check the original source before an important decision."
     },
     "scam": {
       "title": "Check a message for scams",
@@ -417,7 +415,7 @@
       "p1": "We follow outlets in Kazakhstan and around the world, bring together reports about the same event and tell it briefly. Links to the sources stand under every story.",
       "p2": "We report deaths, arrests, accusations and anything that touches readers' money only after a second independent source or an official body confirms it. Without confirmation the story does not run.",
       "p3": "When sources disagree, we say so and name who reported what.",
-      "p4": "Texts and some illustrations are produced by artificial intelligence under rules set by the newsroom. Before publication the facts are checked against the sources separately. Such stories and pictures are marked.",
+      "p4": "Texts and some illustrations are produced automatically, with software tools, under rules set by the newsroom. Before publication the facts are checked against the sources separately.",
       "p5": "Advertising is always labelled and does not influence the news.",
       "p6": "If you see a mistake, write in the comments under the story. We will check and correct it."
     },
@@ -431,7 +429,7 @@
         "tests": "In testing and rollout",
         "ahead": "Coming later"
       },
-      "note": "Prepared with the help of AI from the sources listed. The dates come from companies and agencies and may move.",
+      "note": "The dates come from companies and agencies and may move.",
       "updated": "Updated {date}"
     },
     "ai": {
@@ -448,7 +446,7 @@
       "open": "Open the site",
       "guides": "Using AI safely",
       "news": "News about artificial intelligence",
-      "note": "Prepared with the help of AI from the sources listed. We have not tested the services ourselves. Prices are per month; sums after ≈ are converted at the current rate. Check the price on the service's site before paying. Nobody paid us for a place in the list."
+      "note": "Based on the sources listed. We have not tested the services ourselves. Prices are per month; sums after ≈ are converted at the current rate. Check the price on the service's site before paying. Nobody paid us for a place in the list."
     },
     "moreSections": "More",
     "work": {
@@ -469,6 +467,8 @@
       "methodText": "We divide the price by the median hourly wage before tax: half of workers earn more, half less. Kazakhstan: 332,259 ₸ a month in Q3 2026 with a norm of 1,976 hours a year. US: $1,232 a week for full-time workers, 40 hours. US prices exclude sales tax. Take-home pay is lower, so in practice it takes more hours. Prices come from publications and shops; check with the seller before you buy.",
       "rate": "Dollar prices are converted at {rate} ₸.",
       "cite": "You may quote the figures with a link to this page."
-    }
+    },
+    "correction": "Found a mistake? Tell us in the comments and we will correct it.",
+    "illustration": "Illustration"
   }
 }

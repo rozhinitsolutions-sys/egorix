@@ -78,6 +78,32 @@ export async function makeCover(article: Article, options: { usedPhotos?: Readon
   return { kind: "made", url: await save(article, jpeg, AI_IMAGE_CREDIT) };
 }
 
+/** One photo on two news items of the week looks like a mistake. */
+export async function recentPhotos(): Promise<Set<string>> {
+  const week = await getStore().recentArticles(new Date(Date.now() - 7 * 24 * 3_600_000).toISOString());
+  return new Set(week.flatMap((a) => photoCredit(a.imageCredit)?.page ?? []));
+}
+
+/**
+ * Where drawings are not wanted, gives one published article a photo in place
+ * of its drawing. Without a fitting photo the article stays as text, so each
+ * one is tried once. Returns whether an article changed.
+ */
+export async function replaceDrawing(): Promise<boolean> {
+  const { enabled, photos, maxPerDay } = newsConfig.covers;
+  if (!enabled || !photos || maxPerDay > 0) return false;
+  const store = getStore();
+  const article = (await store.listArticles({ status: "published", limit: 200 })).find((a) => a.imageCredit === AI_IMAGE_CREDIT);
+  if (!article) return false;
+  try {
+    if ((await makeCover(article, { usedPhotos: await recentPhotos(), draw: false })).kind === "made") return true;
+  } catch (err) {
+    console.error(err instanceof Error ? err.message : String(err));
+  }
+  await store.updateArticle(article.id, { imageUrl: null, imageCredit: null });
+  return true;
+}
+
 /**
  * The cover for an article about to go out, or null for the standard one. A
  * failure is only logged: news must not wait for a picture.
@@ -95,10 +121,7 @@ export async function coverForRelease(article: Article): Promise<string | null> 
     }
     const draw = today.filter((a) => a.imageCredit === AI_IMAGE_CREDIT).length < newsConfig.covers.maxPerDay;
     if (!draw && !newsConfig.covers.photos) return null;
-    // One photo on two news items of the week looks like a mistake.
-    const week = newsConfig.covers.photos ? await store.recentArticles(new Date(Date.now() - 7 * 24 * 3_600_000).toISOString()) : [];
-    const usedPhotos = new Set(week.flatMap((a) => photoCredit(a.imageCredit)?.page ?? []));
-    const result = await makeCover(article, { usedPhotos, draw });
+    const result = await makeCover(article, { usedPhotos: newsConfig.covers.photos ? await recentPhotos() : undefined, draw });
     return result.kind === "made" ? result.url : null;
   } catch (err) {
     console.error(err instanceof Error ? err.message : String(err));

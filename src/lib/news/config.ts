@@ -130,8 +130,8 @@ export const newsConfig = {
     /** Look for a free photo of the subject first and draw only when none fits. */
     photos: bool("NEWS_PHOTOS", true),
     photoApi: env("NEWS_PHOTO_API") ?? "https://en.wikipedia.org/w/api.php",
-    /** Spending limit on drawings: articles beyond it get the standard cover. */
-    maxPerDay: int("NEWS_COVERS_PER_DAY", 40),
+    /** Drawings a day. None by default: readers trust photos more, and an article without a photo gets the standard cover. */
+    maxPerDay: int("NEWS_COVERS_PER_DAY", 0),
   },
 
   videos: {
