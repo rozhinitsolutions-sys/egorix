@@ -10,7 +10,7 @@ import CategoryNav from "./CategoryNav";
 import NewsLanguageSwitcher from "./NewsLanguageSwitcher";
 
 /** What the site is about goes before the rest of the news. */
-const MAIN_CATEGORIES: CategoryId[] = ["tech", "economy"];
+const MAIN_CATEGORIES: CategoryId[] = ["tech", "economy", "kazakhstan"];
 
 async function Ticker({ locale }: { locale: string }) {
   const [rates, weather] = await Promise.all([getRates(), getWeather()]);
@@ -40,10 +40,13 @@ export default async function NewsHeader({ locale }: { locale: string }) {
   const nav = [
     ...MAIN_CATEGORIES.map(category),
     { href: "/news/ai", label: t("ai.nav") },
+    { href: "/news/work-hours", label: t("work.nav") },
     { href: "/news/radar", label: t("radar.nav") },
     { href: "/news/guides", label: t("guides.title") },
     { href: "/news/calculators", label: t("calc.title") },
     { href: "/news/scam-check", label: t("scam.nav") },
+  ];
+  const more = [
     ...CATEGORY_IDS.filter((id) => !MAIN_CATEGORIES.includes(id)).map(category),
     ...(newsConfig.videos.enabled ? [{ href: "/news/video", label: t("video.title") }] : []),
   ];
@@ -64,7 +67,7 @@ export default async function NewsHeader({ locale }: { locale: string }) {
         <NewsLanguageSwitcher />
       </div>
       <div className="mx-auto max-w-7xl px-4">
-        <CategoryNav items={nav} />
+        <CategoryNav items={nav} more={more} moreLabel={t("moreSections")} />
       </div>
     </header>
   );

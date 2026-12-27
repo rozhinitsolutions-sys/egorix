@@ -11,7 +11,7 @@ type Props = {
   article: Article;
   locale: string;
   comments?: number;
-  variant?: "hero" | "card" | "compact" | "brief";
+  variant?: "hero" | "card" | "compact" | "brief" | "wide";
 };
 
 export default async function ArticleCard({ article, locale, comments = 0, variant = "card" }: Props) {
@@ -55,10 +55,25 @@ export default async function ArticleCard({ article, locale, comments = 0, varia
     );
   }
 
+  if (variant === "wide") {
+    return (
+      <Link href={href} className={cn("group grid gap-x-8 gap-y-3 border-t border-stone-300 pt-4", article.imageUrl && "sm:grid-cols-2")}>
+        <Cover article={article} />
+        <div className="space-y-3">
+          <h3 className="font-serif text-xl font-bold leading-snug text-stone-950 group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4 md:text-2xl">
+            {article.title}
+          </h3>
+          <p className="text-[15px] leading-relaxed text-stone-600">{article.lead}</p>
+          {meta}
+        </div>
+      </Link>
+    );
+  }
+
   if (variant === "hero") {
     return (
       <Link href={href} className={cn("group grid gap-6", article.imageUrl && "md:grid-cols-[1.4fr_1fr]")}>
-        <Cover article={article} first />
+        <Cover article={article} first className="md:aspect-auto md:h-full md:min-h-72" />
         <div className="space-y-3">
           <h2 className="font-serif text-3xl font-bold leading-tight tracking-tight text-stone-950 group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4 md:text-4xl">
             {article.title}

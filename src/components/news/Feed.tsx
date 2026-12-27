@@ -3,10 +3,11 @@ import { Link } from "@/i18n/routing";
 import { contentLocaleFor } from "@/lib/news/config";
 import { getStore } from "@/lib/news/store";
 import { isBrief, type Article, type CategoryId } from "@/lib/news/types";
-import { Fragment, Suspense } from "react";
+import { Suspense } from "react";
 import ArticleCard from "./ArticleCard";
 import BannerPlace from "./BannerPlace";
 import Sidebar from "./Sidebar";
+import StoryGrid from "./StoryGrid";
 import TopicLinks from "./TopicLinks";
 import UsefulStrip from "./UsefulStrip";
 import VideoStrip from "./VideoStrip";
@@ -69,11 +70,7 @@ export default async function Feed({ locale, category, page }: { locale: string;
         {tech.length > 0 && (
           <section>
             <h2 className="mb-5 border-t-2 border-stone-900 pt-3 text-sm font-bold text-stone-950">{t("innovation")}</h2>
-            <div className="grid gap-x-8 gap-y-7 sm:grid-cols-2">
-              {tech.map((a) => (
-                <ArticleCard key={a.id} article={a} locale={locale} comments={counts[a.id]} />
-              ))}
-            </div>
+            <StoryGrid articles={tech} locale={locale} counts={counts} />
           </section>
         )}
 
@@ -89,18 +86,11 @@ export default async function Feed({ locale, category, page }: { locale: string;
         {rest.length > 0 && (
           <section>
             <h2 className="mb-5 border-t-2 border-stone-900 pt-3 text-sm font-bold text-stone-950">{t("latest")}</h2>
-            <div className="grid gap-x-8 gap-y-7 sm:grid-cols-2">
-              {rest.map((a, i) => (
-                <Fragment key={a.id}>
-                  <ArticleCard article={a} locale={locale} comments={counts[a.id]} />
-                  {i === Math.min(CARDS_BEFORE_BANNER, rest.length) - 1 && (
-                    <div className="empty:hidden sm:col-span-2">
-                      <BannerPlace slot="feed" locale={locale} />
-                    </div>
-                  )}
-                </Fragment>
-              ))}
+            <StoryGrid articles={rest.slice(0, CARDS_BEFORE_BANNER)} locale={locale} counts={counts} />
+            <div className="my-7 empty:my-3.5">
+              <BannerPlace slot="feed" locale={locale} />
             </div>
+            <StoryGrid articles={rest.slice(CARDS_BEFORE_BANNER)} locale={locale} counts={counts} />
           </section>
         )}
 

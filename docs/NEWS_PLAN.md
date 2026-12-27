@@ -34,6 +34,8 @@
 | Темы, «Моя лента», похожие материалы | `src/lib/news/topics.ts`, `src/components/news/Follow.tsx` |
 | Какой ИИ выбрать: сервисы, цены, запросы (пишется вручную, цены сверять раз в месяц) | `src/lib/news/ai-tools.ts` |
 | Радар технологий (пишется вручную, даты сверять раз в месяц) | `src/lib/news/radar.ts` |
+| Цена технологий в часах работы (вручную: зарплаты раз в квартал, норма часов раз в год, цены раз в месяц) | `src/lib/news/work-hours.ts` |
+| Идеи для редактора: Google Trends, Hacker News, GitHub, Hugging Face | `src/lib/news/ideas.ts`, `/news/admin/ideas` |
 | Утренняя подборка в Telegram | `src/lib/news/digest.ts`, `src/app/api/cron/digest` |
 | Запуск по расписанию | `/api/cron/ingest`, `.github/workflows/news-ingest.yml`, `npm run ingest` |
 | Лента, рубрики, страница новости, «По теме», «Обсуждают» | `src/app/[locale]/news/**`, `src/components/news/**` |

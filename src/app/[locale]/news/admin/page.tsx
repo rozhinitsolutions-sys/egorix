@@ -155,6 +155,9 @@ export default async function AdminPage({ params, searchParams }: Props) {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-3xl font-serif font-bold text-stone-950">Редакция</h1>
         <div className="flex items-center gap-3">
+          <Link href="/news/admin/ideas" className={btn}>
+            Идеи
+          </Link>
           <Link href="/news/admin/banners" className={btn}>
             Баннеры
           </Link>

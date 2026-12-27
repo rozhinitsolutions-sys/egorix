@@ -3,8 +3,8 @@ import { Link } from "@/i18n/routing";
 
 const PAGES = [
   { key: "ai", href: "/news/ai" },
+  { key: "work", href: "/news/work-hours" },
   { key: "radar", href: "/news/radar" },
-  { key: "salary", href: "/news/calculators" },
   { key: "scam", href: "/news/scam-check" },
 ] as const;
 
