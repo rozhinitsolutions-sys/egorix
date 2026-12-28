@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import CopyPrompt from "@/components/news/CopyPrompt";
 import { fillPrompt, promptBlanks } from "@/lib/news/prompt";
 
@@ -10,11 +10,17 @@ type Labels = { fill: string; result: string; copy: string; copied: string };
 export default function PromptForm({ prompt, labels }: { prompt: string; labels: Labels }) {
   const id = useId();
   const [answers, setAnswers] = useState<Record<string, string>>({});
+  const root = useRef<HTMLDivElement>(null);
+  // A link from the search leads to one task: open it.
+  useEffect(() => {
+    const task = root.current?.closest("details");
+    if (task && location.hash === `#${task.id}`) task.open = true;
+  }, []);
   const blanks = promptBlanks(prompt);
   const text = fillPrompt(prompt, answers);
   const field = "mt-1 w-full rounded-sm border border-stone-400 bg-white px-3 py-2 text-base text-stone-950 outline-none focus:border-stone-950";
   return (
-    <div className="mt-4">
+    <div ref={root} className="mt-4">
       {blanks.length > 0 && <p className="text-sm font-semibold text-stone-950">{labels.fill}</p>}
       <div className="mt-2 grid gap-3 sm:grid-cols-2">
         {blanks.map((name, i) => {

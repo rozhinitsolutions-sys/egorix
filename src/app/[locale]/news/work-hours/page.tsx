@@ -6,6 +6,7 @@ import { routing } from "@/i18n/routing";
 import { formatNumber } from "@/lib/news/format";
 import { absoluteUrl } from "@/lib/news/urls";
 import { getRates } from "@/lib/news/widgets/currency";
+import { shareTags } from "@/lib/news/share-card";
 import { WORK_HOURS_UPDATED, WORK_SOURCES, workRows } from "@/lib/news/work-hours";
 
 type Props = { params: Promise<{ locale: string }> };
@@ -29,7 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: urlOf(locale), languages: Object.fromEntries(routing.locales.map((l) => [l, urlOf(l)])) },
-    openGraph: { title, description, url: urlOf(locale) },
+    ...shareTags(locale, "work-hours", { title, description, url: urlOf(locale) }),
   };
 }
 

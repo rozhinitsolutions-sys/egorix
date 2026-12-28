@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import ShareButtons from "@/components/news/ShareButtons";
 import { Link } from "@/i18n/routing";
 import { RADAR, RADAR_CHECKED, STAGES } from "@/lib/news/radar";
+import { shareTags } from "@/lib/news/share-card";
 import { absoluteUrl } from "@/lib/news/urls";
 
 type Props = { params: Promise<{ locale: string }> };
@@ -13,7 +14,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "News.radar" });
   // The radar exists in Russian only, whatever the language of the menu.
-  return { title: t("title"), description: t("intro"), alternates: { canonical: absoluteUrl(URL_RU) } };
+  return { title: t("title"), description: t("intro"), alternates: { canonical: absoluteUrl(URL_RU) }, ...shareTags("ru", "radar", { url: absoluteUrl(URL_RU) }) };
 }
 
 export default async function RadarPage({ params }: Props) {
@@ -32,7 +33,7 @@ export default async function RadarPage({ params }: Props) {
           <h2 className="border-t-2 border-stone-900 pt-3 text-sm font-bold text-stone-950">{t(`radar.stages.${stage}`)}</h2>
           <ul lang="ru" className="divide-y divide-stone-200">
             {RADAR.filter((r) => r.stage === stage).map((r) => (
-              <li key={r.name} className="grid gap-x-8 gap-y-2 py-6 md:grid-cols-[13rem_1fr]">
+              <li key={r.name} id={`r${RADAR.indexOf(r)}`} className="grid scroll-mt-40 gap-x-8 gap-y-2 py-6 md:grid-cols-[13rem_1fr]">
                 <p className="font-semibold leading-snug text-red-800">{r.when}</p>
                 <div>
                   <h3 className="font-serif text-2xl font-bold leading-snug text-stone-950">{r.name}</h3>

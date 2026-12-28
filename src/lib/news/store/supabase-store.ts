@@ -166,6 +166,17 @@ export class SupabaseStore implements NewsStore {
     return (data as ArticleRow[]).map(fromArticleRow);
   }
 
+  async searchArticles(stems: string[], locale: string, limit: number): Promise<Article[]> {
+    let q = this.articles().select("*").eq("status", "published").eq("locale", locale);
+    for (const s of stems) {
+      // The stem goes into a filter expression, so nothing but letters and digits may pass.
+      if (!/^[\p{L}\p{N}]+$/u.test(s)) return [];
+      const pattern = `%${s.replaceAll("е", "_")}%`; // "е" may be written "ё"
+      q = q.or(`title.ilike.${pattern},lead.ilike.${pattern}`);
+    }
+    return (check(await q.order("published_at", { ascending: false }).limit(limit)) as ArticleRow[]).map(fromArticleRow);
+  }
+
   async countArticles(opts: Omit<ListArticlesOptions, "limit" | "offset" | "excludeIds">): Promise<number> {
     const status = opts.status ?? "published";
     let q = this.articles().select("id", { count: "exact", head: true });

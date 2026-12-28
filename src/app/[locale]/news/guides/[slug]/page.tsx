@@ -5,6 +5,7 @@ import ShareButtons from "@/components/news/ShareButtons";
 import { Link } from "@/i18n/routing";
 import { newsConfig } from "@/lib/news/config";
 import { findGuide, GUIDES, guideBlocks } from "@/lib/news/guides";
+import { shareTags } from "@/lib/news/share-card";
 import { absoluteUrl } from "@/lib/news/urls";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
@@ -25,7 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: guide.title,
     description: guide.lead,
     alternates: { canonical: url },
-    openGraph: { type: "article", title: guide.title, description: guide.lead, url, modifiedTime: guide.checked },
+    ...shareTags("ru", `guides/${guide.slug}`, { type: "article", title: guide.title, description: guide.lead, url, modifiedTime: guide.checked }),
   };
 }
 

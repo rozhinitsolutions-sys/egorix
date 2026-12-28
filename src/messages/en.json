@@ -484,6 +484,23 @@
       "cite": "You may quote the figures with a link to this page."
     },
     "correction": "Found a mistake? Tell us in the comments and we will correct it.",
-    "illustration": "Illustration"
+    "illustration": "Illustration",
+    "search": {
+      "title": "Search",
+      "placeholder": "For example: договор or видео",
+      "button": "Search",
+      "nothing": "Nothing found for “{query}”. Try another word.",
+      "try": "For example:",
+      "useful": "Useful",
+      "news": "News",
+      "kinds": {
+        "page": "Section",
+        "task": "Ready request for AI",
+        "tool": "AI service",
+        "guide": "Guide",
+        "radar": "Technology radar",
+        "site": "Site about AI"
+      }
+    }
   }
 }

@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import AiTabs from "@/components/news/AiTabs";
 import ShareButtons from "@/components/news/ShareButtons";
 import { AI_SITE_GROUPS } from "@/lib/news/ai-sites";
+import { shareTags } from "@/lib/news/share-card";
 import { absoluteUrl } from "@/lib/news/urls";
 
 type Props = { params: Promise<{ locale: string }> };
@@ -12,7 +13,7 @@ const URL_RU = "/ru/news/ai/sites";
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "News.ai" });
-  return { title: t("sites.title"), description: t("sites.intro"), alternates: { canonical: absoluteUrl(URL_RU) } };
+  return { title: t("sites.title"), description: t("sites.intro"), alternates: { canonical: absoluteUrl(URL_RU) }, ...shareTags("ru", "ai-sites", { url: absoluteUrl(URL_RU) }) };
 }
 
 export default async function AiSitesPage({ params }: Props) {

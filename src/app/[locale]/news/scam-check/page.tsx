@@ -4,6 +4,7 @@ import { getMessages, getTranslations, setRequestLocale } from "next-intl/server
 import ScamCheck from "@/components/news/ScamCheck";
 import ShareButtons from "@/components/news/ShareButtons";
 import { Link } from "@/i18n/routing";
+import { shareTags } from "@/lib/news/share-card";
 import { absoluteUrl } from "@/lib/news/urls";
 
 type Props = { params: Promise<{ locale: string }> };
@@ -23,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: t("title"),
     description: t("intro"),
     alternates: { canonical: urlOf(locale) },
-    openGraph: { title: t("title"), description: t("intro"), url: urlOf(locale) },
+    ...shareTags(locale, "scam-check", { title: t("title"), description: t("intro"), url: urlOf(locale) }),
   };
 }
 

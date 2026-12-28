@@ -32,6 +32,8 @@ export interface NewsStore {
   readonly kind: "file" | "supabase";
 
   listArticles(opts: ListArticlesOptions): Promise<Article[]>;
+  /** Published articles with every one of the word beginnings (letters and digits only) in the title or lead, newest first. */
+  searchArticles(stems: string[], locale: string, limit: number): Promise<Article[]>;
   countArticles(opts: Omit<ListArticlesOptions, "limit" | "offset" | "excludeIds">): Promise<number>;
   getArticleBySlug(slug: string): Promise<Article | null>;
   getArticleById(id: string): Promise<Article | null>;

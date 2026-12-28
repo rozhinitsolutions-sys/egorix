@@ -18,6 +18,7 @@ import { formatDateTime } from "@/lib/news/format";
 import { getStore } from "@/lib/news/store";
 import { readingMinutes, relatedTo, topicsOf } from "@/lib/news/topics";
 import { AI_IMAGE_CREDIT, IMPACT_PREFIX, photoCredit, type Article } from "@/lib/news/types";
+import { cardUrl } from "@/lib/news/share-card";
 import { absoluteUrl, articlePath } from "@/lib/news/urls";
 
 export const revalidate = 60;
@@ -51,9 +52,9 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
       modifiedTime: article.updatedAt,
       section: article.category,
       tags: article.tags,
-      images: article.imageUrl ? [article.imageUrl] : undefined,
+      images: [article.imageUrl ?? cardUrl(article.locale, `story/${article.slug}`)],
     },
-    twitter: { card: article.imageUrl ? "summary_large_image" : "summary", title: article.title, description: article.lead },
+    twitter: { card: "summary_large_image", title: article.title, description: article.lead },
   };
 }
 

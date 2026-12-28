@@ -4,6 +4,8 @@ import BannerPlace from "@/components/news/BannerPlace";
 import NewsFooter from "@/components/news/NewsFooter";
 import NewsHeader from "@/components/news/NewsHeader";
 import { newsConfig } from "@/lib/news/config";
+import { shareTags } from "@/lib/news/share-card";
+import { NEXTENGE } from "@/lib/news/wordmark";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -15,7 +17,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     // Lets Google show the pictures large in Discover and search.
     robots: { "max-image-preview": "large" },
     alternates: { types: { "application/rss+xml": `${newsConfig.siteUrl}/rss.xml` } },
-    openGraph: { siteName: newsConfig.siteName, type: "website", locale },
+    ...(newsConfig.siteName === NEXTENGE && { icons: { icon: "/brand/nextenge.svg", apple: "/brand/nextenge.png" } }),
+    ...shareTags(locale, "home", { type: "website" }),
   };
 }
 

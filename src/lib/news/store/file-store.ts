@@ -75,6 +75,15 @@ export class FileStore implements NewsStore {
     return this.filter(data, opts).slice(offset, offset + opts.limit);
   }
 
+  async searchArticles(stems: string[], locale: string, limit: number): Promise<Article[]> {
+    return this.filter(await this.read(), { locale })
+      .filter((a) => {
+        const text = `${a.title} ${a.lead}`.toLowerCase().replaceAll("ё", "е");
+        return stems.every((s) => text.includes(s));
+      })
+      .slice(0, limit);
+  }
+
   async countArticles(opts: Omit<ListArticlesOptions, "limit" | "offset" | "excludeIds">): Promise<number> {
     return this.filter(await this.read(), opts).length;
   }

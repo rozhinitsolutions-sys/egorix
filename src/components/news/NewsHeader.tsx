@@ -1,3 +1,4 @@
+import { Search } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { Link } from "@/i18n/routing";
@@ -8,6 +9,7 @@ import { getRates } from "@/lib/news/widgets/currency";
 import { getWeather } from "@/lib/news/widgets/weather";
 import CategoryNav from "./CategoryNav";
 import NewsLanguageSwitcher from "./NewsLanguageSwitcher";
+import Wordmark from "./Wordmark";
 
 /** What the site is about goes before the rest of the news. */
 const MAIN_CATEGORIES: CategoryId[] = ["tech", "economy", "kazakhstan"];
@@ -62,9 +64,14 @@ export default async function NewsHeader({ locale }: { locale: string }) {
       </div>
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3">
         <Link href="/news" className="font-serif text-2xl font-bold tracking-tight text-stone-950 md:text-4xl">
-          {newsConfig.siteName}
+          <Wordmark />
         </Link>
-        <NewsLanguageSwitcher />
+        <div className="flex items-center gap-3">
+          <Link href="/news/search" aria-label={t("search.title")} className="p-2 text-stone-700 hover:text-red-800">
+            <Search className="h-5 w-5" aria-hidden />
+          </Link>
+          <NewsLanguageSwitcher />
+        </div>
       </div>
       <div className="mx-auto max-w-7xl px-4">
         <CategoryNav items={nav} more={more} moreLabel={t("moreSections")} />

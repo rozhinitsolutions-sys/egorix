@@ -3,6 +3,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import Calculators from "@/components/news/Calculators";
 import { YEARS, type Year } from "@/lib/news/calculators";
+import { shareTags } from "@/lib/news/share-card";
 import { newsConfig } from "@/lib/news/config";
 
 type Props = { params: Promise<{ locale: string }> };
@@ -13,7 +14,7 @@ export const revalidate = 3600;
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "News.calc" });
-  return { title: t("title"), description: t("intro") };
+  return { title: t("title"), description: t("intro"), ...shareTags(locale, "calculators", {}) };
 }
 
 function currentYear(): Year {

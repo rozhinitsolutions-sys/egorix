@@ -4,6 +4,7 @@ import AiTabs from "@/components/news/AiTabs";
 import ShareButtons from "@/components/news/ShareButtons";
 import { Link } from "@/i18n/routing";
 import { AI_KINDS, AI_TOOLS, AI_TOOLS_UPDATED } from "@/lib/news/ai-tools";
+import { shareTags } from "@/lib/news/share-card";
 import { absoluteUrl } from "@/lib/news/urls";
 
 type Props = { params: Promise<{ locale: string }> };
@@ -13,7 +14,7 @@ const URL_RU = "/ru/news/ai/free";
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "News.ai" });
-  return { title: t("free.title"), description: t("free.intro"), alternates: { canonical: absoluteUrl(URL_RU) } };
+  return { title: t("free.title"), description: t("free.intro"), alternates: { canonical: absoluteUrl(URL_RU) }, ...shareTags("ru", "ai-free", { url: absoluteUrl(URL_RU) }) };
 }
 
 /** The same services as in the main list, by what they give without paying and what the catch is. */

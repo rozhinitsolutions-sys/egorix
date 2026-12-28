@@ -8,6 +8,7 @@ import { AI_LEADER_SOURCES, AI_LEADERS, AI_TASKS, AI_TOOLS, AI_TOOLS_UPDATED, fi
 import { formatNumber } from "@/lib/news/format";
 import { GUIDES } from "@/lib/news/guides";
 import { absoluteUrl } from "@/lib/news/urls";
+import { shareTags } from "@/lib/news/share-card";
 import { getRates } from "@/lib/news/widgets/currency";
 
 type Props = { params: Promise<{ locale: string }> };
@@ -20,7 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "News.ai" });
   // The section exists in Russian only, whatever the language of the menu.
-  return { title: t("title"), description: t("intro"), alternates: { canonical: absoluteUrl(URL_RU) } };
+  return { title: t("title"), description: t("intro"), alternates: { canonical: absoluteUrl(URL_RU) }, ...shareTags("ru", "ai", { url: absoluteUrl(URL_RU) }) };
 }
 
 export default async function AiPage({ params }: Props) {
