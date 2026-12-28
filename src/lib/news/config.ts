@@ -60,7 +60,7 @@ const aiEnabled = aiSetting === "on" || aiSetting === "true" || (aiSetting === "
  */
 export const newsConfig = {
   siteUrl: (env("NEXT_PUBLIC_SITE_URL") ?? "http://localhost:3000").replace(/\/$/, ""),
-  siteName: env("NEXT_PUBLIC_NEWS_SITE_NAME") ?? "Egorix News",
+  siteName: env("NEXT_PUBLIC_NEWS_SITE_NAME") ?? "Nextenge",
   /** Languages articles are written in. The first one is the main language. */
   contentLocales: list("NEWS_LOCALES", ["ru"]),
   timeZone: env("NEWS_TIMEZONE") ?? "Asia/Almaty",
