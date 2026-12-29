@@ -1,14 +1,14 @@
-import { arrange } from "@/lib/news/arrange";
 import type { Article } from "@/lib/news/types";
 import ArticleCard from "./ArticleCard";
 
-/** Stories in two columns without holes: those with a picture stand beside each other, and so do those without. */
+/** Stories in two columns; the odd one at the end takes the full width, so there are no holes. */
 export default function StoryGrid({ articles, locale, counts }: { articles: Article[]; locale: string; counts: Record<string, number> }) {
+  const odd = articles.length % 2 === 1 ? articles.length - 1 : -1;
   return (
-    <div className="grid gap-x-8 gap-y-7 sm:grid-cols-2">
-      {arrange(articles).map(({ article, wide }) => (
-        <div key={article.id} className={wide ? "sm:col-span-2" : undefined}>
-          <ArticleCard article={article} locale={locale} comments={counts[article.id]} variant={wide ? "wide" : "card"} />
+    <div className="grid gap-x-8 gap-y-9 sm:grid-cols-2">
+      {articles.map((article, i) => (
+        <div key={article.id} className={i === odd ? "sm:col-span-2" : undefined}>
+          <ArticleCard article={article} locale={locale} comments={counts[article.id]} variant={i === odd ? "wide" : "card"} />
         </div>
       ))}
     </div>

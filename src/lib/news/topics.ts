@@ -24,6 +24,9 @@ export function topicsOf(a: Pick<Article, "tags" | "title">): TopicId[] {
   return TOPIC_IDS.filter((id) => TOPICS[id].test(text));
 }
 
+/** Whether an article belongs to the field of the site. Money alone does not make it one. */
+export const isTech = (a: Pick<Article, "tags" | "title" | "category">) => a.category === "tech" || topicsOf(a).some((id) => id !== "money");
+
 /** Articles closest to this one: shared tags first, then shared topics. The rest keep their order. */
 export function relatedTo(article: Article, candidates: Article[], limit: number): Article[] {
   const topics = topicsOf(article);

@@ -93,8 +93,10 @@ test("without AI the desk drops junk and puts important confirmed news first", a
   assert.equal(rejected[0].reason, "гороскопы и приметы");
 });
 
-test("one topic does not fill the whole page", () => {
+test("one topic does not fill the whole page, unless it is technology", () => {
   const make = (defaultCategory: RawItem["defaultCategory"], title: string) => ({ story: clusterItems([item({ defaultCategory, title })])[0] });
-  const picked = balance([make("tech", "а"), make("tech", "б"), make("tech", "в"), make("economy", "г")], 4);
-  assert.deepEqual(picked.map((p) => p.story.items[0].defaultCategory), ["tech", "tech", "economy", "tech"]);
+  const picked = balance([make("world", "а"), make("world", "б"), make("world", "в"), make("economy", "г")], 4);
+  assert.deepEqual(picked.map((p) => p.story.items[0].defaultCategory), ["world", "world", "economy", "world"]);
+  const field = balance([make("tech", "а"), make("tech", "б"), make("tech", "в"), make("economy", "г")], 3);
+  assert.ok(field.every((p) => p.story.items[0].defaultCategory === "tech"));
 });

@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { arrange } from "../src/lib/news/arrange";
 import { INSIDERS, parseGithub, parseHackerNews, parseHeadlines, parseModels, parseTrends } from "../src/lib/news/ideas";
 import { ownHours, WORK_ITEMS, WORK_SOURCES, workRows, workTime } from "../src/lib/news/work-hours";
 
@@ -19,18 +18,6 @@ test("a service priced in dollars appears only when the rate is known", () => {
   assert.equal(workRows(456.73).find((r) => r.id === "claude-pro")!.price, 9130);
   for (const i of WORK_ITEMS) assert.ok((i.kzt || i.usd) && i.source.url.startsWith("https://"), i.id);
   for (const s of WORK_SOURCES) assert.ok(s.url.startsWith("https://"));
-});
-
-test("the grid has no holes: neighbours are of one kind and the odd story is wide", () => {
-  const of = (s: string) => [...s].map((c, i) => ({ id: i, imageUrl: c === "p" ? "x" : null }));
-  for (const s of ["", "p", "t", "pt", "ptpt", "ptt", "tppptt"]) {
-    const out = arrange(of(s));
-    assert.equal(out.length, s.length);
-    const narrow = out.filter((o) => !o.wide);
-    assert.equal(narrow.length % 2, 0);
-    for (let i = 0; i < narrow.length; i += 2) assert.equal(narrow[i].article.imageUrl, narrow[i + 1].article.imageUrl);
-  }
-  assert.deepEqual(arrange(of("ptpt")).map((o) => o.article.id), [0, 2, 1, 3]);
 });
 
 test("signals are read, and links that are not web addresses are dropped", () => {

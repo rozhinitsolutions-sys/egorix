@@ -7,6 +7,7 @@ import { pairsAnswer, startServer } from "./helpers";
 let requests = 0;
 let broken = false;
 let same = true;
+let sectionOf: (n: number) => string = () => "tech";
 const srv = await startServer((_req, res, body) => {
   requests++;
   const { messages } = JSON.parse(body) as { messages: { content: string }[] };
@@ -14,7 +15,7 @@ const srv = await startServer((_req, res, body) => {
   let content: string;
   if (system.includes("editor-in-chief")) {
     const found = [...prompt.matchAll(/<candidate id="(\d+)"[^>]*>\n(\D*(\d+))/g)].map((m) => ({ id: Number(m[1]), n: Number(m[3]) }));
-    const stories: unknown[] = found.map(({ id, n }) => ({ id, score: String(100 - n), category: "society", same_event_as: null, reason: "" }));
+    const stories: unknown[] = found.map(({ id, n }) => ({ id, score: String(100 - n), category: sectionOf(n), same_event_as: null, reason: "" }));
     // One entry misses the schema; the others must survive.
     stories.push({ id: "?", score: null });
     content = broken && found.some((f) => f.n === 0) ? "no idea" : JSON.stringify(stories);
@@ -27,7 +28,7 @@ const srv = await startServer((_req, res, body) => {
   res.end(JSON.stringify({ choices: [{ finish_reason: "stop", message: { content } }] }));
 });
 Object.assign(process.env, { OPENROUTER_API_KEY: "or-test", OPENROUTER_BASE_URL: srv.url, NEWS_AI: "auto", NEWS_AI_MODEL: "", NEWS_AI_CHECK_MODEL: "", NEWS_AI_EFFORT: "" });
-const { selectStories } = await import("../src/lib/news/ingest/desk");
+const { balance, selectStories } = await import("../src/lib/news/ingest/desk");
 after(() => srv.server.close());
 
 const now = Date.now();
@@ -62,4 +63,18 @@ test("a supposed duplicate that the second look does not confirm stays a story o
   const { picked } = await selectStories(stories(45), [], { useAi: true, now, onError: assert.fail });
   assert.equal(picked.length, 45);
   assert.ok(picked.every((s) => s.items.length === 1));
+});
+
+test("other news than technology needs a much higher score and never fills the page", async () => {
+  sectionOf = (n) => (n % 2 ? "economy" : "tech");
+  const { picked, rejected } = await selectStories(stories(40), [], { useAi: true, now, onError: assert.fail });
+  const other = picked.filter((s) => s.category === "economy");
+  // Scores are 100 minus the number: 99, 97 ... 85 pass.
+  assert.equal(other.length, 8);
+  assert.equal(picked.length, 28);
+  assert.equal(rejected.length, 12);
+  const six = balance(picked.map((story) => ({ story })), 6);
+  assert.ok(six.filter((e) => e.story.category === "economy").length <= 2);
+  const onlyTech = picked.filter((s) => s.category === "tech").map((story) => ({ story }));
+  assert.equal(balance([...onlyTech.slice(0, 6), ...other.map((story) => ({ story }))], 6).filter((e) => e.story.category === "tech").length, 6);
 });

@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/routing";
 import { contentLocaleFor } from "@/lib/news/config";
 import { getStore } from "@/lib/news/store";
+import { isTech } from "@/lib/news/topics";
 import { isBrief, type Article, type CategoryId } from "@/lib/news/types";
 import { Suspense } from "react";
 import ArticleCard from "./ArticleCard";
@@ -11,18 +12,21 @@ import StoryGrid from "./StoryGrid";
 import TopicLinks from "./TopicLinks";
 import UsefulStrip from "./UsefulStrip";
 import VideoStrip from "./VideoStrip";
+import { WidgetBox } from "./Widgets";
 
 const PAGE_SIZE = 18;
 /** The advertising place in the list comes after this many cards. */
 const CARDS_BEFORE_BANNER = 6;
-/** The front page opens with technology: so many stories stand right under the main one. */
-const TECH_CARDS = 4;
+/** Stories in the list of the latest beside the main one. */
+const LATEST = 7;
+/** A story older than this, counted from the newest one, no longer opens the page. */
+const HERO_MAX_AGE_MS = 36 * 3_600_000;
 
-/** Picks the top story: the most important of the freshest, with a head start for the subject of the site. */
+/** Picks the top story: the most important of the freshest. */
 function pickHero(articles: Article[]): Article | undefined {
-  const fresh = articles.slice(0, 12);
-  const weight = (a: Article) => a.importance + (a.category === "tech" ? 1 : 0);
-  return [...fresh].sort((a, b) => weight(b) - weight(a) || b.publishedAt.localeCompare(a.publishedAt))[0];
+  const newest = Date.parse(articles[0]?.publishedAt ?? "");
+  const fresh = articles.filter((a) => newest - Date.parse(a.publishedAt) <= HERO_MAX_AGE_MS);
+  return fresh.sort((a, b) => b.importance - a.importance || b.publishedAt.localeCompare(a.publishedAt))[0];
 }
 
 export default async function Feed({ locale, category, page }: { locale: string; category?: CategoryId; page: number }) {
@@ -32,13 +36,17 @@ export default async function Feed({ locale, category, page }: { locale: string;
   const rows = await store.listArticles({ locale: contentLocale, category, limit: PAGE_SIZE + 1, offset: (page - 1) * PAGE_SIZE });
   const hasMore = rows.length > PAGE_SIZE;
   const articles = rows.slice(0, PAGE_SIZE);
-  const hero = page === 1 ? pickHero(articles) : undefined;
-  const others = articles.filter((a) => a.id !== hero?.id);
-  const briefs = others.filter(isBrief);
   const front = page === 1 && !category;
+  // The front page is about technology; the rest of the news stands below as a plain list.
+  const field = front ? articles.filter(isTech) : articles;
+  const main = field.length > 0 ? field : articles;
+  const hero = page === 1 ? pickHero(main) : undefined;
+  const others = main.filter((a) => a.id !== hero?.id);
+  const briefs = others.filter(isBrief);
   const full = others.filter((a) => !isBrief(a));
-  const tech = front ? full.filter((a) => a.category === "tech").slice(0, TECH_CARDS) : [];
+  const tech = front ? full.slice(0, CARDS_BEFORE_BANNER) : [];
   const rest = full.filter((a) => !tech.includes(a));
+  const outside = articles.filter((a) => !main.includes(a));
   const counts = await store.commentCounts(articles.map((a) => a.id));
   const base = category ? `/news/category/${category}` : "/news";
 
@@ -105,6 +113,17 @@ export default async function Feed({ locale, category, page }: { locale: string;
           </section>
         )}
 
+        {outside.length > 0 && (
+          <section>
+            <h2 className="border-t-2 border-stone-900 pt-3 text-sm font-bold text-stone-950">{t("more")}</h2>
+            <div className="grid divide-y divide-stone-200 sm:grid-cols-2 sm:gap-x-8 sm:divide-y-0">
+              {outside.map((a) => (
+                <ArticleCard key={a.id} article={a} locale={locale} variant="compact" />
+              ))}
+            </div>
+          </section>
+        )}
+
         {(page > 1 || hasMore) && (
           <nav className="flex items-center justify-between border-t border-stone-200 pt-6 text-sm">
             {page > 1 ? (
@@ -125,7 +144,17 @@ export default async function Feed({ locale, category, page }: { locale: string;
           </nav>
         )}
       </main>
-      <Sidebar locale={locale} contentLocale={contentLocale} />
+      <Sidebar locale={locale} contentLocale={contentLocale}>
+        {front && articles.length > 0 && (
+          <WidgetBox title={t("latest")}>
+            <div className="-mt-3 divide-y divide-stone-200">
+              {articles.slice(0, LATEST).map((a) => (
+                <ArticleCard key={a.id} article={a} locale={locale} variant="compact" />
+              ))}
+            </div>
+          </WidgetBox>
+        )}
+      </Sidebar>
     </div>
   );
 }

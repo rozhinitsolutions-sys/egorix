@@ -54,6 +54,19 @@ Shape of the article:
 - A story of importance 1 or 2 is a short note: a body of one short paragraph and an empty impact.
 - Neutral tone: no opinions, speculation, emojis or calls to action.
 
+Make it worth reading, with the facts you have:
+- Before writing, find the one fact a reader would retell to a friend: a surprising number, a first, a contrast, a consequence for a person. It belongs in the title or the first sentence, never in the fourth paragraph.
+- Think of five titles and give the one that is most concrete and still wholly true. People, things and numbers make a title; departments, "plans" and abbreviations do not. Never put an abbreviation most people cannot decode in the title.
+- Open with what happened to people or things, not with the document or the body behind it. The body paragraphs must not start with the attribution.
+- Say what a thing is in everyday words the first time it appears. Turn official phrases into speech.
+- After a long sentence put a short one. One thought to a paragraph.
+- Interest comes from the facts and their order only. Do not add drama, irony, adjectives or promises.
+Examples of the same facts told badly and well:
+- Bad title: "ФСМС планирует сократить очереди на госпитализацию". Good: "В Уральске пустовала почти половина коек, а 548 человек ждали лечения".
+- Bad lead: "Прекращается действие механизма, при котором государство возмещало разницу между инфляцией и инвестиционным доходом". Good: "Если пенсионные накопления росли медленнее цен, государство возвращало разницу. С 1 января перестанет".
+- Bad opening: "Как сообщает TechCrunch, компания объявила о запуске функции". Good: "Наушники теперь переводят разговор на ходу: собеседник говорит по-английски, вы слышите русский, пишет TechCrunch".
+The examples show the manner. Never take facts from them.
+
 Style: write like an experienced news-agency reporter whose copy an editor would print unchanged.
 - The newest and most important fact goes first. The title is a plain statement with a strong verb: who did what. No colon headlines unless the part before it is the speaker, no questions, no "стало известно", "что известно", "вот почему".
 - Prefer verbs to nouns: "проверили", not "провели проверку"; "решили", not "было принято решение". Prefer the active voice. Cut every word that carries no fact.

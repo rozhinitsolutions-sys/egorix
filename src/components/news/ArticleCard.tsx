@@ -4,8 +4,7 @@ import { Link } from "@/i18n/routing";
 import { timeAgo } from "@/lib/news/format";
 import { readingMinutes } from "@/lib/news/topics";
 import type { Article } from "@/lib/news/types";
-import { cn } from "@/lib/utils";
-import Cover from "./Cover";
+import CardCover from "./CardCover";
 
 type Props = {
   article: Article;
@@ -57,8 +56,8 @@ export default async function ArticleCard({ article, locale, comments = 0, varia
 
   if (variant === "wide") {
     return (
-      <Link href={href} className={cn("group grid gap-x-8 gap-y-3 border-t border-stone-300 pt-4", article.imageUrl && "sm:grid-cols-2")}>
-        <Cover article={article} />
+      <Link href={href} className={"group grid gap-x-8 gap-y-3 sm:grid-cols-2"}>
+        <CardCover article={article} />
         <div className="space-y-3">
           <h3 className="font-serif text-xl font-bold leading-snug text-stone-950 group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4 md:text-2xl">
             {article.title}
@@ -72,8 +71,8 @@ export default async function ArticleCard({ article, locale, comments = 0, varia
 
   if (variant === "hero") {
     return (
-      <Link href={href} className={cn("group grid gap-6", article.imageUrl && "md:grid-cols-[1.4fr_1fr]")}>
-        <Cover article={article} first className="md:aspect-auto md:h-full md:min-h-72" />
+      <Link href={href} className={"group grid gap-6 md:grid-cols-[1.4fr_1fr]"}>
+        <CardCover article={article} first className="md:aspect-auto md:h-full md:min-h-80" />
         <div className="space-y-3">
           <h2 className="font-serif text-3xl font-bold leading-tight tracking-tight text-stone-950 group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4 md:text-4xl">
             {article.title}
@@ -86,8 +85,8 @@ export default async function ArticleCard({ article, locale, comments = 0, varia
   }
 
   return (
-    <Link href={href} className="group flex flex-col gap-3 border-t border-stone-300 pt-4">
-      <Cover article={article} />
+    <Link href={href} className="group flex flex-col gap-3">
+      <CardCover article={article} />
       <h3 className="font-serif text-xl font-bold leading-snug text-stone-950 group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4">
         {article.title}
       </h3>

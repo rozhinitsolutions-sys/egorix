@@ -12,7 +12,7 @@ import NewsLanguageSwitcher from "./NewsLanguageSwitcher";
 import Wordmark from "./Wordmark";
 
 /** What the site is about goes before the rest of the news. */
-const MAIN_CATEGORIES: CategoryId[] = ["tech", "economy", "kazakhstan"];
+const MAIN_CATEGORIES: CategoryId[] = ["tech"];
 
 async function Ticker({ locale }: { locale: string }) {
   const [rates, weather] = await Promise.all([getRates(), getWeather()]);
