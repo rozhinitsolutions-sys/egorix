@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { oneScript } from "../src/lib/news/text";
 const { findCliches, withoutDoubtfulImpact } = await import("../src/lib/news/ingest/rewrite");
 
 test("stock phrases are found", () => {
@@ -10,6 +11,16 @@ test("stock phrases are found", () => {
 test("plain news and people's own words pass", () => {
   assert.deepEqual(findCliches("Нацбанк сохранил ставку. Решение приняли 5 декабря."), []);
   assert.deepEqual(findCliches("«Стоит отметить, что мы готовы», — сказал министр."), []);
+});
+
+test("a source named before the fact is found wherever it stands", () => {
+  assert.equal(findCliches("Заголовок\nЛид. Об этом пишет The Verge.\nКак сообщает издание, письмо пришло 26 декабря.\nКак отмечает TechCrunch, ответа нет.").length, 3);
+  assert.deepEqual(findCliches("Письмо пришло 26 декабря, сообщает The Verge.\nКак пользоваться функцией, компания рассказала."), []);
+});
+
+test("a stray Latin letter in a Russian word is replaced, names stay", () => {
+  assert.equal(oneScript("Sony mогла обучать ИИ на iPhone, Cбер"), "Sony могла обучать ИИ на iPhone, Сбер");
+  assert.equal(oneScript("QR-код и Wi-Fi"), "QR-код и Wi-Fi");
 });
 
 test("a doubtful note for the reader is dropped, other problems stay", () => {

@@ -102,7 +102,9 @@ test("AI run writes articles, skips ads and holds sensitive stories for review",
   assert.equal(run.drafts, 1);
 
   const all = await getStore().listArticles({ status: "any", limit: 10 });
-  const bus = all.find((a) => a.category === "society")!;
+  const bus = all.find((a) => a.title.includes("электробус"))!;
+  // The desk called it technology, whatever the writer thinks.
+  assert.equal(bus.category, "tech");
   assert.equal(bus.title, "Новый маршрут электробусов заработал в Алматы");
   assert.deepEqual(bus.body, ["Первый абзац.", "Второй абзац."]);
   assert.deepEqual(bus.tags, ["алматы", "транспорт"]);
@@ -111,7 +113,7 @@ test("AI run writes articles, skips ads and holds sensitive stories for review",
   assert.equal(bus.status, "published");
   assert.equal(bus.imageUrl, "https://img.example/1.jpg");
   assert.equal(bus.imageCredit, "Test Feed");
-  const crash = all.find((a) => a.category === "incidents")!;
+  const crash = all.find((a) => a.title === "ДТП на трассе")!;
   assert.equal(crash.status, "draft");
 });
 

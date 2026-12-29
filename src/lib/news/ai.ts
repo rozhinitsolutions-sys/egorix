@@ -49,6 +49,9 @@ class ApiError extends Error {
 /** The answer came but is not in the required shape. */
 class FormatError extends Error {}
 
+/** The model returned nothing at all, which is mostly chance. */
+class EmptyAnswer extends FormatError {}
+
 const HINTS: Record<number, string> = {
   401: "OpenRouter не принял ключ OPENROUTER_API_KEY",
   402: "на балансе OpenRouter не хватает средств",
@@ -129,7 +132,14 @@ async function askOpenRouter<T extends z.ZodType>(q: Question<T>): Promise<Answe
     if (!unavailable && !(err instanceof FormatError)) throw err;
     console.error(`${first}: ${err.message}; asking ${second}`);
   }
-  return askModel(q, second);
+  try {
+    return await askModel(q, second);
+  } catch (err) {
+    // A lost story costs more than one more request.
+    if (!(err instanceof EmptyAnswer)) throw err;
+    console.error(`${second}: ${err.message}; once more`);
+    return askModel(q, second);
+  }
 }
 
 async function askModel<T extends z.ZodType>(q: Question<T>, model: string): Promise<Answer<z.infer<T>>> {
@@ -164,6 +174,7 @@ async function askModel<T extends z.ZodType>(q: Question<T>, model: string): Pro
   if (choice?.finish_reason === "length") throw new FormatError("response cut off at max_tokens");
   // The schema is not guaranteed by every provider, so the answer is checked here.
   const content = choice?.message?.content ?? "";
+  if (!content.trim()) throw new EmptyAnswer(`${model} gave an empty answer`);
   const raw = parseJson(content);
   const parsed = q.schema.safeParse(raw);
   if (parsed.success) return { kind: "ok", data: parsed.data };
@@ -171,7 +182,7 @@ async function askModel<T extends z.ZodType>(q: Question<T>, model: string): Pro
   if (rescued !== undefined) return { kind: "ok", data: rescued };
   const issue = parsed.error.issues[0];
   throw new FormatError(
-    `${model} did not answer in the required format (${raw === undefined ? "no JSON" : `${issue.path.join(".")}: ${issue.message}`}): ${content.slice(0, 160).replace(/\s+/g, " ") || "empty answer"}`,
+    `${model} did not answer in the required format (${raw === undefined ? "no JSON" : `${issue.path.join(".")}: ${issue.message}`}): ${content.slice(0, 160).replace(/\s+/g, " ")}`,
   );
 }
 
