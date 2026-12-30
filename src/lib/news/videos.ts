@@ -13,7 +13,6 @@ export type Video = ArticleVideo & { publishedAt: string };
 const CHANNELS: { id: string; name: RegExp }[] = [
   { id: "UCXoAjrdHFa2hEL3Ug8REC1w", name: /^DW/ },
   { id: "UCFzJjgVicCtFxJ5B0P_ei8A", name: /^Euronews/i },
-  { id: "UC8zQiuT0m1TELequJ3sp5_g", name: /^BBC/ },
   { id: "UCLA_DiR1FfKNvjuUpBHmylQ", name: /^NASA/ },
   { id: "UCIBaDdAbGlFDeS33shmlD0A", name: /^European Space Agency/ },
   { id: "UCddiUEpeqJcYeBxX1IVBKvQ", name: /^The Verge/ },

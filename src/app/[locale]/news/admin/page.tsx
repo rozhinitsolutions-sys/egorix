@@ -7,7 +7,7 @@ import { formatDateTime } from "@/lib/news/format";
 import { holdLabel } from "@/lib/news/ingest/verify";
 import { getStore } from "@/lib/news/store";
 import type { Article } from "@/lib/news/types";
-import { collectNow, deleteArticle, deleteComment, drawCover, login, logout, refreshPages, setArticleStatus, setArticleVideo, setCommentStatus } from "./actions";
+import { collectNow, deleteArticle, deleteComment, drawCover, login, logout, postDigest, refreshPages, setArticleStatus, setArticleVideo, setCommentStatus } from "./actions";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
@@ -70,7 +70,7 @@ function ArticleRow({ a, locale }: { a: Article; locale: string }) {
       <div className="flex gap-2">
         {newsConfig.covers.enabled && (
           <form action={drawCover.bind(null, a.id, locale)}>
-            <button className={btn}>{a.imageUrl ? "Другая обложка" : "Обложка"}</button>
+            <button className={btn}>{a.imageUrl ? "Другое фото" : "Подобрать фото"}</button>
           </form>
         )}
         {a.status !== "published" && (
@@ -95,7 +95,13 @@ const NOTICES: Record<string, string> = {
   "video-invalid": "Это не похоже на ссылку YouTube.",
   "video-saved": "Видео сохранено.",
   "cover-made": "Обложка готова.",
-  "cover-unsuitable": "Для этой темы ИИ не стал рисовать: осталась стандартная обложка.",
+  "cover-unsuitable": "Подходящего фото не нашлось: картинка осталась прежней.",
+  "telegram-sent": "Подборка отправлена в Telegram-канал.",
+  "telegram-few": "Для подборки пока мало новостей: нужно хотя бы три за неделю.",
+  "telegram-token": "Telegram не узнал бота. Проверьте TELEGRAM_BOT_TOKEN в Vercel и пересоберите сайт.",
+  "telegram-chat": "Канал не найден. В TELEGRAM_CHAT_ID нужно имя канала с @, например @moi_kanal.",
+  "telegram-rights": "Бот не может писать в канал. Добавьте его администратором канала с правом публиковать сообщения.",
+  "telegram-failed": "Telegram не принял подборку. Причина записана в журнале Vercel.",
   "cover-failed": "Обложку нарисовать не удалось. Проверьте баланс и ключ OpenRouter, причина записана в журнале Vercel.",
 };
 
@@ -149,9 +155,17 @@ export default async function AdminPage({ params, searchParams }: Props) {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-3xl font-serif font-bold text-stone-950">Редакция</h1>
         <div className="flex items-center gap-3">
+          <Link href="/news/admin/ideas" className={btn}>
+            Идеи
+          </Link>
           <Link href="/news/admin/banners" className={btn}>
             Баннеры
           </Link>
+          {newsConfig.telegram.ready && (
+            <form action={postDigest.bind(null, locale)}>
+              <button className={btn}>Подборка в Telegram</button>
+            </form>
+          )}
           <form action={refreshPages}>
             <button className={btn} title="Сайт сам показывает всё, что вы меняете здесь. Кнопка нужна, если что-то изменили прямо в базе данных.">
               Обновить страницы
@@ -180,7 +194,7 @@ export default async function AdminPage({ params, searchParams }: Props) {
       <p className="text-xs text-stone-500">
         Хранилище: {store.kind === "supabase" ? "Supabase" : `файл ${newsConfig.storage.dataDir}/news.json`} · языки:{" "}
         {newsConfig.contentLocales.join(", ")} · автопубликация: {newsConfig.ingest.autoPublish ? "да" : "нет"} · Telegram:{" "}
-        {newsConfig.telegram.botToken ? "подключён" : "нет"}
+        {newsConfig.telegram.ready ? `подключён, ${newsConfig.telegram.chatId}` : "не подключён"}
       </p>
 
       <section className={card}>

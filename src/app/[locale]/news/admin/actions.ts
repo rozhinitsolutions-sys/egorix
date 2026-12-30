@@ -3,8 +3,11 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { ADMIN_COOKIE, createSessionToken, isAdmin, passwordMatches } from "@/lib/news/auth";
+import { newsConfig } from "@/lib/news/config";
 import { runIngest } from "@/lib/news/ingest/pipeline";
-import { makeCover } from "@/lib/news/covers";
+import { makeCover, recentPhotos } from "@/lib/news/covers";
+import { sendDigest } from "@/lib/news/digest";
+import { TelegramError } from "@/lib/news/ingest/telegram";
 import { publishArticle } from "@/lib/news/publish";
 import { refreshAll } from "@/lib/news/refresh";
 import { getStore } from "@/lib/news/store";
@@ -53,19 +56,32 @@ export async function setArticleStatus(id: string, status: ArticleStatus) {
   refreshAll();
 }
 
-/** Draws a cover, or a new one in place of a poor one. */
+/** Finds another photo, or draws a cover where drawings are allowed. */
 export async function drawCover(id: string, locale: string) {
   await requireAdmin();
   const article = await getStore().getArticleById(id);
   let notice = "cover-failed";
   if (article) {
     try {
-      notice = (await makeCover(article)).kind === "made" ? "cover-made" : "cover-unsuitable";
+      notice = (await makeCover(article, { usedPhotos: await recentPhotos(), draw: newsConfig.covers.maxPerDay > 0 })).kind === "made" ? "cover-made" : "cover-unsuitable";
     } catch (err) {
       console.error(err instanceof Error ? err.message : String(err));
     }
   }
   refreshAll();
+  redirect(`/${locale}/news/admin?notice=${notice}`);
+}
+
+/** Posts the digest right away, of the week when the day is too quiet: shows that the bot and the channel work. */
+export async function postDigest(locale: string) {
+  await requireAdmin();
+  let notice = "telegram-few";
+  try {
+    if ((await sendDigest("day")) === "sent" || (await sendDigest("week")) === "sent") notice = "telegram-sent";
+  } catch (err) {
+    console.error(err instanceof Error ? err.message : String(err));
+    notice = `telegram-${err instanceof TelegramError ? err.problem : "failed"}`;
+  }
   redirect(`/${locale}/news/admin?notice=${notice}`);
 }
 

@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { replaceDrawing } from "@/lib/news/covers";
 import { cronAuthorized } from "@/lib/news/cron-auth";
 import { refreshArticle, refreshLists } from "@/lib/news/refresh";
 import { releaseDue } from "@/lib/news/schedule";
@@ -11,9 +12,11 @@ export const maxDuration = 300;
 async function handle(req: NextRequest) {
   if (!cronAuthorized(req)) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const released = await releaseDue();
-  if (released.length > 0) refreshLists(released.map((a) => a.category));
-  // Someone may have opened the address too early, and "not found" is kept like any other page.
-  for (const { slug } of released) refreshArticle(slug);
+  const redrawn = await replaceDrawing();
+  const changed = redrawn ? [...released, redrawn] : released;
+  if (changed.length > 0) refreshLists(changed);
+  // A released one too: someone may have opened its address too early, and "not found" is kept like any other page.
+  for (const { slug } of changed) refreshArticle(slug);
   return NextResponse.json({ published: released.length });
 }
 

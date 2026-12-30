@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import NewsLink from "@/components/news/NewsLink";
 import { GUIDES } from "@/lib/news/guides";
+import { shareTags } from "@/lib/news/share-card";
 import { absoluteUrl } from "@/lib/news/urls";
 
 type Props = { params: Promise<{ locale: string }> };
@@ -12,7 +13,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "News.guides" });
   // The guides exist in Russian only, whatever the language of the menu.
-  return { title: t("title"), description: t("intro"), alternates: { canonical: absoluteUrl("/ru/news/guides") } };
+  return { title: t("title"), description: t("intro"), alternates: { canonical: absoluteUrl("/ru/news/guides") }, ...shareTags("ru", "guides", { url: absoluteUrl("/ru/news/guides") }) };
 }
 
 export default async function GuidesPage({ params }: Props) {

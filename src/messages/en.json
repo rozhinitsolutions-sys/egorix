@@ -1,203 +1,517 @@
 {
-    "Hero": {
-        "title": "YOUR WEBSITE — <br/><gradient>NOT A CARD</gradient>",
-        "description": "<highlight>It is your main sales tool.</highlight>"
+  "Hero": {
+    "title": "YOUR WEBSITE — <br/><gradient>NOT A CARD</gradient>",
+    "description": "<highlight>It is your main sales tool.</highlight>"
+  },
+  "Services": {
+    "title": "Our Services"
+  },
+  "Portfolio": {
+    "title": "Portfolio"
+  },
+  "Manifesto": {
+    "title": "Manifesto"
+  },
+  "Footer": {
+    "contact": "Contact Us"
+  },
+  "News": {
+    "tagline": "Technology, innovation and money: Kazakhstan and the world",
+    "home": "Home",
+    "categories": {
+      "kazakhstan": "Kazakhstan",
+      "world": "World",
+      "politics": "Politics",
+      "economy": "Economy",
+      "society": "Society",
+      "incidents": "Incidents",
+      "tech": "Technology",
+      "sport": "Sport",
+      "culture": "Culture"
     },
-    "Services": {
-        "title": "Our Services"
+    "mainStory": "Top story",
+    "impact": "What it means for you",
+    "briefs": "In brief",
+    "latest": "Latest news",
+    "innovation": "Technology and innovation",
+    "readingTime": "{minutes} min read",
+    "mostDiscussed": "Most discussed",
+    "more": "More news",
+    "newer": "← Newer",
+    "older": "Older →",
+    "page": "Page {page}",
+    "empty": "No news yet",
+    "emptyHint": "The first stories will be here soon. Please check back later.",
+    "contentLanguageNote": "We do not publish in English yet. These stories are in Russian.",
+    "sources": "Sources",
+    "verification": {
+      "confirmed": "Confirmed by independent sources: {count}",
+      "official": "According to an official source",
+      "single": "So far only one source has reported this"
     },
-    "Portfolio": {
-        "title": "Portfolio"
+    "digestNote": "This is a short summary. The full text is on the source's website.",
+    "readAtSource": "Read at the source",
+    "photo": "Photo",
+    "archivePhoto": "File photo",
+    "related": "Related",
+    "share": "Share",
+    "copyLink": "Copy link",
+    "copied": "Link copied",
+    "back": "← All news",
+    "commentsCount": "{count, plural, =0 {No comments} one {# comment} other {# comments}}",
+    "comments": {
+      "title": "Comments",
+      "empty": "No comments yet. Be the first!",
+      "name": "Name",
+      "namePlaceholder": "Your name",
+      "body": "Comment",
+      "bodyPlaceholder": "What do you think?",
+      "submit": "Post",
+      "sending": "Sending…",
+      "published": "Comment published",
+      "pending": "Thank you! Your comment will appear after moderation.",
+      "error": "Could not send. Please try again.",
+      "tooFast": "Too fast — that looks like a bot. Wait a couple of seconds.",
+      "rateLimited": "Too many comments in a row. Try again in 10 minutes.",
+      "invalid": "Check the name (2–40 characters) and the text (2–2000 characters).",
+      "reply": "Reply",
+      "replyingTo": "Replying to {name}",
+      "cancel": "Cancel",
+      "rules": "Be polite. Insults, ads and links are not published. Comments reflect their authors' views."
     },
-    "Manifesto": {
-        "title": "Manifesto"
+    "widgets": {
+      "weather": "Weather",
+      "feelsLike": "feels like {temp}",
+      "wind": "wind {speed} m/s",
+      "airQuality": "Air",
+      "aqi": {
+        "good": "good",
+        "moderate": "moderate",
+        "sensitive": "unhealthy for sensitive groups",
+        "unhealthy": "unhealthy",
+        "veryUnhealthy": "very unhealthy",
+        "hazardous": "hazardous"
+      },
+      "conditions": {
+        "clear": "clear",
+        "partly": "partly cloudy",
+        "cloudy": "overcast",
+        "fog": "fog",
+        "drizzle": "drizzle",
+        "rain": "rain",
+        "snow": "snow",
+        "storm": "thunderstorm"
+      },
+      "currency": "Exchange rates",
+      "currencySource": "Source: {source}, {date}",
+      "crypto": "Crypto",
+      "noData": "No data"
     },
-    "Footer": {
-        "contact": "Contact Us"
+    "footer": {
+      "about": "News from Kazakhstan and the world. Every story names its sources.",
+      "rss": "RSS",
+      "rights": "Rights to the original materials belong to their authors.",
+      "howWeWork": "How we work"
     },
-    "News": {
-        "tagline": "News from Kazakhstan and the world",
-        "home": "Home",
-        "categories": {
-            "kazakhstan": "Kazakhstan",
-            "world": "World",
-            "politics": "Politics",
-            "economy": "Economy",
-            "society": "Society",
-            "incidents": "Incidents",
-            "tech": "Technology",
-            "sport": "Sport",
-            "culture": "Culture"
+    "video": {
+      "title": "Video",
+      "all": "All videos →",
+      "play": "Play",
+      "note": "Videos from the official YouTube channels of news outlets and space agencies.",
+      "empty": "No videos right now. Please check back later."
+    },
+    "ads": {
+      "label": "Advertisement",
+      "title": "Advertise with us",
+      "intro": "Show your brand to news readers. A banner leads straight to your site; we count views and clicks and share them on request.",
+      "rules": "All advertising is labelled with the advertiser's name and has no influence on the news. We do not accept casinos, betting, pyramid schemes or goods that may not be advertised under the law of Kazakhstan.",
+      "contact": "Contact",
+      "slots": {
+        "top": "Top of every page",
+        "feed": "In the news feed",
+        "article": "Below the article",
+        "sidebar": "Right column"
+      }
+    },
+    "calc": {
+      "title": "Calculators",
+      "intro": "Take-home pay, loan payments and deposit income in Kazakhstan. The sums are done on your device and sent nowhere.",
+      "invalid": "Check the numbers in the fields.",
+      "rate": "Yearly rate",
+      "term": "Term",
+      "months": "mo.",
+      "salary": {
+        "title": "Take-home pay",
+        "gross": "Monthly salary before deductions",
+        "year": "Year",
+        "deduction": "The employee has applied for the 30 MRP deduction",
+        "net": "Take-home",
+        "pension": "Pension contribution, 10%",
+        "health": "Health insurance, 2%",
+        "tax": "Income tax",
+        "note": "For {year}: MRP {mrp}, minimum wage {minWage}. For a resident employee without benefits or other income. Only one employer can apply the deduction.",
+        "higher": "With this salary the yearly income passes 8,500 MRP. The part above is taxed at 15%, so take-home pay drops towards the end of the year."
+      },
+      "loan": {
+        "title": "Loan",
+        "amount": "Loan amount",
+        "payment": "Monthly payment",
+        "total": "You pay back",
+        "overpaid": "Overpayment",
+        "note": "Equal monthly payments. Fees and insurance are not included, so compare the annual effective rate in the contract too: it shows the full cost."
+      },
+      "deposit": {
+        "title": "Deposit",
+        "amount": "Deposit amount",
+        "monthly": "Monthly top-up",
+        "total": "At the end",
+        "interest": "Interest earned",
+        "paidIn": "Your money",
+        "note": "Interest is added every month at a constant rate. Take the nominal rate from the contract, not the effective one."
+      }
+    },
+    "guides": {
+      "title": "Guides",
+      "intro": "Short instructions on money, documents and shopping in Kazakhstan, each with sources and the date it was updated.",
+      "language": "The guides are available in Russian only for now.",
+      "back": "← All guides",
+      "checked": "Updated {date}",
+      "calculate": "Open the calculator",
+      "note": "This is general information, not legal advice: check the original source before an important decision."
+    },
+    "scam": {
+      "title": "Check a message for scams",
+      "nav": "Scam check",
+      "intro": "Paste a suspicious message from WhatsApp, Telegram, SMS or email. The page shows what in it looks like a scam. The text stays on your device.",
+      "label": "Text of the message",
+      "placeholder": "For example: “Your card is blocked, follow the link…”",
+      "check": "Check",
+      "example": "Show an example",
+      "exampleText": "Hello! Kaspi security department. There is a criminal case about a loan in your name. Tell me the code from the SMS immediately or cancel the loan here: https://kaspi-cancel.top/kz. Do not tell anyone about this.",
+      "why": "What looks wrong",
+      "links": "Where the links lead",
+      "paid": "Already sent money or told the code: what to do (in Russian)",
+      "stopCredit": "How to forbid loans in your name (in Russian)",
+      "todo": {
+        "title": "What to do with a suspicious message",
+        "silent": "Do not answer and do not open anything. Keep a screenshot and block the sender.",
+        "call": "Check for yourself: call the person on their usual number, and the bank on the number printed on the back of your card.",
+        "warn": "Warn your parents and friends: the same message may reach them too."
+      },
+      "sources": {
+        "government": "Gov.kz: how to protect yourself from scammers (in Russian)",
+        "bank": "National Bank: what its staff never ask for (in Russian)",
+        "cards": "Kazakhstan police: the penalty for handing over your card (in Russian)"
+      },
+      "note": "The check follows a list of known tricks and does not use artificial intelligence. It can be wrong both ways, so do not rely on it alone.",
+      "levels": {
+        "danger": {
+          "title": "This looks like a scam",
+          "text": "Do not answer, do not open the links and do not send money."
         },
-        "mainStory": "Top story",
-        "impact": "What it means for you",
-        "briefs": "In brief",
-        "latest": "Latest news",
-        "mostDiscussed": "Most discussed",
-        "more": "More news",
-        "newer": "← Newer",
-        "older": "Older →",
-        "page": "Page {page}",
-        "empty": "No news yet",
-        "emptyHint": "The first stories will be here soon. Please check back later.",
-        "contentLanguageNote": "We do not publish in English yet. These stories are in Russian.",
-        "sources": "Sources",
-        "aiNote": "Prepared with the help of AI from reports by the outlets listed. Found a mistake? Tell us in the comments.",
-        "verification": {
-            "confirmed": "Confirmed by independent sources: {count}",
-            "official": "According to an official source",
-            "single": "So far only one source has reported this"
+        "caution": {
+          "title": "There is reason to be careful",
+          "text": "This alone does not make it a scam. Check the sender: call the person or the organisation on a number you found yourself."
         },
-        "digestNote": "This is a short summary. The full text is on the source's website.",
-        "readAtSource": "Read at the source",
-        "photo": "Photo",
-        "archivePhoto": "File photo",
-        "aiImage": "Illustration: AI",
-        "related": "Related",
-        "share": "Share",
-        "copyLink": "Copy link",
-        "copied": "Link copied",
-        "back": "← All news",
-        "commentsCount": "{count, plural, =0 {No comments} one {# comment} other {# comments}}",
-        "comments": {
-            "title": "Comments",
-            "empty": "No comments yet. Be the first!",
-            "name": "Name",
-            "namePlaceholder": "Your name",
-            "body": "Comment",
-            "bodyPlaceholder": "What do you think?",
-            "submit": "Post",
-            "sending": "Sending…",
-            "published": "Comment published",
-            "pending": "Thank you! Your comment will appear after moderation.",
-            "error": "Could not send. Please try again.",
-            "tooFast": "Too fast — that looks like a bot. Wait a couple of seconds.",
-            "rateLimited": "Too many comments in a row. Try again in 10 minutes.",
-            "invalid": "Check the name (2–40 characters) and the text (2–2000 characters).",
-            "reply": "Reply",
-            "replyingTo": "Replying to {name}",
-            "cancel": "Cancel",
-            "rules": "Be polite. Insults, ads and links are not published. Comments reflect their authors' views."
+        "ownCode": {
+          "title": "This is a confirmation code",
+          "text": "Tell it to no one, not even bank staff. If you did not request it, somebody is trying to enter your account: change the password."
         },
-        "widgets": {
-            "weather": "Weather",
-            "feelsLike": "feels like {temp}",
-            "wind": "wind {speed} m/s",
-            "airQuality": "Air",
-            "aqi": {
-                "good": "good",
-                "moderate": "moderate",
-                "sensitive": "unhealthy for sensitive groups",
-                "unhealthy": "unhealthy",
-                "veryUnhealthy": "very unhealthy",
-                "hazardous": "hazardous"
-            },
-            "conditions": {
-                "clear": "clear",
-                "partly": "partly cloudy",
-                "cloudy": "overcast",
-                "fog": "fog",
-                "drizzle": "drizzle",
-                "rain": "rain",
-                "snow": "snow",
-                "storm": "thunderstorm"
-            },
-            "currency": "Exchange rates",
-            "currencySource": "Source: {source}, {date}",
-            "crypto": "Crypto",
-            "noData": "No data"
-        },
-        "footer": {
-            "about": "News from Kazakhstan and the world. Every story names its sources.",
-            "rss": "RSS",
-            "rights": "Rights to the original materials belong to their authors.",
-            "howWeWork": "How we work"
-        },
-        "video": {
-            "title": "Video",
-            "all": "All videos →",
-            "play": "Play",
-            "note": "Videos from the official YouTube channels of news outlets and space agencies.",
-            "empty": "No videos right now. Please check back later."
-        },
-        "ads": {
-            "label": "Advertisement",
-            "title": "Advertise with us",
-            "intro": "Show your brand to news readers. A banner leads straight to your site; we count views and clicks and share them on request.",
-            "rules": "All advertising is labelled with the advertiser's name and has no influence on the news. We do not accept casinos, betting, pyramid schemes or goods that may not be advertised under the law of Kazakhstan.",
-            "contact": "Contact",
-            "slots": {
-                "top": "Top of every page",
-                "feed": "In the news feed",
-                "article": "Below the article",
-                "sidebar": "Right column"
-            }
-        },
-        "calc": {
-            "title": "Calculators",
-            "intro": "Take-home pay, loan payments and deposit income in Kazakhstan. The sums are done on your device and sent nowhere.",
-            "invalid": "Check the numbers in the fields.",
-            "rate": "Yearly rate",
-            "term": "Term",
-            "months": "mo.",
-            "salary": {
-                "title": "Take-home pay",
-                "gross": "Monthly salary before deductions",
-                "year": "Year",
-                "deduction": "The employee has applied for the 30 MRP deduction",
-                "net": "Take-home",
-                "pension": "Pension contribution, 10%",
-                "health": "Health insurance, 2%",
-                "tax": "Income tax",
-                "note": "For {year}: MRP {mrp}, minimum wage {minWage}. For a resident employee without benefits or other income. Only one employer can apply the deduction.",
-                "higher": "With this salary the yearly income passes 8,500 MRP. The part above is taxed at 15%, so take-home pay drops towards the end of the year."
-            },
-            "loan": {
-                "title": "Loan",
-                "amount": "Loan amount",
-                "payment": "Monthly payment",
-                "total": "You pay back",
-                "overpaid": "Overpayment",
-                "note": "Equal monthly payments. Fees and insurance are not included, so compare the annual effective rate in the contract too: it shows the full cost."
-            },
-            "deposit": {
-                "title": "Deposit",
-                "amount": "Deposit amount",
-                "monthly": "Monthly top-up",
-                "total": "At the end",
-                "interest": "Interest earned",
-                "paidIn": "Your money",
-                "note": "Interest is added every month at a constant rate. Take the nominal rate from the contract, not the effective one."
-            }
-        },
-        "guides": {
-            "title": "Guides",
-            "intro": "Short instructions on money, documents and shopping in Kazakhstan, each with sources and the date it was checked.",
-            "language": "The guides are available in Russian only for now.",
-            "back": "← All guides",
-            "checked": "Checked on {date}",
-            "calculate": "Open the calculator",
-            "note": "Prepared with the help of AI from the sources listed. This is general information, not legal advice: check the original source before an important decision."
-        },
-        "about": {
-            "title": "How we work",
-            "p1": "We follow outlets in Kazakhstan and around the world, bring together reports about the same event and tell it briefly. Links to the sources stand under every story.",
-            "p2": "We report deaths, arrests, accusations and anything that touches readers' money only after a second independent source or an official body confirms it. Without confirmation the story does not run.",
-            "p3": "When sources disagree, we say so and name who reported what.",
-            "p4": "Texts and some illustrations are produced by artificial intelligence under rules set by the newsroom. Before publication the facts are checked against the sources separately. Such stories and pictures are marked.",
-            "p5": "Advertising is always labelled and does not influence the news.",
-            "p6": "If you see a mistake, write in the comments under the story. We will check and correct it."
-        },
-        "sections": "Sections",
-        "notFound": {
-            "title": "Page not found",
-            "text": "The article may have been taken down, or the address has a typo.",
-            "home": "To the latest news"
-        },
-        "error": {
-            "title": "The page did not open",
-            "text": "Please try again in a minute.",
-            "retry": "Reload"
+        "clear": {
+          "title": "No obvious signs of a scam",
+          "text": "This is no guarantee: scammers keep inventing new tricks. If the message asks for money, a code or documents, call the sender yourself first."
         }
+      },
+      "kinds": {
+        "official": "the official site",
+        "known": "a well-known site",
+        "chat": "a chat: the link does not show who answers there",
+        "form": "a Google form, anybody can make one",
+        "unknown": "not on our list. That does not make it dangerous, but find out whose site it is",
+        "hidden": "the address does not show whose site this is",
+        "fake": "not the official site of {brand}, though it looks like one",
+        "disguised": "the address is disguised as another one"
+      },
+      "signs": {
+        "code": {
+          "title": "They ask for a code or password",
+          "text": "Neither a bank nor the police ask for the code from an SMS, a password or the three digits on the card. Whoever knows the code can enter your account."
+        },
+        "safeAccount": {
+          "title": "A “safe account”",
+          "text": "There is no such thing. Money sent there goes to the scammers."
+        },
+        "remote": {
+          "title": "They want access to your phone",
+          "text": "Remote access programs, screen sharing and .apk files open your bank to a stranger. Do not install them or turn them on."
+        },
+        "secrecy": {
+          "title": "They ask you to keep quiet",
+          "text": "An honest person has no reason to hide the talk from your family. Tell them right now."
+        },
+        "payFirst": {
+          "title": "Pay first, receive later",
+          "text": "Nobody pays in advance for a prize, a benefit or their own money. After the first payment comes the next one."
+        },
+        "receiveByLink": {
+          "title": "Money “by link”",
+          "text": "A phone number is enough to receive a transfer. A page that asks for card details takes money, it does not send any."
+        },
+        "drop": {
+          "title": "They want your card",
+          "text": "Stolen money is moved through other people's cards. Handing over a card for pay is a crime under article 232-1 of the Criminal Code of Kazakhstan."
+        },
+        "cashOut": {
+          "title": "They ask you to withdraw cash or give it to a courier",
+          "text": "That way the money leaves no trace. Neither a bank nor the police send a courier for cash or ask you to take a “counter” loan."
+        },
+        "fakeLink": {
+          "title": "The link pretends to be another site",
+          "text": "The address looks familiar but leads elsewhere. Do not open it and do not type anything there."
+        },
+        "hiddenLink": {
+          "title": "It is unclear where the link leads",
+          "text": "A short or odd address does not show whose site it is."
+        },
+        "openLink": {
+          "title": "They ask you to open an unfamiliar site",
+          "text": "First find out whose it is. Look the organisation up yourself and compare the address."
+        },
+        "scare": {
+          "title": "They frighten you",
+          "text": "A loan in your name, a hacked account, a criminal case: fear makes it hard to think. Hang up and call the bank yourself on the number on your card."
+        },
+        "blocked": {
+          "title": "They say something is blocked",
+          "text": "Check it in the app itself. Do not open the link from the message."
+        },
+        "parcel": {
+          "title": "They write about a parcel",
+          "text": "Check the parcel by its tracking number in the delivery company's app. The link in the message asks for a small “extra payment” and takes the card details."
+        },
+        "fine": {
+          "title": "They write about a fine or a debt",
+          "text": "Check it yourself on egov.kz or in your bank's app. Do not pay through the link in the message."
+        },
+        "authority": {
+          "title": "They say they are the bank or the police",
+          "text": "Anybody can say that, and a phone number is easy to fake. Call back yourself on the number from the official site."
+        },
+        "relative": {
+          "title": "A “new number” or a relative in trouble",
+          "text": "Call the person on their usual number and ask about something only the two of you know. Voices can be faked."
+        },
+        "moneyAsk": {
+          "title": "They ask for money",
+          "text": "Your friend's account may have been hacked. Call them yourself first."
+        },
+        "cardNumber": {
+          "title": "They ask for card details",
+          "text": "A phone number is enough for a transfer. Tell nobody the expiry date and the three digits on the back."
+        },
+        "idPhoto": {
+          "title": "They ask for documents",
+          "text": "A photo of your ID and your ID number help others act in your name. Send them only to people you have checked yourself."
+        },
+        "prize": {
+          "title": "They promise a gift or a prize",
+          "text": "You cannot win where you did not take part. Next they usually ask for a code, a card or a “fee”."
+        },
+        "payout": {
+          "title": "They promise a payment",
+          "text": "Look up benefits on egov.kz, not through a link in a message."
+        },
+        "invest": {
+          "title": "They promise income without risk",
+          "text": "There is no guaranteed income on the stock market. The “profit” grows on the screen, but you cannot take it out."
+        },
+        "bigName": {
+          "title": "They hide behind a famous name",
+          "text": "Names of large companies and officials are often put on fake investment sites."
+        },
+        "job": {
+          "title": "Easy money",
+          "text": "For likes and simple tasks they first pay a little, then ask you to put in your own money."
+        },
+        "vote": {
+          "title": "They ask you to vote",
+          "text": "Such a page may ask for your number and a code from WhatsApp or Telegram to take over the account."
+        },
+        "lure": {
+          "title": "The bait “is this you in the photo?”",
+          "text": "It counts on curiosity. Inside there may be a virus or a page that steals accounts."
+        },
+        "app": {
+          "title": "They ask you to install a program",
+          "text": "Install apps only from the App Store, Google Play or AppGallery, and find them there yourself."
+        },
+        "urgent": {
+          "title": "They rush you",
+          "text": "The hurry is there so that you have no time to check."
+        }
+      }
+    },
+    "useful": {
+      "title": "Useful",
+      "scam": {
+        "title": "Is this a scam?",
+        "text": "Paste the message and check it"
+      },
+      "radar": {
+        "title": "When it reaches Kazakhstan",
+        "text": "Technology radar: from Starlink to air taxis"
+      },
+      "ai": {
+        "title": "Which AI to choose",
+        "text": "Who is best, what is free, ready requests"
+      },
+      "work": {
+        "title": "Prices in hours of work",
+        "text": "iPhone: Kazakhstan and the US"
+      }
+    },
+    "topics": {
+      "title": "Topics",
+      "my": "My feed",
+      "intro": "Pick your topics and only what interests you stays here. No sign-up: the choice is kept in your browser.",
+      "choose": "Pick at least one topic.",
+      "nothing": "No fresh stories on these topics yet.",
+      "follow": "Follow topic",
+      "following": "Following",
+      "about": "{topic}: every story on the topic",
+      "empty": "No stories on this topic yet.",
+      "names": {
+        "ai": "Artificial intelligence",
+        "robots": "Robots and drones",
+        "space": "Space",
+        "chips": "Chips",
+        "gadgets": "Gadgets",
+        "security": "Cybersecurity",
+        "energy": "Energy and electric cars",
+        "science": "Science and medicine",
+        "money": "Money and fintech"
+      }
+    },
+    "telegram": {
+      "day": "The main news of the day",
+      "week": "The main news of the week",
+      "rates": "Rates on {date}",
+      "currencies": {
+        "USD": "Dollar",
+        "EUR": "Euro",
+        "RUB": "Rouble",
+        "CNY": "Yuan",
+        "GBP": "Pound",
+        "TRY": "Lira",
+        "KZT": "Tenge"
+      },
+      "today": "up to {temp} today",
+      "tip": "Tip of the day",
+      "all": "All news",
+      "follow": "The main news every morning in our Telegram channel"
+    },
+    "about": {
+      "title": "How we work",
+      "p1": "We follow outlets in Kazakhstan and around the world, bring together reports about the same event and tell it briefly. Links to the sources stand under every story.",
+      "p2": "We report deaths, arrests, accusations and anything that touches readers' money only after a second independent source or an official body confirms it. Without confirmation the story does not run.",
+      "p3": "When sources disagree, we say so and name who reported what.",
+      "p4": "Texts and some illustrations are produced automatically, with software tools, under rules set by the newsroom. Before publication the facts are checked against the sources separately.",
+      "p5": "Advertising is always labelled and does not influence the news.",
+      "p6": "If you see a mistake, write in the comments under the story. We will check and correct it."
+    },
+    "radar": {
+      "nav": "Radar",
+      "title": "Technology radar: when it reaches Kazakhstan",
+      "intro": "What already works, what is being tested and what comes later. Only dates named by companies and agencies, with links.",
+      "language": "The radar is in Russian only for now.",
+      "stages": {
+        "works": "Already works",
+        "tests": "In testing and rollout",
+        "ahead": "Coming later"
+      },
+      "note": "The dates come from companies and agencies and may move.",
+      "updated": "Updated {date}"
+    },
+    "ai": {
+      "nav": "AI",
+      "title": "Which AI to choose: services by task, prices in tenge",
+      "intro": "Pick what you need to do. We show a suitable service, its pros and cons, and a ready prompt.",
+      "updated": "Updated {date}",
+      "language": "This section is in Russian only for now.",
+      "tasks": "What do you need to do?",
+      "tools": "Services: prices, pros and cons",
+      "prompt": "Ready prompt",
+      "copy": "Copy the prompt",
+      "copied": "Copied",
+      "open": "Open the site",
+      "guides": "Using AI safely",
+      "news": "News about artificial intelligence",
+      "note": "Based on the sources listed. We have not tested the services ourselves. Prices are per month; sums after ≈ are converted at the current rate. Check the price on the service's site before paying. Nobody paid us for a place in the list.",
+      "tabs": {
+        "pick": "Choose an AI",
+        "free": "Free services",
+        "sites": "Sites to read"
+      },
+      "fill": "Fill in your details and the request is ready",
+      "leaders": "Who is best right now",
+      "free": {
+        "title": "Free AI services: what you get without paying",
+        "intro": "Texts, pictures, video, voice and notes. For each service: how much is free and what to keep in mind."
+      },
+      "sites": {
+        "title": "The best sites about AI",
+        "intro": "Where to read the news first, what to subscribe to and where to compare models yourself."
+      }
+    },
+    "moreSections": "More",
+    "work": {
+      "nav": "Price in hours",
+      "title": "How long you work to buy technology",
+      "lead": "An iPhone 18 Pro costs {kz} hours of work in Kazakhstan and {us} hours in the US.",
+      "updated": "Prices and wages updated {date}",
+      "pay": "Your monthly take-home pay",
+      "payHint": "We show your hours. The figure is sent nowhere.",
+      "kz": "Kazakhstan",
+      "us": "US",
+      "you": "You",
+      "perMonth": "a month",
+      "noUs": "We found no reliable US price, so there is no comparison.",
+      "hours": "h",
+      "minutes": "min",
+      "method": "How we count",
+      "methodText": "We divide the price by the median hourly wage before tax: half of workers earn more, half less. Kazakhstan: 332,259 ₸ a month in Q3 2026 with a norm of 1,976 hours a year. US: $1,232 a week for full-time workers, 40 hours. US prices exclude sales tax. Take-home pay is lower, so in practice it takes more hours. Prices come from publications and shops; check with the seller before you buy.",
+      "rate": "Dollar prices are converted at {rate} ₸.",
+      "cite": "You may quote the figures with a link to this page."
+    },
+    "correction": "Found a mistake? Tell us in the comments and we will correct it.",
+    "illustration": "Illustration",
+    "search": {
+      "title": "Search",
+      "placeholder": "For example: договор or видео",
+      "button": "Search",
+      "nothing": "Nothing found for “{query}”. Try another word.",
+      "try": "For example:",
+      "useful": "Useful",
+      "news": "News",
+      "kinds": {
+        "page": "Section",
+        "task": "Ready request for AI",
+        "tool": "AI service",
+        "guide": "Guide",
+        "radar": "Technology radar",
+        "site": "Site about AI"
+      }
+    },
+    "sections": "Sections",
+    "notFound": {
+      "title": "Page not found",
+      "text": "The article may have been taken down, or the address has a typo.",
+      "home": "To the latest news"
+    },
+    "error": {
+      "title": "The page did not open",
+      "text": "Please try again in a minute.",
+      "retry": "Reload"
     }
+  }
 }

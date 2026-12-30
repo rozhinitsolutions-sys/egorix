@@ -28,6 +28,19 @@ export function decodeEntities(input: string): string {
   });
 }
 
+const LOOKALIKES: Record<string, string> = { a: "а", c: "с", e: "е", i: "і", k: "к", m: "м", o: "о", p: "р", x: "х", y: "у", A: "А", B: "В", C: "С", E: "Е", H: "Н", I: "І", K: "К", M: "М", O: "О", P: "Р", T: "Т", X: "Х" };
+
+/** Models sometimes put a Latin letter into a Russian word ("mогла"). Names such as "iPhone" stay. */
+export function oneScript(text: string): string {
+  return text.replace(/\p{L}+/gu, (word) => {
+    const latin = word.match(/[a-z]/gi)?.length ?? 0;
+    const cyrillic = word.match(/\p{Script=Cyrillic}/gu)?.length ?? 0;
+    if (latin === 0 || latin >= cyrillic) return word;
+    const fixed = word.replace(/[a-z]/gi, (c) => LOOKALIKES[c] ?? c);
+    return /[a-z]/i.test(fixed) ? word : fixed;
+  });
+}
+
 /** HTML to plain text: drops scripts and tags, keeps paragraph breaks. */
 export function stripHtml(html: string): string {
   const text = html

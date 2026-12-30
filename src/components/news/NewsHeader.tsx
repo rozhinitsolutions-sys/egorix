@@ -1,18 +1,30 @@
+import { Search } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { newsConfig } from "@/lib/news/config";
-import { CATEGORY_IDS } from "@/lib/news/types";
+import { CATEGORY_IDS, type CategoryId } from "@/lib/news/types";
 import CategoryNav from "./CategoryNav";
 import { TopLine } from "./LiveWidgets";
 import NewsLanguageSwitcher from "./NewsLanguageSwitcher";
 import NewsLink from "./NewsLink";
+import Wordmark from "./Wordmark";
+
+/** What the site is about goes before the rest of the news. */
+const MAIN_CATEGORIES: CategoryId[] = ["tech"];
 
 export default async function NewsHeader({ locale }: { locale: string }) {
   const t = await getTranslations({ locale, namespace: "News" });
+  const category = (id: CategoryId) => ({ href: `/news/category/${id}`, label: t(`categories.${id}`) });
   const nav = [
-    { href: "/news", label: t("home") },
+    ...MAIN_CATEGORIES.map(category),
+    { href: "/news/ai", label: t("ai.nav") },
+    { href: "/news/work-hours", label: t("work.nav") },
+    { href: "/news/radar", label: t("radar.nav") },
     { href: "/news/guides", label: t("guides.title") },
     { href: "/news/calculators", label: t("calc.title") },
-    ...CATEGORY_IDS.map((id) => ({ href: `/news/category/${id}`, label: t(`categories.${id}`) })),
+    { href: "/news/scam-check", label: t("scam.nav") },
+  ];
+  const more = [
+    ...CATEGORY_IDS.filter((id) => !MAIN_CATEGORIES.includes(id)).map(category),
     ...(newsConfig.videos.enabled ? [{ href: "/news/video", label: t("video.title") }] : []),
   ];
   return (
@@ -22,12 +34,17 @@ export default async function NewsHeader({ locale }: { locale: string }) {
       </div>
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3">
         <NewsLink href="/news" className="font-serif text-2xl font-bold tracking-tight text-stone-950 md:text-4xl">
-          {newsConfig.siteName}
+          <Wordmark />
         </NewsLink>
-        <NewsLanguageSwitcher />
+        <div className="flex items-center gap-3">
+          <NewsLink href="/news/search" aria-label={t("search.title")} className="p-2 text-stone-700 hover:text-red-800">
+            <Search className="h-5 w-5" aria-hidden />
+          </NewsLink>
+          <NewsLanguageSwitcher />
+        </div>
       </div>
       <div className="mx-auto max-w-7xl px-4">
-        <CategoryNav items={nav} label={t("sections")} />
+        <CategoryNav items={nav} more={more} label={t("sections")} moreLabel={t("moreSections")} />
       </div>
     </header>
   );

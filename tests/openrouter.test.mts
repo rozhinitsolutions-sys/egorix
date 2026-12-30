@@ -83,8 +83,13 @@ test("a list that could mean anything goes to the other model", async () => {
 test("thoughts before the answer are ignored, and the error shows what came instead", async () => {
   replies = [says('<think>maybe {"score":1}</think>{"score":5,"same":null}')];
   assert.deepEqual(await ask(), { kind: "ok", data: { score: 5, same: null } });
-  replies = [says("I cannot do that"), says("")];
-  await assert.rejects(ask(), /required format \(no JSON\): empty answer/);
+  replies = [says("{}"), says("I cannot do that")];
+  await assert.rejects(ask(), /required format \(no JSON\): I cannot do that/);
+  // An empty answer is asked for once more, and only once.
+  replies = [says("{}"), says(""), says('{"score":7,"same":null}')];
+  assert.equal((await ask()).kind, "ok");
+  replies = [says("{}"), says(""), says("")];
+  await assert.rejects(ask(), /empty answer/);
 });
 
 test("a slow model is not waited for twice", async () => {

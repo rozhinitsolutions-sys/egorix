@@ -5,6 +5,14 @@ function env(name: string): string | undefined {
   return v === undefined || v.trim() === "" ? undefined : v.trim();
 }
 
+/** A channel is written as "@name", "name", a t.me link or a numeric id. Telegram wants "@name" or the id. */
+export function telegramChat(value: string | undefined): string | undefined {
+  const chat = value?.replace(/^(?:https?:\/\/)?t\.me\//, "").replace(/\/$/, "");
+  return !chat || chat.startsWith("@") || /^-?\d+$/.test(chat) ? chat || undefined : `@${chat}`;
+}
+
+const telegramChatId = telegramChat(env("TELEGRAM_CHAT_ID"));
+
 function bool(name: string, fallback: boolean): boolean {
   const v = env(name)?.toLowerCase();
   if (v === undefined) return fallback;
@@ -52,7 +60,7 @@ const aiEnabled = aiSetting === "on" || aiSetting === "true" || (aiSetting === "
  */
 export const newsConfig = {
   siteUrl: (env("NEXT_PUBLIC_SITE_URL") ?? "http://localhost:3000").replace(/\/$/, ""),
-  siteName: env("NEXT_PUBLIC_NEWS_SITE_NAME") ?? "Egorix News",
+  siteName: env("NEXT_PUBLIC_NEWS_SITE_NAME") ?? "Nextenge",
   /** Languages articles are written in. The first one is the main language. */
   contentLocales: list("NEWS_LOCALES", ["ru"]),
   timeZone: env("NEWS_TIMEZONE") ?? "Asia/Almaty",
@@ -119,14 +127,11 @@ export const newsConfig = {
   covers: {
     enabled: aiEnabled && aiProvider === "openrouter" && bool("NEWS_COVERS", true),
     model: env("NEWS_COVER_MODEL") ?? "recraft/recraft-v4.1-flash",
-    /** Look for a free photo on Wikimedia Commons first and draw only when none fits. */
+    /** Look for a free photo of the subject first and draw only when none fits. */
     photos: bool("NEWS_PHOTOS", true),
-    photoApi: env("NEWS_PHOTO_API") ?? "https://commons.wikimedia.org/w/api.php",
-    articleApi: env("NEWS_PHOTO_ARTICLE_API") ?? "https://en.wikipedia.org/w/api.php",
-    /** Wikimedia asks programs to give their own name and a contact, not a browser's name. */
-    userAgent: `NewsCoverBot/1.0 (+${(env("NEXT_PUBLIC_SITE_URL") ?? "http://localhost:3000").replace(/\/$/, "")})`,
-    /** Spending limit on drawings: articles beyond it get the standard cover. */
-    maxPerDay: int("NEWS_COVERS_PER_DAY", 40),
+    photoApi: env("NEWS_PHOTO_API") ?? "https://en.wikipedia.org/w/api.php",
+    /** Drawings a day. None by default: readers trust photos more, and an article without a photo gets the standard cover. */
+    maxPerDay: int("NEWS_COVERS_PER_DAY", 0),
   },
 
   videos: {
@@ -160,7 +165,10 @@ export const newsConfig = {
 
   telegram: {
     botToken: env("TELEGRAM_BOT_TOKEN"),
-    chatId: env("TELEGRAM_CHAT_ID"),
+    chatId: telegramChatId,
+    ready: Boolean(env("TELEGRAM_BOT_TOKEN") && telegramChatId),
+    /** The address readers subscribe at; a channel known by its number only has none. */
+    channelUrl: telegramChatId?.startsWith("@") ? `https://t.me/${telegramChatId.slice(1)}` : undefined,
   },
 
   widgets: {

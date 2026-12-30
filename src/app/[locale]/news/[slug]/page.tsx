@@ -3,6 +3,7 @@ import { setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import ArticleView from "@/components/news/ArticleView";
+import { cardUrl } from "@/lib/news/share-card";
 import { getStore } from "@/lib/news/store";
 import type { Article } from "@/lib/news/types";
 import { absoluteUrl, articlePath } from "@/lib/news/urls";
@@ -35,9 +36,9 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
       modifiedTime: article.updatedAt,
       section: article.category,
       tags: article.tags,
-      images: article.imageUrl ? [article.imageUrl] : undefined,
+      images: [article.imageUrl ?? cardUrl(article.locale, `story/${article.slug}`)],
     },
-    twitter: { card: article.imageUrl ? "summary_large_image" : "summary", title: article.title, description: article.lead },
+    twitter: { card: "summary_large_image", title: article.title, description: article.lead },
   };
 }
 

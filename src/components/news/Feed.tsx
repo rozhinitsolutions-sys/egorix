@@ -2,22 +2,31 @@ import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { contentLocaleFor, newsConfig } from "@/lib/news/config";
 import { getStore } from "@/lib/news/store";
-import { BRIEF_IMPORTANCE, type Article, type CategoryId } from "@/lib/news/types";
-import { Fragment } from "react";
+import { isTech } from "@/lib/news/topics";
+import { isBrief, type Article, type CategoryId } from "@/lib/news/types";
 import ArticleCard from "./ArticleCard";
 import BannerPlace from "./BannerPlace";
 import NewsLink from "./NewsLink";
 import Sidebar from "./Sidebar";
+import StoryGrid from "./StoryGrid";
+import TopicLinks from "./TopicLinks";
+import UsefulStrip from "./UsefulStrip";
 import VideoStrip from "./VideoStrip";
+import { WidgetBox } from "./WidgetBox";
 
 const PAGE_SIZE = 18;
 /** The advertising place in the list comes after this many cards. */
 const CARDS_BEFORE_BANNER = 6;
+/** Stories in the list of the latest beside the main one. */
+const LATEST = 7;
+/** A story older than this, counted from the newest one, no longer opens the page. */
+const HERO_MAX_AGE_MS = 36 * 3_600_000;
 
-/** Picks the top story: the most important of the freshest articles. */
+/** Picks the top story: the most important of the freshest. */
 function pickHero(articles: Article[]): Article | undefined {
-  const fresh = articles.slice(0, 12);
-  return [...fresh].sort((a, b) => b.importance - a.importance || b.publishedAt.localeCompare(a.publishedAt))[0];
+  const newest = Date.parse(articles[0]?.publishedAt ?? "");
+  const fresh = articles.filter((a) => newest - Date.parse(a.publishedAt) <= HERO_MAX_AGE_MS);
+  return fresh.sort((a, b) => b.importance - a.importance || b.publishedAt.localeCompare(a.publishedAt))[0];
 }
 
 export default async function Feed({ locale, category, page }: { locale: string; category?: CategoryId; page: number }) {
@@ -28,11 +37,17 @@ export default async function Feed({ locale, category, page }: { locale: string;
   const hasMore = rows.length > PAGE_SIZE;
   const articles = rows.slice(0, PAGE_SIZE);
   if (page > 1 && articles.length === 0) notFound();
-  const hero = page === 1 ? pickHero(articles) : undefined;
-  const others = articles.filter((a) => a.id !== hero?.id);
-  const isBrief = (a: Article) => a.aiGenerated && a.importance <= BRIEF_IMPORTANCE;
+  const front = page === 1 && !category;
+  // The front page is about technology; the rest of the news stands below as a plain list.
+  const field = front ? articles.filter(isTech) : articles;
+  const main = field.length > 0 ? field : articles;
+  const hero = page === 1 ? pickHero(main) : undefined;
+  const others = main.filter((a) => a.id !== hero?.id);
   const briefs = others.filter(isBrief);
-  const rest = others.filter((a) => !isBrief(a));
+  const full = others.filter((a) => !isBrief(a));
+  const tech = front ? full.slice(0, CARDS_BEFORE_BANNER) : [];
+  const rest = full.filter((a) => !tech.includes(a));
+  const outside = articles.filter((a) => !main.includes(a));
   const counts = await store.commentCounts(articles.map((a) => a.id));
   const base = category ? `/news/category/${category}` : "/news";
 
@@ -63,23 +78,30 @@ export default async function Feed({ locale, category, page }: { locale: string;
           </section>
         )}
 
-        {page === 1 && !category && <VideoStrip locale={locale} />}
+        {front && <TopicLinks locale={locale} my />}
+
+        {tech.length > 0 && (
+          <section>
+            <h2 className="mb-5 border-t-2 border-stone-900 pt-3 text-sm font-bold text-stone-950">{t("innovation")}</h2>
+            <StoryGrid articles={tech} locale={locale} counts={counts} />
+          </section>
+        )}
+
+        {front && (
+          <>
+            <UsefulStrip locale={locale} />
+            <VideoStrip locale={locale} />
+          </>
+        )}
 
         {rest.length > 0 && (
           <section>
             <h2 className="mb-5 border-t-2 border-stone-900 pt-3 text-sm font-bold text-stone-950">{t("latest")}</h2>
-            <div className="grid gap-x-8 gap-y-7 sm:grid-cols-2">
-              {rest.map((a, i) => (
-                <Fragment key={a.id}>
-                  <ArticleCard article={a} locale={locale} comments={counts[a.id]} />
-                  {i === Math.min(CARDS_BEFORE_BANNER, rest.length) - 1 && (
-                    <div className="empty:hidden sm:col-span-2">
-                      <BannerPlace slot="feed" locale={locale} />
-                    </div>
-                  )}
-                </Fragment>
-              ))}
+            <StoryGrid articles={rest.slice(0, CARDS_BEFORE_BANNER)} locale={locale} counts={counts} />
+            <div className="my-7 empty:my-3.5">
+              <BannerPlace slot="feed" locale={locale} />
             </div>
+            <StoryGrid articles={rest.slice(CARDS_BEFORE_BANNER)} locale={locale} counts={counts} />
           </section>
         )}
 
@@ -89,6 +111,17 @@ export default async function Feed({ locale, category, page }: { locale: string;
             <div className="divide-y divide-stone-200">
               {briefs.map((a) => (
                 <ArticleCard key={a.id} article={a} locale={locale} variant="brief" />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {outside.length > 0 && (
+          <section>
+            <h2 className="border-t-2 border-stone-900 pt-3 text-sm font-bold text-stone-950">{t("more")}</h2>
+            <div className="grid divide-y divide-stone-200 sm:grid-cols-2 sm:gap-x-8 sm:divide-y-0">
+              {outside.map((a) => (
+                <ArticleCard key={a.id} article={a} locale={locale} variant="compact" />
               ))}
             </div>
           </section>
@@ -114,7 +147,17 @@ export default async function Feed({ locale, category, page }: { locale: string;
           </nav>
         )}
       </main>
-      <Sidebar locale={locale} contentLocale={contentLocale} />
+      <Sidebar locale={locale} contentLocale={contentLocale}>
+        {front && articles.length > 0 && (
+          <WidgetBox title={t("latest")}>
+            <div className="-mt-3 divide-y divide-stone-200">
+              {articles.slice(0, LATEST).map((a) => (
+                <ArticleCard key={a.id} article={a} locale={locale} variant="compact" />
+              ))}
+            </div>
+          </WidgetBox>
+        )}
+      </Sidebar>
     </div>
   );
 }

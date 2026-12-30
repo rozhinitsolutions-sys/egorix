@@ -6,6 +6,7 @@ import ShareButtons from "@/components/news/ShareButtons";
 import { routing } from "@/i18n/routing";
 import { newsConfig } from "@/lib/news/config";
 import { findGuide, GUIDES, guideBlocks } from "@/lib/news/guides";
+import { shareTags } from "@/lib/news/share-card";
 import { absoluteUrl } from "@/lib/news/urls";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
@@ -26,7 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: guide.title,
     description: guide.lead,
     alternates: { canonical: url },
-    openGraph: { type: "article", title: guide.title, description: guide.lead, url, modifiedTime: guide.checked },
+    ...shareTags("ru", `guides/${guide.slug}`, { type: "article", title: guide.title, description: guide.lead, url, modifiedTime: guide.checked }),
   };
 }
 
@@ -72,9 +73,9 @@ export default async function GuidePage({ params }: Props) {
           })}
         </div>
       </article>
-      {guide.calculator && (
-        <NewsLink href={`/news/calculators#${guide.calculator}`} className="mt-8 inline-block rounded-sm bg-stone-900 px-5 py-3 text-sm font-semibold text-white hover:bg-red-800">
-          {t("guides.calculate")}
+      {guide.tool && (
+        <NewsLink href={guide.tool === "scam-check" ? "/news/scam-check" : `/news/calculators#${guide.tool}`} className="mt-8 inline-block rounded-sm bg-stone-900 px-5 py-3 text-sm font-semibold text-white hover:bg-red-800">
+          {t(guide.tool === "scam-check" ? "scam.nav" : "guides.calculate")}
         </NewsLink>
       )}
       <section className="mt-10 border-t border-stone-300 pt-4 text-sm">
