@@ -9,6 +9,12 @@ export const YEARS = {
 
 export type Year = keyof typeof YEARS;
 
+/** The year of this day (YYYY-MM-DD), or the last one known. */
+export function yearOf(day: string): Year {
+  const known = Object.keys(YEARS).map(Number) as Year[];
+  return known.find((y) => y === Number(day.slice(0, 4))) ?? known[known.length - 1];
+}
+
 const PENSION = { rate: 0.1, capMinWages: 50 };
 const HEALTH = { rate: 0.02, capMinWages: 20 };
 /** Monthly deduction and the yearly income above which the higher rate applies, in MRP. */

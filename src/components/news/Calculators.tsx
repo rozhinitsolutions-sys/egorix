@@ -2,7 +2,8 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useId, useState } from "react";
-import { deposit, loan, salary, YEARS, type Year } from "@/lib/news/calculators";
+import { deposit, loan, salary, YEARS, yearOf, type Year } from "@/lib/news/calculators";
+import { useToday } from "./useToday";
 
 const MAX_AMOUNT = 1_000_000_000;
 const MAX_MONTHS = 600;
@@ -63,13 +64,16 @@ function Panel({ id, title, fields, rows, note }: { id: string; title: string; f
   );
 }
 
-export default function Calculators({ defaultYear }: { defaultYear: Year }) {
+/** `builtOn` is the day the page was made (YYYY-MM-DD), maybe before the New Year. */
+export default function Calculators({ builtOn, timeZone }: { builtOn: string; timeZone: string }) {
   const t = useTranslations("News.calc");
   const locale = useLocale();
   const money = (n: number) => `${new Intl.NumberFormat(locale === "kk" ? "ru" : locale, { maximumFractionDigits: 0 }).format(n)} ₸`;
 
   const [gross, setGross] = useState("500 000");
-  const [year, setYear] = useState<Year>(defaultYear);
+  const [chosen, setYear] = useState<Year>();
+  const today = useToday(timeZone) ?? builtOn;
+  const year = chosen ?? yearOf(today);
   const [deduction, setDeduction] = useState(true);
   const g = read(gross, MAX_AMOUNT);
   const s = g === null ? null : salary(g, year, deduction);

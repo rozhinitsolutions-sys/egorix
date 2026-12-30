@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { deposit, loan, salary } from "../src/lib/news/calculators";
+import { deposit, loan, salary, yearOf } from "../src/lib/news/calculators";
 
 test("salary matches published examples for 2026", () => {
   assert.deepEqual(salary(500_000, 2026), { pension: 50_000, health: 10_000, tax: 31_025, net: 408_975, higherRateLater: false });
@@ -21,4 +21,8 @@ test("loan and deposit", () => {
   assert.equal(loan(1_000_000, 12, 12).payment, 88_849);
   assert.deepEqual(deposit(1_000_000, 12, 12), { total: 1_126_825, paidIn: 1_000_000, interest: 126_825 });
   assert.deepEqual(deposit(100, 0, 3, 10), { total: 120, paidIn: 120, interest: 0 });
+});
+
+test("the year changes with the calendar and stays at the last one known", () => {
+  assert.deepEqual(["2026-12-31", "2027-01-01", "2031-05-05"].map(yearOf), [2026, 2027, 2027]);
 });

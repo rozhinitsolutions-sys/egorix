@@ -70,14 +70,21 @@ export async function scheduleStories(stories: Article[][], now = Date.now()): P
   }
 }
 
-/** Publishes the queued stories whose time has come and returns their articles. */
+/** Publishes the queued stories whose time has come and returns their articles. One that fails waits for the next call. */
 export async function releaseDue(now = Date.now()): Promise<Article[]> {
   const store = getStore();
   const due = (await store.listArticles({ status: "queued", limit: 200 }))
     .filter((a) => Date.parse(a.publishedAt) <= now)
     .sort((a, b) => Number(isBreaking(b)) - Number(isBreaking(a)) || a.publishedAt.localeCompare(b.publishedAt));
   const keys = [...new Set(due.map((a) => a.storyKey))].slice(0, MAX_PER_TICK);
-  const chosen = due.filter((a) => keys.includes(a.storyKey));
-  for (const article of chosen) await publishArticle(article.id);
-  return chosen;
+  const released: Article[] = [];
+  for (const article of due.filter((a) => keys.includes(a.storyKey))) {
+    try {
+      await publishArticle(article.id);
+      released.push(article);
+    } catch (err) {
+      console.error(`release ${article.slug}: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
+  return released;
 }

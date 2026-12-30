@@ -11,8 +11,6 @@ import { WORK_HOURS_UPDATED, WORK_SOURCES, workRows } from "@/lib/news/work-hour
 
 type Props = { params: Promise<{ locale: string }> };
 
-export const revalidate = 3600;
-
 export const generateStaticParams = () => [];
 
 const urlOf = (locale: string) => absoluteUrl(`/${locale}/news/work-hours`);
@@ -40,7 +38,8 @@ export default async function WorkHoursPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "News.work" });
-  const rates = await getRates();
+  // Rates of the last day will do. When there are none, asking for fresher ones brings the page back in an hour.
+  const rates = (await getRates(86400)) ?? (await getRates());
   const usd = rates?.base === "KZT" ? rates.rates.find((r) => r.code === "USD") : undefined;
   const rate = usd && usd.value / usd.nominal;
   const updated = new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" }).format(new Date(WORK_HOURS_UPDATED));

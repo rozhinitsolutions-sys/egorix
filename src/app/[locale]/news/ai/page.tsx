@@ -4,7 +4,9 @@ import AiTabs from "@/components/news/AiTabs";
 import NewsLink from "@/components/news/NewsLink";
 import PromptForm from "@/components/news/PromptForm";
 import ShareButtons from "@/components/news/ShareButtons";
+import Until from "@/components/news/Until";
 import { AI_LEADER_SOURCES, AI_LEADERS, AI_TASKS, AI_TOOLS, AI_TOOLS_UPDATED, findTool, inTenge, offerIsOpen } from "@/lib/news/ai-tools";
+import { newsConfig } from "@/lib/news/config";
 import { GUIDES } from "@/lib/news/guides";
 import { formatNumber } from "@/lib/news/intl";
 import { absoluteUrl } from "@/lib/news/urls";
@@ -12,8 +14,6 @@ import { shareTags } from "@/lib/news/share-card";
 import { getRates } from "@/lib/news/widgets/currency";
 
 type Props = { params: Promise<{ locale: string }> };
-
-export const revalidate = 3600;
 
 export const generateStaticParams = () => [];
 
@@ -30,7 +30,8 @@ export default async function AiPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "News" });
-  const rates = await getRates();
+  // Rates of the last day will do. When there are none, asking for fresher ones brings the page back in an hour.
+  const rates = (await getRates(86400)) ?? (await getRates());
   const usd = rates?.base === "KZT" ? rates.rates.find((r) => r.code === "USD") : undefined;
   const rate = usd && usd.value / usd.nominal;
   const tenge = (n: number) => `${formatNumber(n, locale).replace(/[.,]00$/, "")} ₸`;
@@ -117,7 +118,11 @@ export default async function AiPage({ params }: Props) {
               </div>
               <div className="leading-relaxed text-stone-700">
                 <p className="text-stone-900">{tool.what}</p>
-                {tool.offer && offerIsOpen(tool.offer) && <p className="mt-3 border-l-2 border-red-800 pl-4 text-stone-900">{tool.offer.text}</p>}
+                {tool.offer && offerIsOpen(tool.offer) && (
+                  <Until day={tool.offer.until} timeZone={newsConfig.timeZone}>
+                    <p className="mt-3 border-l-2 border-red-800 pl-4 text-stone-900">{tool.offer.text}</p>
+                  </Until>
+                )}
                 <dl className="mt-3 space-y-2">
                   <div><dt className="inline font-bold text-stone-950">Бесплатно. </dt><dd className="inline">{tool.free}</dd></div>
                   <div><dt className="inline font-bold text-stone-950">За. </dt><dd className="inline">{tool.good.join(". ")}.</dd></div>

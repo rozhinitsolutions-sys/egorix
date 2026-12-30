@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readdir, readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { formatNumber, formatShortTime, relativeTime } from "../src/lib/news/intl";
 import { movedPage, pageNumber } from "../src/lib/news/paging";
@@ -29,4 +30,17 @@ test("fresh news says how long ago it came out, older news gives its date", () =
 test("Kazakh does not depend on what the browser knows", () => {
   assert.equal(formatNumber(1234.5, "kk"), formatNumber(1234.5, "ru"));
   assert.equal(formatShortTime("2026-12-25T14:40:00Z", "kk", "Asia/Almaty"), "25.12, 19:40");
+});
+
+test("every news page for readers is kept ready", async () => {
+  const root = new URL("../src/app/[locale]/news/", import.meta.url);
+  const files = (await readdir(root, { recursive: true })).filter((f) => f.endsWith("page.tsx"));
+  // The search reads its query, and the editor must see things as they are. A build does not notice a mistake here.
+  const pages = files.filter((f) => !/\b(search|admin)\b/.test(f));
+  assert.ok(pages.length > 15 && pages.length < files.length);
+  for (const page of pages) {
+    const code = await readFile(new URL(page, root), "utf8");
+    assert.match(code, /export (const|(async )?function) generateStaticParams/, `${page} would be built anew for every reader`);
+    assert.match(code, /setRequestLocale\(locale\)/, `${page} would fail: a kept page cannot read the language from the request`);
+  }
 });
